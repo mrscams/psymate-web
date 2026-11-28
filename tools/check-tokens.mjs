@@ -30,6 +30,14 @@ const SAME_IN_ALL = {
   'admin-bar-text-muted': 'barre d’administration, fiche 00 §5',
   'admin-bar-border': 'barre d’administration, fiche 00 §5',
   'admin-focus': 'anneau de focus de la barre d’administration (UX-A2), suit admin-bar-bg',
+  'paper-surface': 'feuille de facture (M15, G Q70) : en clair dans les trois thèmes, comme le PDF',
+  'paper-ground': 'feuille de facture (M15)',
+  'paper-sunken': 'feuille de facture (M15)',
+  'paper-border': 'feuille de facture (M15)',
+  'paper-border-strong': 'feuille de facture (M15)',
+  'paper-text': 'feuille de facture (M15)',
+  'paper-text-secondary': 'feuille de facture (M15)',
+  'paper-success': 'tampon « Acquittée » de la feuille de facture (M15)',
   'font-ui': 'police, pas une couleur',
   'font-mono': 'police, pas une couleur',
 };
@@ -128,6 +136,14 @@ const PAIRS = [
   ['admin-bar-bg', 'flag', 'text'],
   // Anneau de focus de la barre (UX-A2, WCAG 1.4.11) : contre le fond de la barre
   ['admin-focus', 'admin-bar-bg', 'icon'],
+
+  // Feuille de facture (M15), mêmes valeurs dans les trois thèmes : textes et tampon sur la feuille,
+  // texte secondaire sur le fond de ligne
+  ['paper-text', 'paper-surface', 'text'],
+  ['paper-text-secondary', 'paper-surface', 'text'],
+  ['paper-text-secondary', 'paper-ground', 'text'],
+  ['paper-success', 'paper-surface', 'text'],
+  ['paper-border-strong', 'paper-surface', 'icon', { waiver: { themes: ['light', 'dark', 'soft'], floor: 1.6, reason: 'filet décoratif de la feuille (séparation de lignes), jamais seul porteur d’information' } }],
 
   // Anneau de focus (étude §7, UX-A2, WCAG 1.4.11) : cobalt 2 px sur les surfaces, et contre son
   // halo primary-tint, qui le borde à l'intérieur (décalage de 2 px sous un halo de 4 px)
