@@ -80,6 +80,21 @@
    */
   --admin-focus: #8db7ff;
 
+  /*
+   * Feuille de facture (M15, G Q70 ; fiches 35, 36, 39) : l'aperçu HTML d'une facture, d'un avoir et
+   * l'aperçu des réglages restent en clair dans les trois thèmes, comme le PDF produit par l'API
+   * (étude §8 : « les exports restent en clair »). Valeurs du thème clair, identiques en sombre
+   * (liste SAME_IN_ALL de tools/check-tokens.mjs) : surface, fond, filets, textes, tampon acquitté.
+   */
+  --paper-surface: #ffffff;
+  --paper-ground: #eef1f6;
+  --paper-sunken: #e4e8f0;
+  --paper-border: #d6dce6;
+  --paper-border-strong: #b9c2d1;
+  --paper-text: #1e2633;
+  --paper-text-secondary: #5a6679;
+  --paper-success: #1e6b45;
+
   /* Typographie (étude §2, fiche 01) : Inter pour l'interface, JetBrains Mono pour dates et identifiants. */
   --font-ui: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
