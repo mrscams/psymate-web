@@ -407,6 +407,43 @@ describe('BillingSettingsPage (fiche 39)', () => {
     expect(updateService).toHaveBeenCalledWith('s2', { isDefault: true });
   });
 
+  it('bouton radio « Par défaut » : un PATCH à la fois, le dernier choix fait pendant l’envoi part ensuite, le focus reste', async () => {
+    let release!: () => void;
+    const updateService = vi
+      .fn()
+      .mockImplementationOnce(
+        () => new Promise((resolve) => (release = () => resolve(SERVICES[1]))),
+      )
+      .mockResolvedValue(SERVICES[2]);
+    const { el, settle } = await render({ ...loaded(), updateService });
+    const radios = () => [
+      ...el.querySelectorAll<HTMLInputElement>('pm-services-table input[type="radio"]'),
+    ];
+    const [, second, third] = radios();
+    second.focus();
+    second.click();
+    await settle();
+    expect(updateService).toHaveBeenCalledTimes(1);
+    expect(updateService).toHaveBeenLastCalledWith('s2', { isDefault: true });
+    // Pendant l'envoi : aucun bouton radio désactivé, le focus est resté.
+    expect(radios().every((radio) => !radio.disabled)).toBe(true);
+    expect(document.activeElement).toBe(second);
+    // Flèche (choix natif du groupe) vers la troisième, puis retour : rien ne part pendant l'appel.
+    third.focus();
+    third.click();
+    second.click();
+    third.click();
+    await settle();
+    expect(updateService).toHaveBeenCalledTimes(1);
+    release();
+    await settle();
+    await settle();
+    // Seul le dernier choix part, une fois.
+    expect(updateService).toHaveBeenCalledTimes(2);
+    expect(updateService).toHaveBeenLastCalledWith('s3', { isDefault: true });
+    expect((document.activeElement as HTMLElement | null)?.getAttribute('data-service')).toBe('s3');
+  });
+
   it('prestations : « Ajouter » et le crayon ouvrent le panneau partagé', async () => {
     const { el, button, click } = await render(loaded());
     const open = vi.spyOn(TestBed.inject(SidePanelService), 'open').mockReturnValue(null);

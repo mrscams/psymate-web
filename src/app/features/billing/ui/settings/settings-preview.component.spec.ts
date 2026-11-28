@@ -34,7 +34,7 @@ describe('SettingsPreviewComponent (aperçu, fiche 39)', () => {
     const text = paper.textContent!.replace(/\s+/g, ' ');
     expect(text).toContain('Claire Moreau');
     expect(text).toContain('12 rue des Lilas, 75011 Paris');
-    expect(text).toContain('N° ADELI 759300000');
+    expect(text).toContain('N° professionnel 759300000');
     expect(text).toContain('SIRET 000 000 000 00000');
     expect(text).toContain('Facture acquittée');
     expect(text).toContain('N° F-2026-0146');

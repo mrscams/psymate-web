@@ -61,4 +61,18 @@ describe('ServicesTableComponent (trois états)', () => {
     radios[2].dispatchEvent(new Event('change'));
     expect(chosen).toHaveBeenCalledWith(SERVICES[2]);
   });
+
+  it('pendant un envoi, les boutons radio restent actifs (le focus ne se perd pas) ; le tarif garde le côté de fin', () => {
+    const { fixture, el } = render(loaded(SERVICES));
+    fixture.componentRef.setInput('busy', true);
+    fixture.detectChanges();
+    expect(
+      [...el.querySelectorAll<HTMLInputElement>('input[type="radio"]')].some((r) => r.disabled),
+    ).toBe(false);
+    expect(el.querySelector('tbody')?.getAttribute('aria-busy')).toBe('true');
+    // dir="ltr" sur le montant, pas sur la cellule alignée en fin (côté gauche en arabe).
+    const cell = el.querySelector('tbody td.num')!;
+    expect(cell.hasAttribute('dir')).toBe(false);
+    expect(cell.querySelector('span')?.getAttribute('dir')).toBe('ltr');
+  });
 });

@@ -67,13 +67,13 @@ export class SettingsPreviewComponent {
     () => `${this.preview().invoicePrefix}${this.preview().numberSuffix}${SAMPLE.sequence}`,
   );
 
-  /** « N° ADELI 759300000 » (9 chiffres), « N° RPPS … » (11 chiffres), sinon « N° … ». */
+  /**
+   * « N° professionnel {numéro} », comme le PDF de l'API (L5.6) : `identity` ne dit pas s'il
+   * s'agit d'un numéro ADELI ou RPPS.
+   */
   protected readonly professionalNumber = computed(() => {
     const value = this.preview().professionalNumber?.trim();
-    if (!value) return null;
-    const digits = value.replace(/\D/g, '').length;
-    const kind = digits === 9 ? 'ADELI ' : digits === 11 ? 'RPPS ' : '';
-    return `N° ${kind}${value}`;
+    return value ? `N° professionnel ${value}` : null;
   });
 
   /** SIRET groupé comme sur la maquette (« 000 000 000 00000 ») quand il compte 14 chiffres. */

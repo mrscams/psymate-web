@@ -41,21 +41,25 @@
           </th>
         </tr>
       </thead>
-      <tbody>
+      <tbody [attr.aria-busy]="busy() || null">
         @for (service of rows(); track service.id) {
           <tr>
             <td class="nm" dir="auto">{{ service.label }}</td>
             <td class="muted">{{ duration(service) }}</td>
-            <td class="num" dir="ltr">{{ price(service) }}</td>
+            <td class="num">
+              <span dir="ltr">{{ price(service) }}</span>
+            </td>
             <td>
               <input
                 type="radio"
                 name="pm-default-service"
                 class="radio"
                 [checked]="service.isDefault"
-                [disabled]="busy()"
+                [attr.data-service]="service.id"
                 [attr.aria-label]="groupLabel + ' : ' + service.label"
                 (change)="choose(service)"
+                (focus)="focused.set(service.id)"
+                (blur)="left($event)"
               />
             </td>
             <td class="acts">

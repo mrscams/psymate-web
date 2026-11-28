@@ -161,6 +161,8 @@ export class BillingSettingsPage {
   protected readonly active = signal<SettingsSection>('identite');
   protected readonly saveMessage = signal<string | null>(null);
   protected readonly serviceBusy = signal(false);
+  /** Choix fait pendant l'envoi du précédent : il part ensuite, seul. */
+  private nextDefault: BillingService | null = null;
   protected readonly serviceMessage = signal<string | null>(null);
 
   protected readonly errorTitle = $localize`:Titre de l'erreur de chargement des réglages de facturation@@billing.settings.errorTitle:Impossible de charger les réglages`;
@@ -260,16 +262,37 @@ export class BillingSettingsPage {
     });
   }
 
+  /**
+   * Bouton radio « Par défaut » : un PATCH à la fois. Un choix fait pendant l'envoi (flèches du
+   * groupe radio) attend la fin de l'appel ; seul le dernier part, puis la liste est relue.
+   */
   protected async makeDefault(service: BillingService): Promise<void> {
+    if (this.serviceBusy()) {
+      this.nextDefault = service;
+      return;
+    }
     this.serviceBusy.set(true);
     this.serviceMessage.set(null);
-    const problem = await this.store.makeDefault(service.id);
+    let choice: BillingService | null = service;
+    let failed = false;
+    while (choice) {
+      this.nextDefault = null;
+      failed = (await this.store.makeDefault(choice.id)) !== null;
+      // Lu par une fonction : l'appel attendu a pu le poser entre-temps.
+      const next = this.pendingDefault();
+      choice = failed || !next || next.id === choice.id ? null : next;
+    }
+    this.nextDefault = null;
     this.serviceBusy.set(false);
-    if (problem) {
+    if (failed) {
       this.serviceMessage.set(SETTINGS_MESSAGES.unavailable);
       // Le bouton radio revient sur la prestation par défaut enregistrée.
       await this.store.reloadServices();
     }
+  }
+
+  private pendingDefault(): BillingService | null {
+    return this.nextDefault;
   }
 
   protected openTemplate(key: EmailTemplateKey): void {
