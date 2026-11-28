@@ -15,6 +15,13 @@
   color: var(--text-primary);
 }
 
+// Relecture en échec : bandeau d'avertissement partagé (pm-status-banner) au-dessus des valeurs.
+.stale {
+  margin-block-end: 8px;
+  overflow: hidden;
+  border-radius: 12px;
+}
+
 .state-panel {
   overflow: hidden;
 }

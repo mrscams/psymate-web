@@ -7,7 +7,7 @@ import { STATUS_LABELS } from './invoice-labels';
  * Statut d'une facture (fiche 33, table « Statuts », maquette `.st`) : une icône décorative et un
  * mot, jamais la couleur seule. Brouillon et Annulée en `surface-sunken` / `text-secondary`, À régler
  * et Payée en partie en `info`, Payée en `success`, En retard en `warning` (jamais `danger`), Avoir à
- * contour `border-strong`. Annulée : mot barré.
+ * contour `border-strong`. Annulée : le mot n'est pas barré (seul le numéro l'est, dans la ligne).
  */
 @Component({
   selector: 'pm-invoice-status',

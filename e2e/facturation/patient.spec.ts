@@ -117,7 +117,11 @@ test('M15-16 fiche 38 : la croix de la puce rend la liste entière et le bandeau
   await expect(list.chip).toHaveCount(0);
   await expect(page.locator('pm-billing-kpis .kpi')).toHaveCount(4);
   await expect(list.table.getByRole('columnheader', { name: 'Patient' })).toHaveCount(1);
-  await expect(list.links).toHaveText([maxDue.number!, louDue.number!]);
+  // Deux factures du même jour : l'ordre entre elles est celui du serveur (identifiant), lu dans
+  // l'API plutôt que supposé.
+  const due = await listInvoices(request, 'status=due');
+  expect(due.map((i) => i.id).sort()).toEqual([louDue.id, maxDue.id].sort());
+  await expect(list.links).toHaveText(due.map((i) => i.number!));
   await expect(list.segment('À régler')).toHaveAttribute('aria-pressed', 'true');
 
   // Le filtre ne suit pas vers les autres onglets ; revenir sur Factures rend la liste entière.
@@ -176,7 +180,7 @@ test('M15-16 fiche 38 : ?patient= inconnu, toast « Patient introuvable » et li
   await expectNoAxeViolations(page);
 });
 
-test('M15-16 fiche 38 : le solde payé, la ligne passe à « Payée » et le reste dû de la carte tombe à zéro', async ({
+test('M15-16 fiche 38 : solde payé par l’API, relu à l’arrivée : la ligne passe à « Payée » et le reste dû de la carte tombe à zéro (panneau en M15-18)', async ({
   page,
   request,
 }) => {

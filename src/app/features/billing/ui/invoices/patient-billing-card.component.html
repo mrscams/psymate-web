@@ -16,6 +16,15 @@
     }
   </div>
 } @else if (view(); as v) {
+  @if (stale()) {
+    <pm-status-banner
+      class="stale"
+      level="warning"
+      [message]="errorTitle"
+      [actionLabel]="retryAction.label"
+      (action)="retry.emit()"
+    />
+  }
   <section class="panel" [attr.aria-label]="v.card.patient.displayName">
     <header class="pcard-head">
       <span class="av" aria-hidden="true">{{ v.initials }}</span>

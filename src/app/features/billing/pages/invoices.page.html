@@ -104,11 +104,9 @@
                           class="end pm-link-target"
                           routerLink="/facturation/reglages"
                           [fragment]="item.fragment"
-                          [attr.aria-label]="fill + ' : ' + item.label"
+                          [attr.aria-label]="fillLabel(item.label)"
                           >{{ fill }}</a
                         >
-                      } @else if (item.key === 'addressLines') {
-                        <span class="end muted">{{ fromProfile }}</span>
                       }
                     </li>
                   }

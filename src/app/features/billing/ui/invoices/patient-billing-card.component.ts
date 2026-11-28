@@ -9,7 +9,7 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import { StateAction, StateComponent } from '../../../../shared/ui';
+import { StateAction, StateComponent, StatusBannerComponent } from '../../../../shared/ui';
 import { initials, Loadable, stateKind } from '../../../../shared/util';
 import { PatientBilling } from '../../data/billing-summary.model';
 import { formatAmount } from '../../data/money';
@@ -25,7 +25,7 @@ import { RETRY_LABEL, RETRY_MESSAGE } from './invoice-labels';
  */
 @Component({
   selector: 'pm-patient-billing-card',
-  imports: [RouterLink, StateComponent],
+  imports: [RouterLink, StateComponent, StatusBannerComponent],
   templateUrl: './patient-billing-card.component.html',
   styleUrl: './patient-billing-card.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -37,6 +37,10 @@ export class PatientBillingCardComponent {
   private readonly locale = inject(LOCALE_ID);
 
   protected readonly kind = computed(() => stateKind(this.card()));
+  /** Relecture en échec alors que des valeurs sont affichées : elles restent, sous un bandeau. */
+  protected readonly stale = computed(
+    () => this.card().status === 'error' && this.card().data !== null,
+  );
 
   protected readonly view = computed(() => {
     const card = this.card().data;

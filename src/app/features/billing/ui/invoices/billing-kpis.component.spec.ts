@@ -37,6 +37,23 @@ describe('BillingKpisComponent (fiche 33, bandeau de chiffres)', () => {
     expect(retry).toHaveBeenCalledTimes(1);
   });
 
+  it('relecture en échec avec des chiffres affichés : ils restent, sous un bandeau avec « Réessayer »', () => {
+    const { fixture, el } = render(
+      failed({ status: 500, code: 'INTERNAL_ERROR' }, loaded(summaryFixture())),
+    );
+    const retry = vi.fn();
+    fixture.componentInstance.retry.subscribe(retry);
+    const banner = el.querySelector('pm-status-banner [role="status"]');
+    expect(banner?.textContent).toContain("Les chiffres n'ont pas pu être chargés");
+    expect(el.querySelectorAll('.kpi')).toHaveLength(4);
+    banner!.querySelector('button')!.click();
+    expect(retry).toHaveBeenCalledTimes(1);
+  });
+
+  it('chiffres à jour : aucun bandeau', () => {
+    expect(render(loaded(summaryFixture())).el.querySelector('pm-status-banner')).toBeNull();
+  });
+
   it('les quatre chiffres de GET /api/billing/summary, tels quels (aucun calcul)', () => {
     const { el, text } = render(loaded(summaryFixture()));
     const cells = [...el.querySelectorAll('.kpi')].map((kpi) => ({

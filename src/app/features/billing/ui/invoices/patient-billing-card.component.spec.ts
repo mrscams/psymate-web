@@ -38,6 +38,21 @@ describe('PatientBillingCardComponent (fiche 38, carte du patient)', () => {
     expect(retry).toHaveBeenCalled();
   });
 
+  it('relecture en échec avec une carte affichée : elle reste, sous un bandeau avec « Réessayer »', () => {
+    const { fixture, el } = render(
+      failed({ status: 500, code: 'INTERNAL_ERROR' }, loaded(patientBillingFixture())),
+    );
+    const retry = vi.fn();
+    fixture.componentInstance.retry.subscribe(retry);
+    const banner = el.querySelector('pm-status-banner [role="status"]');
+    expect(banner?.textContent).toContain("La carte du patient n'a pas pu être chargée");
+    expect(el.querySelector('section')?.getAttribute('aria-label')).toBe('Marie D.');
+    banner!.querySelector('button')!.click();
+    expect(retry).toHaveBeenCalledTimes(1);
+    TestBed.resetTestingModule();
+    expect(render(loaded(patientBillingFixture())).el.querySelector('pm-status-banner')).toBeNull();
+  });
+
   it('région nommée par le patient ; destinataire ; liens vers la fiche et le dossier', () => {
     const { el, text } = render(loaded(patientBillingFixture()));
     const region = el.querySelector('section');

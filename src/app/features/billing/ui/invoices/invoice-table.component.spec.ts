@@ -96,7 +96,7 @@ describe('InvoiceTableComponent (fiche 33, maquette facturation/01)', () => {
   });
 
   it('chaque statut a son icône et son mot ; « En retard » en warning, jamais en danger', () => {
-    const { el, rows } = render();
+    const { rows } = render();
     const statuses = rows().map((tr) => tr.querySelector('pm-invoice-status'));
     expect(statuses.map((s) => s?.textContent?.trim())).toEqual([
       'Brouillon',
@@ -113,9 +113,31 @@ describe('InvoiceTableComponent (fiche 33, maquette facturation/01)', () => {
     for (const status of statuses) {
       expect(status?.querySelector('svg[aria-hidden="true"]')).not.toBeNull();
     }
-    const late = el.querySelector<HTMLElement>('pm-invoice-status .st.late')!;
-    expect(late.className).not.toContain('danger');
-    expect(getComputedStyle(late).backgroundColor).not.toContain('danger');
+    // Chaque statut a sa classe ; la règle de « En retard » emploie les tokens warning, jamais danger
+    // (styles du composant, injectés dans le document).
+    expect(
+      statuses.map((s) => [...(s?.querySelector('.st')?.classList ?? [])].sort().join(' ')),
+    ).toEqual([
+      'draft st',
+      'draft st',
+      'due st',
+      'paid st',
+      'paid st',
+      'partial st',
+      'paid st',
+      'credit st',
+      'late st',
+      'st void',
+    ]);
+    // Feuille de style du composant de statut (celle qui porte `.st.late`).
+    const css =
+      [...document.querySelectorAll('style')]
+        .map((node) => node.textContent ?? '')
+        .find((text) => text.includes('.st.late')) ?? '';
+    const lateRule = /\.st\.late\[[^\]]*\][^{]*\{([^}]*)\}/.exec(css)?.[1] ?? '';
+    expect(lateRule).toContain('var(--warning-bg)');
+    expect(lateRule).toContain('var(--warning)');
+    expect(css).not.toMatch(/--danger/);
     // Complément lu avec le statut : « En retard, 4 jours ».
     expect(
       rows()[8]
@@ -253,6 +275,11 @@ describe('InvoiceTableComponent (fiche 33, maquette facturation/01)', () => {
       li.textContent?.replace(/[ \n\t]+/g, ' ').trim(),
     );
     expect(cards[0]).toContain('2 séances · brouillon');
+    // Nom accessible du lien de carte : le nom seul pour un brouillon, le nom et le numéro sinon.
+    const cardLinks = [...el.querySelectorAll('.cards a.row-link')].map((a) =>
+      a.textContent?.replace(/\s+/g, ' ').trim(),
+    );
+    expect(cardLinks).toEqual(['Nour K.', 'Léa M., F-2026-0144', 'Marie D., F-2026-0147']);
     expect(cards[1]).toContain('F-2026-0144 · 16/11');
     expect(cards[1]).toContain('reste 120,00 €');
     expect(cards[2]).toContain('60,00 €');

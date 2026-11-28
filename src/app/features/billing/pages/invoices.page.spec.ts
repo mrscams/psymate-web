@@ -208,11 +208,15 @@ describe('InvoicesPage (fiche 33 ; liste filtrée, fiche 38)', () => {
     );
     const items = [...el.querySelectorAll('.todo li')].map((li) => text(li));
     expect(items).toEqual([
-      'Nom et adresse du cabinetrepris du profil',
+      'Nom et adresse du cabinet',
       'Numéro SIRETRenseigner',
       "Tarif d'une séanceRenseigner",
     ]);
     const links = [...el.querySelectorAll('.todo a')].map((a) => a.getAttribute('href'));
+    expect([...el.querySelectorAll('.todo a')].map((a) => a.getAttribute('aria-label'))).toEqual([
+      'Renseigner : Numéro SIRET',
+      "Renseigner : Tarif d'une séance",
+    ]);
     expect(links).toEqual(['/facturation/reglages#identite', '/facturation/reglages#prestations']);
     // « Nouvelle facture » reste actif.
     expect(el.querySelector('pm-billing-header a.new')?.getAttribute('href')).toBe(
@@ -265,8 +269,11 @@ describe('InvoicesPage (fiche 33 ; liste filtrée, fiche 38)', () => {
       .fn()
       .mockResolvedValueOnce('new-draft')
       .mockRejectedValueOnce(problem(409, 'PATIENT_ARCHIVED'));
-    const { el, settle, router } = await render('/facturation', { invoices: { duplicate } });
-    const navigate = vi.spyOn(router, 'navigate');
+    const { el, settle, router, invoices, summary } = await render('/facturation', {
+      invoices: { duplicate },
+    });
+    // L'éditeur (M15-17) n'existe pas encore : la navigation est seulement observée.
+    const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
     const run = async () => {
       el.querySelectorAll<HTMLButtonElement>('tbody tr')[2].querySelectorAll('button')[1].click();
       await settle();
@@ -282,7 +289,14 @@ describe('InvoicesPage (fiche 33 ; liste filtrée, fiche 38)', () => {
     await run();
     expect(duplicate).toHaveBeenCalledWith('i147');
     expect(navigate).toHaveBeenCalledWith(['/facturation', 'brouillons', 'new-draft']);
+    // Relecture après l'écriture, avant de quitter la liste : liste et chiffres relus.
+    expect(invoices.list).toHaveBeenCalledTimes(2);
+    expect(summary.summary).toHaveBeenCalledTimes(2);
+    expect(vi.mocked(invoices.list).mock.invocationCallOrder[1]).toBeLessThan(
+      navigate.mock.invocationCallOrder[0],
+    );
     await run();
+    expect(invoices.list).toHaveBeenCalledTimes(2);
     expect(el.querySelector('.warning')?.textContent).toContain('Ce patient est archivé');
     document.querySelectorAll('.cdk-overlay-container').forEach((node) => node.remove());
   });

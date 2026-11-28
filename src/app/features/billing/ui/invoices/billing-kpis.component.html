@@ -16,6 +16,15 @@
     }
   </div>
 } @else if (view(); as v) {
+  @if (stale()) {
+    <pm-status-banner
+      class="stale"
+      level="warning"
+      [message]="errorTitle"
+      [actionLabel]="retryAction.label"
+      (action)="retry.emit()"
+    />
+  }
   <dl class="panel kpis">
     <div class="kpi">
       <dt class="lbl">

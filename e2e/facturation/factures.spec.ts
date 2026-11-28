@@ -172,7 +172,7 @@ test('M15-16 fiche 33 : « En retard » met ?statut=late, recharger garde le fil
   await expect(list.links).toHaveText([due.number!, late.number!]);
 });
 
-test('M15-16 fiche 33 : « Encaisser » seulement sur un reste dû positif, vers le panneau de paiement ; après le paiement, ligne et bandeau relus', async ({
+test('M15-16 fiche 33 : « Encaisser » seulement sur un reste dû positif, lien vers le panneau de paiement ; paiement par l’API, ligne et bandeau relus à l’arrivée sur l’onglet (panneau en M15-18)', async ({
   page,
   request,
 }) => {

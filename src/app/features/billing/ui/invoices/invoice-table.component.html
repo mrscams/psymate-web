@@ -271,9 +271,11 @@
       <span class="av" aria-hidden="true">{{ row.initials }}</span>
       <span class="card-body">
         <a class="row-link strong" [routerLink]="row.link"
-          ><span dir="auto">{{ row.invoice.patient.displayName }}</span
-          ><span class="sr-only">, {{ row.linkLabel }}</span></a
-        >
+          ><span dir="auto">{{ row.invoice.patient.displayName }}</span>
+          @if (!row.draft) {
+            <span class="sr-only">, {{ row.invoice.number }}</span>
+          }
+        </a>
         <span class="s muted">
           @if (row.draft) {
             <ng-container

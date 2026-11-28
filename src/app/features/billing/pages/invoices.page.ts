@@ -207,8 +207,12 @@ export class InvoicesPage {
   protected readonly firstMessage = $localize`:Phrase de l'état vide de première ouverture (maquette 01)@@billing.invoices.empty.firstMessage:Avant d'émettre la première, complétez ce qui doit figurer sur chaque facture.`;
   protected readonly filteredTitle = $localize`:État vide de la liste des factures sous filtre@@billing.invoices.empty.filtered:Aucune facture pour ce filtre`;
   protected readonly patientTitle = $localize`:État vide de la liste d'un patient (fiche 38)@@billing.invoices.empty.patient:Aucune facture pour ce patient`;
-  protected readonly fromProfile = $localize`:Réglage déjà rempli, repris du profil (maquette 01)@@billing.invoices.todo.fromProfile:repris du profil`;
   protected readonly fill = $localize`:Lien vers un réglage manquant (maquette 01)@@billing.invoices.todo.fill:Renseigner`;
+
+  /** Nom accessible du lien « Renseigner » : « Renseigner : Numéro SIRET ». */
+  protected fillLabel(label: string): string {
+    return $localize`:Nom accessible du lien vers un réglage manquant@@billing.invoices.todo.fillLabel:Renseigner : ${label}:label:`;
+  }
 
   private timer: ReturnType<typeof setTimeout> | undefined;
   private unknownHandled: string | null = null;
@@ -334,10 +338,15 @@ export class InvoicesPage {
     if (await this.store.remove(invoice.id)) await this.figures.refresh();
   }
 
-  /** Dupliquer : POST …/duplicate, puis l'éditeur du nouveau brouillon (fiche 35). */
+  /**
+   * Dupliquer : POST …/duplicate, puis relecture de la liste et des chiffres (un brouillon de plus),
+   * puis l'éditeur du nouveau brouillon (fiche 35).
+   */
   protected async duplicate(invoice: InvoiceSummary): Promise<void> {
     const id = await this.store.duplicate(invoice.id);
-    if (id) await this.router.navigate(['/facturation', 'brouillons', id]);
+    if (!id) return;
+    await Promise.all([this.store.reload(), this.figures.refresh()]);
+    await this.router.navigate(['/facturation', 'brouillons', id]);
   }
 
   /** Télécharger le PDF (brouillon avec filigrane, document émis tel qu'il a été rangé). */

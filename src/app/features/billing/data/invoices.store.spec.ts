@@ -86,13 +86,14 @@ describe('InvoicesStore', () => {
     expect(store.drafts()).toBe(false);
   });
 
-  it('remove : DELETE puis relecture de la page ; 404 relu sans message ; 409 gardé', async () => {
+  it('remove : DELETE puis relecture de la page ; 404 relu sans message ; 409 INVOICE_ISSUED relu avec l’avertissement ; 500 non relu', async () => {
     const list = vi.fn().mockResolvedValue(page());
     const remove = vi
       .fn()
       .mockResolvedValueOnce(undefined)
       .mockRejectedValueOnce(problem(404, 'INVOICE_NOT_FOUND'))
-      .mockRejectedValueOnce(problem(409, 'INVOICE_ISSUED'));
+      .mockRejectedValueOnce(problem(409, 'INVOICE_ISSUED'))
+      .mockRejectedValueOnce(problem(500, 'INTERNAL_ERROR'));
     const store = setup({ list, remove });
     await store.load(NO_FILTERS);
     expect(await store.remove('d1')).toBe(true);
@@ -100,11 +101,14 @@ describe('InvoicesStore', () => {
     expect(list).toHaveBeenCalledTimes(2);
     expect(await store.remove('d1')).toBe(true);
     expect(store.action()).toBeNull();
-    expect(await store.remove('i147')).toBe(false);
-    expect(store.action()).toEqual({
-      action: 'remove',
-      problem: problem(409, 'INVOICE_ISSUED'),
-    });
+    expect(list).toHaveBeenCalledTimes(3);
+    // Émis entre-temps (autre onglet) : la liste est relue, l'avertissement reste.
+    expect(await store.remove('d2')).toBe(true);
+    expect(list).toHaveBeenCalledTimes(4);
+    expect(store.action()).toEqual({ action: 'remove', problem: problem(409, 'INVOICE_ISSUED') });
+    expect(await store.remove('d2')).toBe(false);
+    expect(list).toHaveBeenCalledTimes(4);
+    expect(store.action()?.problem.code).toBe('INTERNAL_ERROR');
   });
 
   it('duplicate : l’identifiant du brouillon créé, ou le problème (409 PATIENT_ARCHIVED)', async () => {

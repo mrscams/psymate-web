@@ -132,7 +132,8 @@ export const InvoicesStore = signalStore(
 
       /**
        * Supprime un brouillon (DELETE, 204), puis relit la page. Un brouillon déjà supprimé (404)
-       * est relu sans message. Rend true si la liste a changé.
+       * est relu sans message ; un brouillon émis entre-temps (409 INVOICE_ISSUED) est relu avec
+       * l'avertissement. Rend true si la liste a changé (et qu'il faut relire les chiffres).
        */
       async remove(id: string): Promise<boolean> {
         patchState(store, { action: null });
@@ -142,7 +143,7 @@ export const InvoicesStore = signalStore(
           const problem = asProblem(error);
           if (problem.status !== 404) {
             patchState(store, { action: { action: 'remove', problem } });
-            return false;
+            if (problem.code !== 'INVOICE_ISSUED') return false;
           }
         }
         await reload();
