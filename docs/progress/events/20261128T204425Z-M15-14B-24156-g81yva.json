@@ -1,0 +1,10 @@
+{
+  "at": "2026-11-28T20:44:25.632Z",
+  "task": "M15-14B",
+  "agent": "claude",
+  "status": "done",
+  "summary": "Tokens --paper-* de la feuille de facture, identiques dans les trois thèmes (check:tokens)",
+  "pr": "https://github.com/mrscams/psymate-web/pull/149",
+  "branch": "claude/m15-14b-tokens-feuille",
+  "checkout": "m15-13-facturation-fiches-maquettes-651414"
+}
