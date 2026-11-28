@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 
 import { BillablePage } from './pages/billable.page';
 import { BillingPage } from './pages/billing.page';
+import { billingSettingsLeaveGuard } from './pages/billing-settings.guard';
 import { BillingSettingsPage } from './pages/billing-settings.page';
 import { InvoicesPage } from './pages/invoices.page';
 import { NewInvoicePage } from './pages/new-invoice.page';
@@ -51,6 +52,7 @@ export const BILLING_ROUTES: Routes = [
           {
             path: 'reglages',
             component: BillingSettingsPage,
+            canDeactivate: [billingSettingsLeaveGuard],
             data: { billingTab: 'settings' satisfies BillingTab },
             title: $localize`:Titre d'onglet des réglages de facturation@@billing.pageTitle.settings:Réglages · Facturation · PsyMate`,
           },

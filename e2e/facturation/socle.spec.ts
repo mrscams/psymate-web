@@ -5,8 +5,9 @@ import { expectNoAxeViolations } from '../support/axe';
 
 // M15-14, socle du module Facturation (fiche 33, « Cadre du module » ; G Q67 et Q68) contre l'API
 // réelle (seed small, Mailpit), jamais de mock du backend. Le socle n'appelle aucune route de
-// facturation : les pages des onglets restent à l'état « chargement » jusqu'aux écrans M15-15 à
-// M15-20. Chaque test crée son compte jetable : rien n'est écrit dans un compte du seed.
+// facturation : les pages des onglets restent à l'état « chargement » jusqu'aux écrans M15-16 à
+// M15-20 (Réglages lit les siennes depuis M15-15). Chaque test crée son compte jetable : rien
+// n'est écrit dans un compte du seed.
 
 /** Le carreau « Facture » du rail de la coquille (habillage praticien, 900 px et plus). */
 function invoiceTile(page: Page) {
@@ -43,6 +44,9 @@ test('M15-14 : le carreau « Facture » ouvre /facturation et porte aria-current
   const billingCalls: string[] = [];
   page.on('request', (req) => {
     const path = new URL(req.url()).pathname;
+    // Réglages lit ses données depuis M15-15 (fiche 39) ; les autres onglets restent à l'état
+    // chargement, sans appel, jusqu'à leurs écrans.
+    if (/^\/api\/me\/billing-(settings|services)$/.test(path)) return;
     if (/^\/api\/(billing|invoices|payments|me\/billing)/.test(path)) billingCalls.push(path);
   });
   await signIn(page, account);
@@ -105,7 +109,14 @@ test('M15-14 : le carreau « Facture » ouvre /facturation et porte aria-current
     await expect(page).toHaveURL(url);
     await expect(page).toHaveTitle(title);
     await expect(h.tab(name)).toHaveAttribute('aria-current', 'page');
-    await expect(page.locator(`${pageTag} [aria-busy="true"]`)).toBeVisible();
+    // Réglages (M15-15) affiche son formulaire ; les autres pages, leur état chargement.
+    await expect(
+      page.locator(
+        pageTag === 'pm-billing-settings-page'
+          ? `${pageTag} form`
+          : `${pageTag} [aria-busy="true"]`,
+      ),
+    ).toBeVisible();
     await expect(tile).toHaveAttribute('aria-current', 'page');
     // Sur Réglages, pas de « Nouvelle facture » (fiche 33).
     await expect(h.create).toHaveCount(name === 'Réglages' ? 0 : 1);

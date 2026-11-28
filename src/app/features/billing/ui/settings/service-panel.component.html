@@ -1,0 +1,136 @@
+<pm-side-panel [title]="title">
+  <form id="pm-service-form" class="body" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div>
+      <div class="mf" data-focus-ring="container" [class.err]="invalid(form.controls.label)">
+        <label
+          [for]="id('label')"
+          i18n="Champ désignation d'une prestation@@billing.settings.service.label"
+          >Désignation sur la facture</label
+        >
+        <input
+          [id]="id('label')"
+          type="text"
+          formControlName="label"
+          dir="auto"
+          placeholder=" "
+          required
+          [attr.maxlength]="limits.serviceLabel"
+          [attr.aria-invalid]="invalid(form.controls.label)"
+          [attr.aria-describedby]="id('label') + '-error'"
+        />
+      </div>
+      <pm-field-errors [control]="form.controls.label" [id]="id('label') + '-error'" />
+    </div>
+
+    <div class="fgrid">
+      <div>
+        <div
+          class="mf"
+          data-focus-ring="container"
+          [class.err]="invalid(form.controls.durationMin)"
+        >
+          <label
+            [for]="id('durationMin')"
+            i18n="Champ durée d'une prestation@@billing.settings.service.duration"
+            >Durée (facultatif)</label
+          >
+          <input
+            [id]="id('durationMin')"
+            type="text"
+            inputmode="numeric"
+            formControlName="durationMin"
+            dir="ltr"
+            [attr.aria-invalid]="invalid(form.controls.durationMin)"
+            [attr.aria-describedby]="id('durationMin') + '-unit ' + id('durationMin') + '-error'"
+          />
+          <span
+            class="suffix"
+            [id]="id('durationMin') + '-unit'"
+            i18n="Unité de la durée d'une prestation@@billing.settings.service.durationUnit"
+            >min</span
+          >
+        </div>
+        <pm-field-errors
+          [control]="form.controls.durationMin"
+          [id]="id('durationMin') + '-error'"
+        />
+      </div>
+      <div>
+        <div class="mf" data-focus-ring="container" [class.err]="invalid(form.controls.price)">
+          <label
+            [for]="id('price')"
+            i18n="Champ tarif d'une prestation@@billing.settings.service.price"
+            >Tarif</label
+          >
+          <input
+            [id]="id('price')"
+            type="text"
+            inputmode="decimal"
+            formControlName="price"
+            dir="ltr"
+            required
+            [attr.aria-invalid]="invalid(form.controls.price)"
+            [attr.aria-describedby]="id('price') + '-error'"
+          />
+          <span class="suffix" aria-hidden="true">€</span>
+        </div>
+        <pm-field-errors [control]="form.controls.price" [id]="id('price') + '-error'" />
+      </div>
+    </div>
+
+    <label class="check">
+      <input type="checkbox" formControlName="isDefault" />
+      <span i18n="Case prestation par défaut@@billing.settings.service.default"
+        >Proposer par défaut pour une nouvelle séance</span
+      >
+    </label>
+
+    <div class="banner neutral">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <circle cx="12" cy="12" r="8.5" />
+        <path d="M12 11v5" />
+        <circle cx="12" cy="8" r=".5" />
+      </svg>
+      <p i18n="Encart du panneau d'une prestation@@billing.settings.service.notice">
+        Le nouveau tarif s'applique aux prochaines factures. Les factures déjà émises et les
+        brouillons en cours ne changent pas.
+      </p>
+    </div>
+
+    @if (message(); as text) {
+      <p class="panel-error" role="alert" dir="auto">{{ text }}</p>
+    }
+  </form>
+
+  <div pmPanelFooter class="actions">
+    @if (service) {
+      <button
+        mat-stroked-button
+        type="button"
+        class="remove"
+        [disabled]="busy()"
+        (click)="remove()"
+        i18n="Bouton retirer une prestation@@billing.settings.service.remove"
+      >
+        Retirer
+      </button>
+    }
+    <button
+      mat-stroked-button
+      type="button"
+      (click)="cancel()"
+      i18n="Bouton annuler d'un panneau des réglages de facturation@@billing.settings.cancel"
+    >
+      Annuler
+    </button>
+    <button
+      mat-flat-button
+      type="submit"
+      form="pm-service-form"
+      [disabled]="busy()"
+      i18n="Bouton enregistrer des réglages de facturation@@billing.settings.save"
+    >
+      Enregistrer
+    </button>
+  </div>
+</pm-side-panel>

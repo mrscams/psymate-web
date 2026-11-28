@@ -1,0 +1,64 @@
+// Dialogue « Modifier l'IBAN » (maquette facturation/07, `.dialog` : 520 px, rayon 12, titre 20 px,
+// croix en haut à la fin, pied « Retirer l'IBAN » au début puis « Annuler · Enregistrer »).
+@use 'fields';
+
+:host {
+  display: block;
+  position: relative;
+  color: var(--text-primary);
+}
+
+.head {
+  position: relative;
+}
+
+h2 {
+  padding-inline-end: 60px;
+}
+
+.close {
+  position: absolute;
+  top: 16px;
+  inset-inline-end: 16px;
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--surface-sunken);
+    color: var(--text-primary);
+  }
+
+  svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+  }
+}
+
+.body {
+  display: grid;
+  gap: 20px;
+  padding-top: 12px !important;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 8px 24px 24px;
+
+  .remove {
+    margin-inline-end: auto;
+  }
+}

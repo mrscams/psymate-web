@@ -1,0 +1,126 @@
+// Tableau des prestations (maquette facturation/07 ; `.table` de facturation.css) : en-têtes 12 px
+// text-secondary, lignes de 52 px, montants alignés du côté de fin, actions visibles.
+:host {
+  display: block;
+}
+
+.scroll {
+  margin-inline: -12px;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th {
+    padding: 8px 12px;
+    border-block-end: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+    font: 600 12px/16px var(--font-ui);
+    text-align: start;
+    white-space: nowrap;
+  }
+
+  td {
+    height: 52px;
+    padding: 8px 12px;
+    box-sizing: border-box;
+    border-block-end: 1px solid var(--border-subtle);
+    vertical-align: middle;
+  }
+
+  tbody tr:last-child td {
+    border-block-end: 0;
+  }
+
+  tbody tr:hover td {
+    background: color-mix(in srgb, var(--primary-tint) 45%, transparent);
+  }
+
+  .num {
+    text-align: end;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .nm {
+    font-weight: 600;
+  }
+
+  .muted {
+    color: var(--text-secondary);
+    white-space: nowrap;
+  }
+
+  .acts-col,
+  .acts {
+    width: 1%;
+    text-align: end;
+  }
+}
+
+.radio {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--surface-sunken);
+    color: var(--text-primary);
+  }
+
+  svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+.add {
+  margin: 10px 0 0;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--primary);
+  font: inherit;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+  }
+}

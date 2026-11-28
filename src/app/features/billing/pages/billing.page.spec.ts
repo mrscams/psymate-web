@@ -6,10 +6,13 @@ import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
 import { ShortcutService } from '../../../core/shortcuts';
+import { BillingSettingsApi } from '../data/billing-settings.api';
 import { BILLING_ROUTES } from '../index';
 
 @Component({ selector: 'pm-blank', template: '' })
 class Blank {}
+
+const pending = () => new Promise<never>(() => undefined);
 
 function press(key: string, target: EventTarget = document.body): KeyboardEvent {
   const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
@@ -24,9 +27,11 @@ async function render(url = '/facturation') {
         { path: 'facturation', children: BILLING_ROUTES },
         { path: 'patients', component: Blank },
       ]),
-      // Aucun appel d'API dans le socle : le contrôleur le vérifie à la fin de chaque test.
+      // Aucun appel d'API du cadre ni des onglets à l'état chargement : le contrôleur le vérifie à
+      // la fin de chaque test. Réglages (M15-15) lit ses données par son service, tenu en attente.
       provideHttpClient(),
       provideHttpClientTesting(),
+      { provide: BillingSettingsApi, useValue: { load: pending, listServices: pending } },
     ],
   });
   const harness = await RouterTestingHarness.create();

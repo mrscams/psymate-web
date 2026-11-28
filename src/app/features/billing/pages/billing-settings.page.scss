@@ -1,0 +1,382 @@
+// Réglages de facturation (maquette facturation/07) : sommaire 200 px collant, carte du formulaire,
+// aperçu 360 px collant. Sous 900 px : sommaire en rangée défilante, aperçu sous la carte.
+// Propriétés logiques seulement : le sommaire passe à droite en arabe.
+@use '../ui/settings/fields';
+
+:host {
+  display: block;
+  color: var(--text-primary);
+  font: 400 14px/20px var(--font-ui);
+}
+
+.set {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr) 360px;
+  gap: 20px;
+  align-items: start;
+}
+
+// Sommaire : la rubrique en vue est marquée comme le carreau courant du rail.
+.toc {
+  position: sticky;
+  top: 16px;
+  display: grid;
+  gap: 2px;
+
+  a {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 8px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    white-space: nowrap;
+
+    &:hover {
+      background: var(--surface-sunken);
+      color: var(--text-primary);
+    }
+
+    &.on {
+      background: var(--surface-sunken);
+      color: var(--text-primary);
+      font-weight: 600;
+
+      &::before {
+        content: '';
+        position: absolute;
+        inset-inline-start: 0;
+        top: 9px;
+        bottom: 9px;
+        width: 3px;
+        border-radius: 999px;
+        background: var(--primary);
+      }
+    }
+  }
+}
+
+.panel {
+  min-width: 0;
+  background: var(--surface-raised);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+}
+
+.sect {
+  padding: 20px 22px;
+  border-block-end: 1px solid var(--border-subtle);
+  scroll-margin-top: 16px;
+
+  h2 {
+    margin: 0;
+    font: 600 16px/22px var(--font-ui);
+  }
+
+  .help {
+    max-width: 64ch;
+    margin: 2px 0 18px;
+    color: var(--text-secondary);
+  }
+}
+
+.muted {
+  color: var(--text-secondary);
+}
+
+.strong {
+  color: var(--text-primary);
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.s {
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.error {
+  margin: 8px 0 0;
+  color: var(--danger);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+// Cartes de TVA (groupe de boutons radio) : choisie → primary-tint, bord primary.
+.rcards {
+  display: grid;
+  gap: 10px;
+}
+
+.rcard {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 2px 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface-raised);
+  cursor: pointer;
+
+  input {
+    grid-row: 1 / span 2;
+    width: 16px;
+    height: 16px;
+    margin: 2px 0 0;
+    accent-color: var(--primary);
+  }
+
+  b {
+    font-weight: 600;
+  }
+
+  .d {
+    grid-column: 2;
+    color: var(--text-secondary);
+    font-size: 12px;
+    line-height: 16px;
+  }
+
+  &.on {
+    border-color: var(--primary);
+    background: var(--primary-tint);
+  }
+
+  &:has(input:focus-visible) {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+}
+
+.liable {
+  margin-top: 20px;
+}
+
+// Numérotation : préfixe saisi puis partie fixe « -2026- », côte à côte.
+.numrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.mf.prefix {
+  min-width: 110px;
+
+  .affix {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  // Largeur à la taille du préfixe (en ch, police à chasse fixe) : la partie fixe le suit, comme
+  // « F-2026- ».
+  input {
+    flex: none;
+  }
+}
+
+sup {
+  font-size: 0.7em;
+}
+
+// Règlement : échéance (liste native sans flèche du navigateur, chevron de la maquette).
+.mf.select {
+  select {
+    appearance: none;
+    cursor: pointer;
+  }
+
+  .chevron {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    color: var(--text-secondary);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: none;
+  }
+}
+
+.flabel {
+  margin: 0 0 8px;
+  font: 600 14px/20px var(--font-ui);
+}
+
+// Puces des modes acceptés : choisie → primary-tint, bord primary, texte primary-hover.
+.picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface-raised);
+  color: var(--text-secondary);
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &[aria-pressed='true'] {
+    border-color: var(--primary);
+    background: var(--primary-tint);
+    color: var(--primary-hover);
+    font-weight: 600;
+  }
+}
+
+.mf.iban {
+  margin-top: 14px;
+
+  > .label {
+    position: absolute;
+    inset-inline-start: 8px;
+    top: -9px;
+    padding: 0 4px;
+    background: var(--surface-raised);
+    color: var(--text-secondary);
+    font: 400 12px/16px var(--font-ui);
+  }
+
+  .mono {
+    line-height: 38px;
+  }
+}
+
+.link,
+.mf .link.suffix {
+  color: var(--primary);
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--primary);
+  font: inherit;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+// E-mails : une ligne par modèle, « Modifier » au bout.
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 0;
+    border-block-end: 1px solid var(--border-subtle);
+
+    &:first-child {
+      padding-top: 0;
+    }
+
+    &:last-child {
+      padding-bottom: 0;
+      border-block-end: 0;
+    }
+  }
+
+  .ic {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    color: var(--text-secondary);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .grow {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .link {
+    margin-inline-start: auto;
+    white-space: nowrap;
+  }
+}
+
+// Barre d'enregistrement unique, au pied de la carte.
+.savebar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 22px;
+  border-block-start: 1px solid var(--border-subtle);
+  border-end-start-radius: 12px;
+  border-end-end-radius: 12px;
+  background: var(--surface-raised);
+
+  .error {
+    margin: 0;
+  }
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+.aside {
+  position: sticky;
+  top: 16px;
+  min-width: 0;
+}
+
+@media (max-width: 899.98px) {
+  .set {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .toc {
+    position: static;
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+
+    a {
+      flex: none;
+    }
+  }
+
+  .aside {
+    position: static;
+    width: 360px;
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 600px) {
+  .sect {
+    padding: 16px;
+  }
+
+  .savebar {
+    padding: 12px 16px;
+  }
+}

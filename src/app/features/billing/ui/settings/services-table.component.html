@@ -1,0 +1,93 @@
+@if (kind(); as state) {
+  <pm-state
+    [kind]="state"
+    skeleton="row"
+    [lines]="3"
+    compact
+    [title]="state === 'error' ? errorTitle : emptyTitle"
+    [message]="state === 'empty' ? emptyMessage : undefined"
+    [action]="state === 'error' ? retryAction : undefined"
+  />
+} @else {
+  <div class="scroll">
+    <table class="table">
+      <thead>
+        <tr>
+          <th
+            scope="col"
+            i18n="Colonne désignation des prestations@@billing.settings.services.label"
+          >
+            Désignation sur la facture
+          </th>
+          <th scope="col" i18n="Colonne durée des prestations@@billing.settings.services.duration">
+            Durée
+          </th>
+          <th
+            scope="col"
+            class="num"
+            i18n="Colonne tarif des prestations@@billing.settings.services.price"
+          >
+            Tarif
+          </th>
+          <th scope="col" i18n="Colonne prestation par défaut@@billing.settings.services.default">
+            Par défaut
+          </th>
+          <th scope="col" class="acts-col">
+            <span
+              class="sr-only"
+              i18n="Colonne des actions des prestations@@billing.settings.services.actions"
+              >Actions</span
+            >
+          </th>
+        </tr>
+      </thead>
+      <tbody [attr.aria-busy]="busy() || null">
+        @for (service of rows(); track service.id) {
+          <tr>
+            <td class="nm" dir="auto">{{ service.label }}</td>
+            <td class="muted">{{ duration(service) }}</td>
+            <td class="num">
+              <span dir="ltr">{{ price(service) }}</span>
+            </td>
+            <td>
+              <input
+                type="radio"
+                name="pm-default-service"
+                class="radio"
+                [checked]="service.isDefault"
+                [attr.data-service]="service.id"
+                [attr.aria-label]="groupLabel + ' : ' + service.label"
+                (change)="choose(service)"
+                (focus)="focused.set(service.id)"
+                (blur)="left($event)"
+              />
+            </td>
+            <td class="acts">
+              <button type="button" class="icon-btn" (click)="edit.emit(service)">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M4 20h4L19 9l-4-4L4 16z" />
+                  <path d="m13.5 6.5 4 4" />
+                </svg>
+                <span class="sr-only"
+                  ><span i18n="Bouton modifier une prestation@@billing.settings.services.edit"
+                    >Modifier</span
+                  >&ngsp;<bdi>{{ service.label }}</bdi></span
+                >
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
+<p class="add">
+  <button type="button" class="link pm-link-target" (click)="add.emit()">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M12 5v14M5 12h14" />
+    </svg>
+    <span i18n="Lien ajouter une prestation@@billing.settings.services.add"
+      >Ajouter une prestation</span
+    >
+  </button>
+</p>

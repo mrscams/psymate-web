@@ -1,0 +1,95 @@
+<header class="head">
+  <h2 mat-dialog-title i18n="Titre du dialogue de l'IBAN@@billing.settings.iban.title">
+    Modifier l'IBAN
+  </h2>
+  <button type="button" class="close" [attr.aria-label]="closeLabel" (click)="close()">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M6 6l12 12M18 6 6 18" />
+    </svg>
+  </button>
+</header>
+<form id="pm-iban-form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+  <mat-dialog-content class="body">
+    <div>
+      <div class="mf" data-focus-ring="container" [class.err]="invalid(form.controls.iban)">
+        <label [for]="id('iban')" i18n="Champ nouvel IBAN@@billing.settings.iban.new"
+          >Nouvel IBAN</label
+        >
+        <input
+          [id]="id('iban')"
+          class="mono"
+          type="text"
+          formControlName="iban"
+          dir="ltr"
+          autocomplete="off"
+          spellcheck="false"
+          required
+          [attr.aria-invalid]="invalid(form.controls.iban)"
+          [attr.aria-describedby]="id('iban') + '-error'"
+        />
+      </div>
+      <pm-field-errors [control]="form.controls.iban" [id]="id('iban') + '-error'" />
+    </div>
+    <div>
+      <div
+        class="mf"
+        data-focus-ring="container"
+        [class.err]="invalid(form.controls.currentPassword)"
+      >
+        <label
+          [for]="id('currentPassword')"
+          i18n="Champ mot de passe du compte (IBAN)@@billing.settings.iban.password"
+          >Mot de passe du compte</label
+        >
+        <input
+          [id]="id('currentPassword')"
+          class="mono"
+          type="password"
+          formControlName="currentPassword"
+          dir="ltr"
+          autocomplete="current-password"
+          required
+          [attr.aria-invalid]="invalid(form.controls.currentPassword)"
+          [attr.aria-describedby]="id('currentPassword') + '-error'"
+        />
+      </div>
+      <pm-field-errors
+        [control]="form.controls.currentPassword"
+        [id]="id('currentPassword') + '-error'"
+      />
+    </div>
+    @if (message(); as text) {
+      <p class="panel-error" role="alert">{{ text }}</p>
+    }
+  </mat-dialog-content>
+  <mat-dialog-actions class="actions">
+    @if (data.hasIban) {
+      <button
+        mat-stroked-button
+        type="button"
+        class="remove"
+        [disabled]="busy()"
+        (click)="remove()"
+        i18n="Bouton retirer l'IBAN (DELETE)@@billing.settings.iban.remove"
+      >
+        Retirer l'IBAN
+      </button>
+    }
+    <button
+      mat-stroked-button
+      type="button"
+      (click)="close()"
+      i18n="Bouton annuler d'un panneau des réglages de facturation@@billing.settings.cancel"
+    >
+      Annuler
+    </button>
+    <button
+      mat-flat-button
+      type="submit"
+      [disabled]="busy()"
+      i18n="Bouton enregistrer des réglages de facturation@@billing.settings.save"
+    >
+      Enregistrer
+    </button>
+  </mat-dialog-actions>
+</form>

@@ -4598,6 +4598,406 @@
         </context-group>
         <note priority="1" from="description">Titre d&apos;onglet des réglages de facturation</note>
       </trans-unit>
+      <trans-unit id="billing.settings.toc" datatype="html">
+        <source>Rubriques des réglages</source>
+        <target state="translated">Settings sections</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/billing-settings.page.html</context>
+          <context context-type="linenumber">8,9</context>
+        </context-group>
+        <note priority="1" from="description">Étiquette du sommaire des réglages de facturation</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.locked" datatype="html">
+        <source>Se modifie dans votre dossier professionnel</source>
+        <target state="translated">Edited in your professional file</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/billing-settings.page.html</context>
+          <context context-type="linenumber">28,32</context>
+        </context-group>
+        <note priority="1" from="description">Description d&apos;un champ verrouillé des réglages de facturation</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.identity.title" datatype="html">
+        <source> Identité sur les factures </source>
+        <target state="translated"> Identity on invoices </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/billing-settings.page.html</context>
+          <context context-type="linenumber">39,44</context>
+        </context-group>
+        <note priority="1" from="description">Titre de la rubrique Identité des réglages de
+              facturation</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.identity.help" datatype="html">
+        <source> Nom, titre et numéro professionnel viennent de votre dossier professionnel : ils se modifient là-bas. </source>
+        <target state="translated"> Name, title and professional number come from your professional file: edit them there. </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/billing-settings.page.html</context>
+          <context context-type="linenumber">47,51</context>
+        </context-group>
+        <note priority="1" from="description">Aide de la rubrique Identité des réglages de
+              facturation</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.identity.name" datatype="html">
+        <source>Nom</source>
+        <target state="translated">Name</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/billing-settings.page.html</context>
+          <context context-type="linenumber">55,58</context>
+        </context-group>
+        <note priority="1" from="description">Champ verrouillé Nom</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.identity.titleField" datatype="html">
+        <source>Titre</source>
+        <target state="translated">Title</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/billing-settings.page.html</context>
+          <context context-type="linenumber">74,77</context>
+        </context-group>
+        <note priority="1" from="description">Champ verrouillé Titre</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.identity.number" datatype="html">
+        <source>N° ADELI ou RPPS</source>
+        <target state="translated">ADELI or RPPS no.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/billing-settings.page.html</context>
+          <context context-type="linenumber">93,96</context>
+        </context-group>
+        <note priority="1" from="description">Champ verrouillé numéro professionnel</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.siret.hint" datatype="html">
+        <source> 14 chiffres. Obligatoire pour émettre une facture. </source>
+        <target state="translated"> 14 digits. Required to issue an invoice. </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/billing-settings.page.html</context>
+          <context context-type="linenumber">133,135</context>
+        </context-group>
+        <note priority="1" from="description">Aide du champ SIRET</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.vat.help" datatype="html">
+        <source> Détermine la mention portée sur chaque facture. En cas de doute, demandez à votre comptable. </source>
+        <target state="translated"> Sets the statement printed on every invoice. If in doubt, ask your accountant. </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/billing-settings.page.html</context>
+          <context context-type="linenumber">218,223</context>
+        </context-group>
+        <note priority="1" from="description">Aide de la rubrique TVA des réglages de facturation</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.vat.group" datatype="html">
+        <source>Régime de TVA</source>
+        <target state="translated">VAT regime</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/billing-settings.page.html</context>
+          <context context-type="linenumber">224,225</context>
+        </context-group>
+        <note priority="1" from="description">Étiquette du groupe des régimes de TVA</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.vat.rate" datatype="html">
+        <source>Taux</source>
+        <target state="translated">Rate</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/billing-settings.page.html</context>
+          <context context-type="linenumber">257,260</context>
+        </context-group>
+        <note priority="1" from="description">Champ taux de TVA</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.vat.number" datatype="html">
+        <source>N° de TVA intracommunautaire</source>
+        <target state="translated">EU VAT number</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/billing-settings.page.html</context>
+          <context context-type="linenumber">290,293</context>
+        </context-group>
+        <note priority="1" from="description">Champ numéro de TVA intracommunautaire</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.numbering.help" datatype="html">
+        <source> Les numéros se suivent sans trou, dans l&apos;ordre d&apos;émission. Le format ne se change plus après la première facture émise. </source>
+        <target state="translated"> Numbers follow each other without gaps, in order of issue. The format can no longer change after the first invoice is issued. </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/billing-settings.page.html</context>
+          <context context-type="linenumber">331,337</context>
+        </context-group>
+        <note priority="1" from="description">Aide de la rubrique Numérotation des réglages de
+              facturation</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.numbering.invoices" datatype="html">
+        <source>Factures</source>
+        <target state="translated">Invoices</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/billing-settings.page.html</context>
+          <context context-type="linenumber">348,351</context>
+        </context-group>
+        <note priority="1" from="description">Champ préfixe des factures</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.numbering.creditNotes" datatype="html">
+        <source>Avoirs</source>
+        <target state="translated">Credit notes</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/billing-settings.page.html</context>
+          <context context-type="linenumber">391,394</context>
+        </context-group>
+        <note priority="1" from="description">Champ préfixe des avoirs</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.numbering.next" datatype="html">
+        <source>Prochain numéro : <x id="START_TAG_SPAN" ctype="x-span" equiv-text="&lt;span class=&quot;mono strong&quot; dir=&quot;ltr&quot; data-testid=&quot;next-number&quot;&gt;"/><x id="INTERPOLATION" equiv-text="{{ next }}"/><x id="CLOSE_TAG_SPAN" ctype="x-span" equiv-text="&lt;/span&gt;"/> · la suite repart à 0001 chaque 1<x id="START_SUPERSCRIPT" ctype="x-sup" equiv-text="&lt;sup&gt;"/>er<x id="CLOSE_SUPERSCRIPT" ctype="x-sup" equiv-text="&lt;/sup&gt;"/> janvier</source>
+        <target state="translated">Next number: <x id="START_TAG_SPAN" ctype="x-span" equiv-text="&lt;span class=&quot;mono strong&quot; dir=&quot;ltr&quot; data-testid=&quot;next-number&quot;&gt;"/><x id="INTERPOLATION" equiv-text="{{ next }}"/><x id="CLOSE_TAG_SPAN" ctype="x-span" equiv-text="&lt;/span&gt;"/> · the sequence restarts at 0001 every January 1<x id="START_SUPERSCRIPT" ctype="x-sup" equiv-text="&lt;sup&gt;"/>st<x id="CLOSE_SUPERSCRIPT" ctype="x-sup" equiv-text="&lt;/sup&gt;"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/billing-settings.page.html</context>
+          <context context-type="linenumber">427,430</context>
+        </context-group>
+        <note priority="1" from="description">Prochain numéro de facture (réglages de
+                  facturation)</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.numbering.editable" datatype="html">
+        <source> Modifiables tant qu&apos;aucune facture n&apos;est émise. </source>
+        <target state="translated"> Editable until an invoice is issued. </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/billing-settings.page.html</context>
+          <context context-type="linenumber">438,443</context>
+        </context-group>
+        <note priority="1" from="description">Aide des préfixes modifiables</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.services.help" datatype="html">
+        <source> Les désignations proposées dans une facture. Le tarif d&apos;un <x id="INTERPOLATION" equiv-text="{{ &apos;one&apos; | subjectLabel }}"/>, s&apos;il est renseigné dans sa fiche, passe avant. </source>
+        <target state="translated"> The descriptions offered in an invoice. A <x id="INTERPOLATION" equiv-text="{{ &apos;one&apos; | subjectLabel }}"/>&apos;s rate, if set in their record, takes precedence. </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/billing-settings.page.html</context>
+          <context context-type="linenumber">452,454</context>
+        </context-group>
+        <note priority="1" from="description">Aide de la rubrique Prestations et tarifs (patient ou
+              client)</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.payment.help" datatype="html">
+        <source> Ce que la facture dit au <x id="INTERPOLATION" equiv-text="{{ &apos;one&apos; | subjectLabel }}"/> sur la façon de vous régler. </source>
+        <target state="translated"> What the invoice tells the <x id="INTERPOLATION" equiv-text="{{ &apos;one&apos; | subjectLabel }}"/> about how to pay you. </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/billing-settings.page.html</context>
+          <context context-type="linenumber">476,478</context>
+        </context-group>
+        <note priority="1" from="description">Aide de la rubrique Règlement (patient ou client)</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.payment.showBankDetails" datatype="html">
+        <source>Afficher mes coordonnées bancaires sur les factures</source>
+        <target state="translated">Show my bank details on invoices</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/billing-settings.page.html</context>
+          <context context-type="linenumber">541,544</context>
+        </context-group>
+        <note priority="1" from="description">Interrupteur coordonnées bancaires sur les
+                  factures</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.iban.masked" datatype="html">
+        <source>IBAN se terminant par <x id="INTERPOLATION" equiv-text="{{ last4 }}"/></source>
+        <target state="translated">IBAN ending in <x id="INTERPOLATION" equiv-text="{{ last4 }}"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/billing-settings.page.html</context>
+          <context context-type="linenumber">550,551</context>
+        </context-group>
+        <note priority="1" from="description">IBAN masqué lu par un lecteur d&apos;écran</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.iban.none" datatype="html">
+        <source>Aucun IBAN enregistré</source>
+        <target state="translated">No IBAN saved</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/billing-settings.page.html</context>
+          <context context-type="linenumber">557,560</context>
+        </context-group>
+        <note priority="1" from="description">Aucun IBAN enregistré</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.iban.editLabel" datatype="html">
+        <source>Modifier l&apos;IBAN</source>
+        <target state="translated">Edit IBAN</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/billing-settings.page.html</context>
+          <context context-type="linenumber">563,565</context>
+        </context-group>
+        <note priority="1" from="description">Nom accessible du bouton modifier l&apos;IBAN</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.iban.edit" datatype="html">
+        <source> Modifier </source>
+        <target state="translated"> Edit </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/billing-settings.page.html</context>
+          <context context-type="linenumber">569,571</context>
+        </context-group>
+        <note priority="1" from="description">Bouton modifier l&apos;IBAN</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.footerNote.placeholder" datatype="html">
+        <source>Par exemple : membre d&apos;une association de gestion agréée, le règlement par chèque est accepté.</source>
+        <target state="translated">For example: member of an approved management association, payment by cheque accepted.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/billing-settings.page.html</context>
+          <context context-type="linenumber">586,589</context>
+        </context-group>
+        <note priority="1" from="description">Exemple du champ mention au bas des
+                    factures</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.emails.help" datatype="html">
+        <source> Modèles proposés à l&apos;envoi ; vous pouvez toujours retoucher le message avant de l&apos;envoyer. </source>
+        <target state="translated"> Templates offered when sending; you can always adjust the message before sending it. </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/billing-settings.page.html</context>
+          <context context-type="linenumber">610,614</context>
+        </context-group>
+        <note priority="1" from="description">Aide de la rubrique E-mails des réglages de facturation</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.email.edit" datatype="html">
+        <source>Modifier</source>
+        <target state="translated">Edit</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/billing-settings.page.html</context>
+          <context context-type="linenumber">641,643</context>
+        </context-group>
+        <note priority="1" from="description">Bouton modifier un modèle d&apos;e-mail</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.cancel" datatype="html">
+        <source> Annuler </source>
+        <target state="translated"> Cancel </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/billing-settings.page.html</context>
+          <context context-type="linenumber">664,668</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/settings/email-template-panel.component.ts</context>
+          <context context-type="linenumber">101,105</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/settings/iban-dialog.component.html</context>
+          <context context-type="linenumber">84,89</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/settings/service-panel.component.html</context>
+          <context context-type="linenumber">124,129</context>
+        </context-group>
+        <note priority="1" from="description">Bouton annuler d&apos;un panneau des réglages de facturation</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.save" datatype="html">
+        <source> Enregistrer </source>
+        <target state="translated"> Save </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/billing-settings.page.html</context>
+          <context context-type="linenumber">672,677</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/settings/email-template-panel.component.ts</context>
+          <context context-type="linenumber">109,114</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/settings/iban-dialog.component.html</context>
+          <context context-type="linenumber">92,96</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/settings/service-panel.component.html</context>
+          <context context-type="linenumber">133,137</context>
+        </context-group>
+        <note priority="1" from="description">Bouton enregistrer des réglages de facturation</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.errorTitle" datatype="html">
+        <source>Impossible de charger les réglages</source>
+        <target state="translated">Unable to load settings</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/billing-settings.page.ts</context>
+          <context context-type="linenumber">166</context>
+        </context-group>
+        <note priority="1" from="description">Titre de l&apos;erreur de chargement des réglages de facturation</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.retry" datatype="html">
+        <source>Réessayer</source>
+        <target state="translated">Retry</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/billing-settings.page.ts</context>
+          <context context-type="linenumber">168</context>
+        </context-group>
+        <note priority="1" from="description">Bouton réessayer du chargement des réglages de facturation</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.leave.title" datatype="html">
+        <source>Quitter sans enregistrer ?</source>
+        <target state="translated">Leave without saving?</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/billing-settings.page.ts</context>
+          <context context-type="linenumber">188</context>
+        </context-group>
+        <note priority="1" from="description">Confirmation avant de quitter les réglages de facturation modifiés</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.leave.confirm" datatype="html">
+        <source>Quitter</source>
+        <target state="translated">Leave</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/billing-settings.page.ts</context>
+          <context context-type="linenumber">190</context>
+        </context-group>
+        <note priority="1" from="description">Bouton de la confirmation de sortie des réglages de facturation</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.iban.saved" datatype="html">
+        <source>IBAN enregistré</source>
+        <target state="translated">IBAN saved</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/billing-settings.page.ts</context>
+          <context context-type="linenumber">305</context>
+        </context-group>
+        <note priority="1" from="description">Toast après l&apos;enregistrement de l&apos;IBAN</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.iban.removed" datatype="html">
+        <source>IBAN retiré</source>
+        <target state="translated">IBAN removed</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/billing-settings.page.ts</context>
+          <context context-type="linenumber">309</context>
+        </context-group>
+        <note priority="1" from="description">Toast après le retrait de l&apos;IBAN</note>
+      </trans-unit>
+      <trans-unit id="billing.vat.healthExempt" datatype="html">
+        <source>Exonérée, soins à la personne</source>
+        <target state="translated">Exempt, personal care</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/billing-settings.page.ts</context>
+          <context context-type="linenumber">414</context>
+        </context-group>
+        <note priority="1" from="description">Régime de TVA exonéré (soins à la personne)</note>
+      </trans-unit>
+      <trans-unit id="billing.vat.franchise" datatype="html">
+        <source>Franchise en base</source>
+        <target state="translated">VAT-free threshold (franchise en base)</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/billing-settings.page.ts</context>
+          <context context-type="linenumber">416</context>
+        </context-group>
+        <note priority="1" from="description">Régime de TVA franchise en base</note>
+      </trans-unit>
+      <trans-unit id="billing.vat.liable" datatype="html">
+        <source>Assujettie à la TVA</source>
+        <target state="translated">Subject to VAT</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/billing-settings.page.ts</context>
+          <context context-type="linenumber">418</context>
+        </context-group>
+        <note priority="1" from="description">Régime de TVA assujetti</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.vat.mention" datatype="html">
+        <source>Mention : « <x id="mention" equiv-text="mention"/> ».</source>
+        <target state="translated">Statement: “<x id="mention" equiv-text="mention"/>”.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/billing-settings.page.ts</context>
+          <context context-type="linenumber">424</context>
+        </context-group>
+        <note priority="1" from="description">Description d&apos;une carte de régime de TVA, la mention portée sur les factures</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.vat.liableDescription" datatype="html">
+        <source>Les factures détaillent le hors taxes, la TVA et le toutes taxes. Taux et numéro de TVA à renseigner.</source>
+        <target state="translated">Invoices show the amount before tax, the VAT and the total including tax. Rate and VAT number required.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/billing-settings.page.ts</context>
+          <context context-type="linenumber">428</context>
+        </context-group>
+        <note priority="1" from="description">Description de la carte du régime de TVA assujetti</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.unsaved" datatype="html">
+        <source>Modifications non enregistrées : <x id="fields" equiv-text="list"/></source>
+        <target state="translated">Unsaved changes: <x id="fields" equiv-text="list"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/billing-settings.page.ts</context>
+          <context context-type="linenumber">434</context>
+        </context-group>
+        <note priority="1" from="description">Barre d&apos;enregistrement des réglages de facturation, champs modifiés</note>
+      </trans-unit>
       <trans-unit id="billing.shortcut.new" datatype="html">
         <source>Nouvelle facture</source>
         <target state="translated">New invoice</target>
@@ -4687,6 +5087,600 @@
           <context context-type="linenumber">52</context>
         </context-group>
         <note priority="1" from="description">Onglet Réglages du module Facturation</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.email.subject" datatype="html">
+        <source>Objet</source>
+        <target state="translated">Subject</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/settings/email-template-panel.component.ts</context>
+          <context context-type="linenumber">39,43</context>
+        </context-group>
+        <note priority="1" from="description">Champ objet d&apos;un modèle d&apos;e-mail</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.email.body" datatype="html">
+        <source>Message</source>
+        <target state="translated">Message</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/settings/email-template-panel.component.ts</context>
+          <context context-type="linenumber">63,67</context>
+        </context-group>
+        <note priority="1" from="description">Champ message d&apos;un modèle d&apos;e-mail</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.email.variables" datatype="html">
+        <source> Variables </source>
+        <target state="translated"> Variables </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/settings/email-template-panel.component.ts</context>
+          <context context-type="linenumber">85,88</context>
+        </context-group>
+        <note priority="1" from="description">Titre de la liste des variables d&apos;un modèle d&apos;e-mail</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.iban.title" datatype="html">
+        <source> Modifier l&apos;IBAN </source>
+        <target state="translated"> Edit IBAN </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/settings/iban-dialog.component.html</context>
+          <context context-type="linenumber">3,5</context>
+        </context-group>
+        <note priority="1" from="description">Titre du dialogue de l&apos;IBAN</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.iban.new" datatype="html">
+        <source>Nouvel IBAN</source>
+        <target state="translated">New IBAN</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/settings/iban-dialog.component.html</context>
+          <context context-type="linenumber">16,19</context>
+        </context-group>
+        <note priority="1" from="description">Champ nouvel IBAN</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.iban.password" datatype="html">
+        <source>Mot de passe du compte</source>
+        <target state="translated">Account password</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/settings/iban-dialog.component.html</context>
+          <context context-type="linenumber">42,46</context>
+        </context-group>
+        <note priority="1" from="description">Champ mot de passe du compte (IBAN)</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.iban.remove" datatype="html">
+        <source> Retirer l&apos;IBAN </source>
+        <target state="translated"> Remove IBAN </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/settings/iban-dialog.component.html</context>
+          <context context-type="linenumber">75,80</context>
+        </context-group>
+        <note priority="1" from="description">Bouton retirer l&apos;IBAN (DELETE)</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.iban.close" datatype="html">
+        <source>Fermer</source>
+        <target state="translated">Close</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/settings/iban-dialog.component.ts</context>
+          <context context-type="linenumber">49</context>
+        </context-group>
+        <note priority="1" from="description">Croix de fermeture du dialogue de l&apos;IBAN</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.iban.tooMany" datatype="html">
+        <source>Trop d&apos;essais du mot de passe. Réessayez dans <x id="minutes" equiv-text="minutes"/> min.</source>
+        <target state="translated">Too many password attempts. Try again in <x id="minutes" equiv-text="minutes"/> min.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/settings/iban-dialog.component.ts</context>
+          <context context-type="linenumber">128</context>
+        </context-group>
+        <note priority="1" from="description">Trop de mots de passe faux pour l&apos;IBAN (429 TOO_MANY_ATTEMPTS)</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.service.label" datatype="html">
+        <source>Désignation sur la facture</source>
+        <target state="translated">Description on the invoice</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/settings/service-panel.component.html</context>
+          <context context-type="linenumber">8,12</context>
+        </context-group>
+        <note priority="1" from="description">Champ désignation d&apos;une prestation</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.service.duration" datatype="html">
+        <source>Durée (facultatif)</source>
+        <target state="translated">Duration (optional)</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/settings/service-panel.component.html</context>
+          <context context-type="linenumber">35,39</context>
+        </context-group>
+        <note priority="1" from="description">Champ durée d&apos;une prestation</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.service.durationUnit" datatype="html">
+        <source>min</source>
+        <target state="translated">min</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/settings/service-panel.component.html</context>
+          <context context-type="linenumber">50,54</context>
+        </context-group>
+        <note priority="1" from="description">Unité de la durée d&apos;une prestation</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.service.price" datatype="html">
+        <source>Tarif</source>
+        <target state="translated">Rate</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/settings/service-panel.component.html</context>
+          <context context-type="linenumber">63,67</context>
+        </context-group>
+        <note priority="1" from="description">Champ tarif d&apos;une prestation</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.service.default" datatype="html">
+        <source>Proposer par défaut pour une nouvelle séance</source>
+        <target state="translated">Offer by default for a new session</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/settings/service-panel.component.html</context>
+          <context context-type="linenumber">84,89</context>
+        </context-group>
+        <note priority="1" from="description">Case prestation par défaut</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.service.notice" datatype="html">
+        <source> Le nouveau tarif s&apos;applique aux prochaines factures. Les factures déjà émises et les brouillons en cours ne changent pas. </source>
+        <target state="translated"> The new rate applies to future invoices. Invoices already issued and current drafts do not change. </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/settings/service-panel.component.html</context>
+          <context context-type="linenumber">95,101</context>
+        </context-group>
+        <note priority="1" from="description">Encart du panneau d&apos;une prestation</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.service.remove" datatype="html">
+        <source> Retirer </source>
+        <target state="translated"> Remove </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/settings/service-panel.component.html</context>
+          <context context-type="linenumber">115,120</context>
+        </context-group>
+        <note priority="1" from="description">Bouton retirer une prestation</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.service.editTitle" datatype="html">
+        <source>Modifier la prestation</source>
+        <target state="translated">Edit service</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/settings/service-panel.component.ts</context>
+          <context context-type="linenumber">63</context>
+        </context-group>
+        <note priority="1" from="description">Titre du panneau de modification d&apos;une prestation</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.service.addTitle" datatype="html">
+        <source>Ajouter une prestation</source>
+        <target state="translated">Add a service</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/settings/service-panel.component.ts</context>
+          <context context-type="linenumber">64</context>
+        </context-group>
+        <note priority="1" from="description">Titre du panneau d&apos;ajout d&apos;une prestation</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.service.removeTitle" datatype="html">
+        <source>Retirer « <x id="label" equiv-text="this.service.label"/> » ?</source>
+        <target state="translated">Remove “<x id="label" equiv-text="this.service.label"/>”?</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/settings/service-panel.component.ts</context>
+          <context context-type="linenumber">132</context>
+        </context-group>
+        <note priority="1" from="description">Confirmation avant de retirer une prestation</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.service.removeBody" datatype="html">
+        <source>La prestation disparaît des listes de choix ; les factures qui l&apos;emploient gardent leur désignation.</source>
+        <target state="translated">The service disappears from the choice lists; invoices that use it keep their description.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/settings/service-panel.component.ts</context>
+          <context context-type="linenumber">133</context>
+        </context-group>
+        <note priority="1" from="description">Explication de la confirmation de retrait d&apos;une prestation</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.service.removeConfirm" datatype="html">
+        <source>Retirer</source>
+        <target state="translated">Remove</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/settings/service-panel.component.ts</context>
+          <context context-type="linenumber">134</context>
+        </context-group>
+        <note priority="1" from="description">Bouton de la confirmation de retrait d&apos;une prestation</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.service.isDefault" datatype="html">
+        <source>C&apos;est la prestation par défaut : choisissez d&apos;abord une autre prestation par défaut.</source>
+        <target state="translated">This is the default service: choose another default service first.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/settings/service-panel.component.ts</context>
+          <context context-type="linenumber">177</context>
+        </context-group>
+        <note priority="1" from="description">Refus de retirer la prestation par défaut (409 SERVICE_IS_DEFAULT)</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.service.limit" datatype="html">
+        <source>Vous avez déjà 50 prestations : retirez-en une avant d&apos;en ajouter.</source>
+        <target state="translated">You already have 50 services: remove one before adding another.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/settings/service-panel.component.ts</context>
+          <context context-type="linenumber">179</context>
+        </context-group>
+        <note priority="1" from="description">Refus d&apos;ajouter une prestation au-delà de 50 (422 SERVICE_LIMIT_REACHED)</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.services.label" datatype="html">
+        <source> Désignation sur la facture </source>
+        <target state="translated"> Description on the invoice </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/settings/services-table.component.html</context>
+          <context context-type="linenumber">20,22</context>
+        </context-group>
+        <note priority="1" from="description">Colonne désignation des prestations</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.services.duration" datatype="html">
+        <source> Durée </source>
+        <target state="translated"> Duration </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/settings/services-table.component.html</context>
+          <context context-type="linenumber">23,27</context>
+        </context-group>
+        <note priority="1" from="description">Colonne durée des prestations</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.services.price" datatype="html">
+        <source> Tarif </source>
+        <target state="translated"> Rate </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/settings/services-table.component.html</context>
+          <context context-type="linenumber">30,32</context>
+        </context-group>
+        <note priority="1" from="description">Colonne tarif des prestations</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.services.default" datatype="html">
+        <source> Par défaut </source>
+        <target state="translated"> Default </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/settings/services-table.component.html</context>
+          <context context-type="linenumber">33,36</context>
+        </context-group>
+        <note priority="1" from="description">Colonne prestation par défaut</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.services.actions" datatype="html">
+        <source>Actions</source>
+        <target state="translated">Actions</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/settings/services-table.component.html</context>
+          <context context-type="linenumber">39,45</context>
+        </context-group>
+        <note priority="1" from="description">Colonne des actions des prestations</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.services.edit" datatype="html">
+        <source>Modifier</source>
+        <target state="translated">Edit</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/settings/services-table.component.html</context>
+          <context context-type="linenumber">69,71</context>
+        </context-group>
+        <note priority="1" from="description">Bouton modifier une prestation</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.services.add" datatype="html">
+        <source>Ajouter une prestation</source>
+        <target state="translated">Add a service</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/settings/services-table.component.html</context>
+          <context context-type="linenumber">86,90</context>
+        </context-group>
+        <note priority="1" from="description">Lien ajouter une prestation</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.services.errorTitle" datatype="html">
+        <source>Impossible de charger les prestations</source>
+        <target state="translated">Unable to load services</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/settings/services-table.component.ts</context>
+          <context context-type="linenumber">36</context>
+        </context-group>
+        <note priority="1" from="description">Titre de l&apos;erreur de chargement des prestations</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.services.emptyTitle" datatype="html">
+        <source>Aucune prestation</source>
+        <target state="translated">No services</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/settings/services-table.component.ts</context>
+          <context context-type="linenumber">37</context>
+        </context-group>
+        <note priority="1" from="description">Titre de l&apos;état vide des prestations</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.services.emptyMessage" datatype="html">
+        <source>Ajoutez au moins une prestation pour émettre une facture.</source>
+        <target state="translated">Add at least one service to issue an invoice.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/settings/services-table.component.ts</context>
+          <context context-type="linenumber">38</context>
+        </context-group>
+        <note priority="1" from="description">Message de l&apos;état vide des prestations</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.services.retry" datatype="html">
+        <source>Réessayer</source>
+        <target state="translated">Retry</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/settings/services-table.component.ts</context>
+          <context context-type="linenumber">40</context>
+        </context-group>
+        <note priority="1" from="description">Bouton réessayer du chargement des prestations</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.services.defaultGroup" datatype="html">
+        <source>Prestation par défaut</source>
+        <target state="translated">Default service</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/settings/services-table.component.ts</context>
+          <context context-type="linenumber">43</context>
+        </context-group>
+        <note priority="1" from="description">Étiquette du groupe de boutons radio des prestations</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.field.siret" datatype="html">
+        <source>N° SIRET</source>
+        <target state="translated">SIRET no.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/settings/settings-labels.ts</context>
+          <context context-type="linenumber">10</context>
+        </context-group>
+        <note priority="1" from="description">Champ SIRET des réglages de facturation</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.field.address" datatype="html">
+        <source>Adresse du cabinet</source>
+        <target state="translated">Practice address</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/settings/settings-labels.ts</context>
+          <context context-type="linenumber">11</context>
+        </context-group>
+        <note priority="1" from="description">Champ adresse du cabinet des réglages de facturation</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.field.email" datatype="html">
+        <source>E-mail affiché</source>
+        <target state="translated">Displayed email</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/settings/settings-labels.ts</context>
+          <context context-type="linenumber">12</context>
+        </context-group>
+        <note priority="1" from="description">Champ e-mail affiché sur les factures</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.field.phone" datatype="html">
+        <source>Téléphone affiché (facultatif)</source>
+        <target state="translated">Displayed phone (optional)</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/settings/settings-labels.ts</context>
+          <context context-type="linenumber">13</context>
+        </context-group>
+        <note priority="1" from="description">Champ téléphone affiché sur les factures</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.section.vat" datatype="html">
+        <source>TVA</source>
+        <target state="translated">VAT</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/settings/settings-labels.ts</context>
+          <context context-type="linenumber">14</context>
+        </context-group>
+        <note priority="1" from="description">Rubrique TVA des réglages de facturation (sommaire, titre, rappel des modifications)</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.section.numbering" datatype="html">
+        <source>Numérotation</source>
+        <target state="translated">Numbering</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/settings/settings-labels.ts</context>
+          <context context-type="linenumber">15</context>
+        </context-group>
+        <note priority="1" from="description">Rubrique Numérotation des réglages de facturation</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.field.dueTerm" datatype="html">
+        <source>Échéance par défaut</source>
+        <target state="translated">Default due date</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/settings/settings-labels.ts</context>
+          <context context-type="linenumber">16</context>
+        </context-group>
+        <note priority="1" from="description">Champ échéance par défaut des factures</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.field.chequePayee" datatype="html">
+        <source>Chèques à l&apos;ordre de</source>
+        <target state="translated">Cheques payable to</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/settings/settings-labels.ts</context>
+          <context context-type="linenumber">17</context>
+        </context-group>
+        <note priority="1" from="description">Champ ordre des chèques</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.field.modes" datatype="html">
+        <source>Modes de paiement acceptés</source>
+        <target state="translated">Accepted payment methods</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/settings/settings-labels.ts</context>
+          <context context-type="linenumber">18</context>
+        </context-group>
+        <note priority="1" from="description">Groupe des modes de paiement acceptés</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.field.bankDetails" datatype="html">
+        <source>Coordonnées bancaires</source>
+        <target state="translated">Bank details</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/settings/settings-labels.ts</context>
+          <context context-type="linenumber">19</context>
+        </context-group>
+        <note priority="1" from="description">Rappel d&apos;une modification de l&apos;interrupteur des coordonnées bancaires</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.field.footerNote" datatype="html">
+        <source>Mention au bas de chaque facture (facultatif)</source>
+        <target state="translated">Note at the bottom of each invoice (optional)</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/settings/settings-labels.ts</context>
+          <context context-type="linenumber">20</context>
+        </context-group>
+        <note priority="1" from="description">Champ mention au bas des factures</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.email.invoice" datatype="html">
+        <source>Envoi d&apos;une facture</source>
+        <target state="translated">Sending an invoice</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/settings/settings-labels.ts</context>
+          <context context-type="linenumber">21</context>
+        </context-group>
+        <note priority="1" from="description">Modèle d&apos;e-mail d&apos;envoi d&apos;une facture</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.email.reminder" datatype="html">
+        <source>Relance d&apos;une facture en retard</source>
+        <target state="translated">Reminder for an overdue invoice</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/settings/settings-labels.ts</context>
+          <context context-type="linenumber">22</context>
+        </context-group>
+        <note priority="1" from="description">Modèle d&apos;e-mail de relance d&apos;une facture en retard</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.toc.identity" datatype="html">
+        <source>Identité</source>
+        <target state="translated">Identity</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/settings/settings-labels.ts</context>
+          <context context-type="linenumber">32</context>
+        </context-group>
+        <note priority="1" from="description">Sommaire des réglages de facturation, rubrique Identité</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.section.services" datatype="html">
+        <source>Prestations et tarifs</source>
+        <target state="translated">Services and rates</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/settings/settings-labels.ts</context>
+          <context context-type="linenumber">38</context>
+        </context-group>
+        <note priority="1" from="description">Rubrique Prestations et tarifs des réglages de facturation</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.section.payment" datatype="html">
+        <source>Règlement</source>
+        <target state="translated">Payment</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/settings/settings-labels.ts</context>
+          <context context-type="linenumber">42</context>
+        </context-group>
+        <note priority="1" from="description">Rubrique Règlement des réglages de facturation</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.section.emails" datatype="html">
+        <source>E-mails</source>
+        <target state="translated">Emails</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/settings/settings-labels.ts</context>
+          <context context-type="linenumber">46</context>
+        </context-group>
+        <note priority="1" from="description">Rubrique E-mails des réglages de facturation</note>
+      </trans-unit>
+      <trans-unit id="billing.dueTerm.onReceipt" datatype="html">
+        <source>À réception</source>
+        <target state="translated">On receipt</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/settings/settings-labels.ts</context>
+          <context context-type="linenumber">51</context>
+        </context-group>
+        <note priority="1" from="description">Échéance d&apos;une facture à réception</note>
+      </trans-unit>
+      <trans-unit id="billing.dueTerm.days15" datatype="html">
+        <source>15 jours</source>
+        <target state="translated">15 days</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/settings/settings-labels.ts</context>
+          <context context-type="linenumber">52</context>
+        </context-group>
+        <note priority="1" from="description">Échéance d&apos;une facture à 15 jours</note>
+      </trans-unit>
+      <trans-unit id="billing.dueTerm.days30" datatype="html">
+        <source>30 jours</source>
+        <target state="translated">30 days</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/settings/settings-labels.ts</context>
+          <context context-type="linenumber">53</context>
+        </context-group>
+        <note priority="1" from="description">Échéance d&apos;une facture à 30 jours</note>
+      </trans-unit>
+      <trans-unit id="billing.mode.transfer" datatype="html">
+        <source>Virement</source>
+        <target state="translated">Bank transfer</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/settings/settings-labels.ts</context>
+          <context context-type="linenumber">57</context>
+        </context-group>
+        <note priority="1" from="description">Mode de paiement virement</note>
+      </trans-unit>
+      <trans-unit id="billing.mode.cheque" datatype="html">
+        <source>Chèque</source>
+        <target state="translated">Cheque</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/settings/settings-labels.ts</context>
+          <context context-type="linenumber">58</context>
+        </context-group>
+        <note priority="1" from="description">Mode de paiement chèque</note>
+      </trans-unit>
+      <trans-unit id="billing.mode.cash" datatype="html">
+        <source>Espèces</source>
+        <target state="translated">Cash</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/settings/settings-labels.ts</context>
+          <context context-type="linenumber">59</context>
+        </context-group>
+        <note priority="1" from="description">Mode de paiement espèces</note>
+      </trans-unit>
+      <trans-unit id="billing.mode.card" datatype="html">
+        <source>Carte</source>
+        <target state="translated">Card</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/settings/settings-labels.ts</context>
+          <context context-type="linenumber">60</context>
+        </context-group>
+        <note priority="1" from="description">Mode de paiement carte</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.error.requiredForRegime" datatype="html">
+        <source>Obligatoire pour ce régime.</source>
+        <target state="translated">Required for this regime.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/settings/settings-labels.ts</context>
+          <context context-type="linenumber">78</context>
+        </context-group>
+        <note priority="1" from="description">Erreur sous Taux ou N° de TVA, régime assujetti (VAT_RATE_REQUIRED, VAT_NUMBER_REQUIRED)</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.iban.error.invalid" datatype="html">
+        <source>IBAN invalide.</source>
+        <target state="translated">Invalid IBAN.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/settings/settings-labels.ts</context>
+          <context context-type="linenumber">79</context>
+        </context-group>
+        <note priority="1" from="description">Erreur sous le nouvel IBAN (IBAN_INVALID)</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.iban.error.password" datatype="html">
+        <source>Mot de passe incorrect.</source>
+        <target state="translated">Incorrect password.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/settings/settings-labels.ts</context>
+          <context context-type="linenumber">80</context>
+        </context-group>
+        <note priority="1" from="description">Erreur sous le mot de passe du compte (PASSWORD_INVALID)</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.saved" datatype="html">
+        <source>Réglages enregistrés</source>
+        <target state="translated">Settings saved</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/settings/settings-labels.ts</context>
+          <context context-type="linenumber">81</context>
+        </context-group>
+        <note priority="1" from="description">Toast après l&apos;enregistrement des réglages de facturation</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.numberingLocked" datatype="html">
+        <source>Une première facture vient d&apos;être émise : les préfixes ne se modifient plus.</source>
+        <target state="translated">A first invoice has just been issued: the prefixes can no longer change.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/settings/settings-labels.ts</context>
+          <context context-type="linenumber">82</context>
+        </context-group>
+        <note priority="1" from="description">Toast quand une première facture a été émise pendant la modification des préfixes (409 NUMBERING_LOCKED)</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.error.unavailable" datatype="html">
+        <source>Enregistrement impossible pour le moment. Rien n&apos;a été modifié ; réessayez dans un instant.</source>
+        <target state="translated">Unable to save right now. Nothing was changed; try again in a moment.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/settings/settings-labels.ts</context>
+          <context context-type="linenumber">83</context>
+        </context-group>
+        <note priority="1" from="description">Échec d&apos;un enregistrement des réglages de facturation, serveur ou réseau</note>
+      </trans-unit>
+      <trans-unit id="billing.settings.preview.caption" datatype="html">
+        <source> Aperçu sur une facture d&apos;exemple </source>
+        <target state="translated"> Preview on a sample invoice </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/settings/settings-preview.component.html</context>
+          <context context-type="linenumber">96,99</context>
+        </context-group>
+        <note priority="1" from="description">Légende de l&apos;aperçu des réglages de facturation</note>
       </trans-unit>
       <trans-unit id="account.security.pageTitle" datatype="html">
         <source>Compte et sécurité · PsyMate</source>

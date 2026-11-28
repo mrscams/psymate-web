@@ -1,0 +1,688 @@
+<pm-state [kind]="pageState()" skeleton="block" [lines]="3" [title]="errorTitle" [action]="retry" />
+
+@if (settings(); as current) {
+  @if (pageState() === null) {
+    <div class="set">
+      <nav
+        class="toc"
+        aria-label="Rubriques des réglages"
+        i18n-aria-label="Étiquette du sommaire des réglages de facturation@@billing.settings.toc"
+      >
+        @for (section of sections; track section.id) {
+          <a
+            [routerLink]="[]"
+            [fragment]="section.id"
+            [class.on]="active() === section.id"
+            [attr.aria-current]="active() === section.id ? 'true' : null"
+            >{{ section.label }}</a
+          >
+        }
+      </nav>
+
+      <form class="panel" [formGroup]="form" (ngSubmit)="save()" novalidate>
+        <span
+          id="pm-locked-help"
+          class="sr-only"
+          i18n="
+            Description d'un champ verrouillé des réglages de facturation@@billing.settings.locked"
+          >Se modifie dans votre dossier professionnel</span
+        >
+
+        <!-- 1. Identité sur les factures -->
+        <section id="identite" class="sect" aria-labelledby="h-identite">
+          <h2
+            id="h-identite"
+            i18n="
+              Titre de la rubrique Identité des réglages de
+              facturation@@billing.settings.identity.title"
+          >
+            Identité sur les factures
+          </h2>
+          <p
+            class="help"
+            i18n="
+              Aide de la rubrique Identité des réglages de
+              facturation@@billing.settings.identity.help"
+          >
+            Nom, titre et numéro professionnel viennent de votre dossier professionnel : ils se
+            modifient là-bas.
+          </p>
+          <div class="fgrid">
+            <div class="mf ro" data-focus-ring="container">
+              <label
+                for="pm-identity-name"
+                i18n="Champ verrouillé Nom@@billing.settings.identity.name"
+                >Nom</label
+              >
+              <input
+                id="pm-identity-name"
+                type="text"
+                readonly
+                dir="auto"
+                [value]="current.identity.name"
+                aria-describedby="pm-locked-help"
+              />
+              <svg class="lock" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <rect x="5" y="10.5" width="14" height="10" rx="2" />
+                <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" />
+              </svg>
+            </div>
+            <div class="mf ro" data-focus-ring="container">
+              <label
+                for="pm-identity-title"
+                i18n="Champ verrouillé Titre@@billing.settings.identity.titleField"
+                >Titre</label
+              >
+              <input
+                id="pm-identity-title"
+                type="text"
+                readonly
+                dir="auto"
+                [value]="current.identity.title ?? ''"
+                aria-describedby="pm-locked-help"
+              />
+              <svg class="lock" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <rect x="5" y="10.5" width="14" height="10" rx="2" />
+                <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" />
+              </svg>
+            </div>
+            <div class="mf ro" data-focus-ring="container">
+              <label
+                for="pm-identity-number"
+                i18n="Champ verrouillé numéro professionnel@@billing.settings.identity.number"
+                >N° ADELI ou RPPS</label
+              >
+              <input
+                id="pm-identity-number"
+                class="mono"
+                type="text"
+                readonly
+                dir="ltr"
+                [value]="current.identity.professionalNumber ?? ''"
+                aria-describedby="pm-locked-help"
+              />
+              <svg class="lock" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <rect x="5" y="10.5" width="14" height="10" rx="2" />
+                <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" />
+              </svg>
+            </div>
+            <div>
+              <div
+                class="mf"
+                data-focus-ring="container"
+                [class.err]="form.controls.siret.invalid && form.controls.siret.touched"
+              >
+                <label [for]="fieldId('siret')">{{ labels.siret }}</label>
+                <input
+                  [id]="fieldId('siret')"
+                  class="mono"
+                  type="text"
+                  inputmode="numeric"
+                  formControlName="siret"
+                  dir="ltr"
+                  autocomplete="off"
+                  [attr.aria-invalid]="form.controls.siret.invalid && form.controls.siret.touched"
+                  [attr.aria-describedby]="'pm-siret-hint ' + fieldId('siret') + '-error'"
+                />
+              </div>
+              <p
+                id="pm-siret-hint"
+                class="hint"
+                i18n="Aide du champ SIRET@@billing.settings.siret.hint"
+              >
+                14 chiffres. Obligatoire pour émettre une facture.
+              </p>
+              <pm-field-errors [control]="form.controls.siret" [id]="fieldId('siret') + '-error'" />
+            </div>
+            <div class="full">
+              <div
+                class="mf"
+                data-focus-ring="container"
+                [class.err]="
+                  form.controls.addressLines.invalid && form.controls.addressLines.touched
+                "
+              >
+                <label [for]="fieldId('addressLines')">{{ labels.addressLines }}</label>
+                <textarea
+                  [id]="fieldId('addressLines')"
+                  [rows]="addressRows()"
+                  formControlName="addressLines"
+                  dir="auto"
+                  placeholder=" "
+                  autocomplete="street-address"
+                  [attr.maxlength]="limits.addressLines"
+                  [attr.aria-describedby]="fieldId('addressLines') + '-error'"
+                ></textarea>
+              </div>
+              <pm-field-errors
+                [control]="form.controls.addressLines"
+                [id]="fieldId('addressLines') + '-error'"
+              />
+            </div>
+            <div>
+              <div
+                class="mf"
+                data-focus-ring="container"
+                [class.err]="
+                  form.controls.displayEmail.invalid && form.controls.displayEmail.touched
+                "
+              >
+                <label [for]="fieldId('displayEmail')">{{ labels.displayEmail }}</label>
+                <input
+                  [id]="fieldId('displayEmail')"
+                  type="email"
+                  formControlName="displayEmail"
+                  dir="ltr"
+                  autocomplete="email"
+                  [attr.aria-describedby]="fieldId('displayEmail') + '-error'"
+                />
+              </div>
+              <pm-field-errors
+                [control]="form.controls.displayEmail"
+                [id]="fieldId('displayEmail') + '-error'"
+              />
+            </div>
+            <div>
+              <div
+                class="mf"
+                data-focus-ring="container"
+                [class.err]="
+                  form.controls.displayPhone.invalid && form.controls.displayPhone.touched
+                "
+              >
+                <label [for]="fieldId('displayPhone')">{{ labels.displayPhone }}</label>
+                <input
+                  [id]="fieldId('displayPhone')"
+                  type="tel"
+                  formControlName="displayPhone"
+                  dir="ltr"
+                  autocomplete="tel"
+                  [attr.aria-describedby]="fieldId('displayPhone') + '-error'"
+                />
+              </div>
+              <pm-field-errors
+                [control]="form.controls.displayPhone"
+                [id]="fieldId('displayPhone') + '-error'"
+              />
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. TVA -->
+        <section id="tva" class="sect" aria-labelledby="h-tva" formGroupName="vat">
+          <h2 id="h-tva">{{ labels.vat }}</h2>
+          <p
+            class="help"
+            i18n="Aide de la rubrique TVA des réglages de facturation@@billing.settings.vat.help"
+          >
+            Détermine la mention portée sur chaque facture. En cas de doute, demandez à votre
+            comptable.
+          </p>
+          <div
+            class="rcards"
+            role="radiogroup"
+            aria-label="Régime de TVA"
+            i18n-aria-label="Étiquette du groupe des régimes de TVA@@billing.settings.vat.group"
+          >
+            @for (regime of regimes; track regime) {
+              <label class="rcard" [class.on]="form.controls.vat.controls.regime.value === regime">
+                <input
+                  type="radio"
+                  formControlName="regime"
+                  [value]="regime"
+                  [id]="'pm-vat-' + regime"
+                  [attr.aria-describedby]="'pm-vat-' + regime + '-d'"
+                />
+                <b>{{ regimeLabel(regime) }}</b>
+                <span class="d" [id]="'pm-vat-' + regime + '-d'">{{
+                  regimeDescription(regime)
+                }}</span>
+              </label>
+            }
+          </div>
+          @if (form.controls.vat.controls.regime.value === 'liable') {
+            <div class="fgrid liable">
+              <div>
+                <div
+                  class="mf"
+                  data-focus-ring="container"
+                  [class.err]="
+                    form.controls.vat.controls.rateBp.invalid &&
+                    form.controls.vat.controls.rateBp.touched
+                  "
+                >
+                  <label
+                    [for]="fieldId('vat.rateBp')"
+                    i18n="Champ taux de TVA@@billing.settings.vat.rate"
+                    >Taux</label
+                  >
+                  <input
+                    [id]="fieldId('vat.rateBp')"
+                    type="text"
+                    inputmode="decimal"
+                    formControlName="rateBp"
+                    dir="ltr"
+                    [attr.aria-invalid]="
+                      form.controls.vat.controls.rateBp.invalid &&
+                      form.controls.vat.controls.rateBp.touched
+                    "
+                    [attr.aria-describedby]="fieldId('vat.rateBp') + '-error'"
+                  />
+                  <span class="suffix" aria-hidden="true">%</span>
+                </div>
+                <pm-field-errors
+                  [control]="form.controls.vat.controls.rateBp"
+                  [id]="fieldId('vat.rateBp') + '-error'"
+                />
+              </div>
+              <div>
+                <div
+                  class="mf"
+                  data-focus-ring="container"
+                  [class.err]="
+                    form.controls.vat.controls.vatNumber.invalid &&
+                    form.controls.vat.controls.vatNumber.touched
+                  "
+                >
+                  <label
+                    [for]="fieldId('vat.vatNumber')"
+                    i18n="Champ numéro de TVA intracommunautaire@@billing.settings.vat.number"
+                    >N° de TVA intracommunautaire</label
+                  >
+                  <input
+                    [id]="fieldId('vat.vatNumber')"
+                    class="mono"
+                    type="text"
+                    formControlName="vatNumber"
+                    dir="ltr"
+                    autocomplete="off"
+                    [attr.maxlength]="limits.vatNumber"
+                    [attr.aria-invalid]="
+                      form.controls.vat.controls.vatNumber.invalid &&
+                      form.controls.vat.controls.vatNumber.touched
+                    "
+                    [attr.aria-describedby]="fieldId('vat.vatNumber') + '-error'"
+                  />
+                </div>
+                <pm-field-errors
+                  [control]="form.controls.vat.controls.vatNumber"
+                  [id]="fieldId('vat.vatNumber') + '-error'"
+                />
+              </div>
+            </div>
+          }
+        </section>
+
+        <!-- 3. Numérotation -->
+        <section
+          id="numerotation"
+          class="sect"
+          aria-labelledby="h-numerotation"
+          formGroupName="numbering"
+        >
+          <h2 id="h-numerotation">{{ labels.numbering }}</h2>
+          <p
+            id="pm-numbering-help"
+            class="help"
+            i18n="
+              Aide de la rubrique Numérotation des réglages de
+              facturation@@billing.settings.numbering.help"
+          >
+            Les numéros se suivent sans trou, dans l'ordre d'émission. Le format ne se change plus
+            après la première facture émise.
+          </p>
+          <div class="numrow">
+            <div>
+              <div
+                class="mf prefix"
+                [class.ro]="locked()"
+                data-focus-ring="container"
+                [class.err]="
+                  form.controls.numbering.controls.invoicePrefix.invalid &&
+                  form.controls.numbering.controls.invoicePrefix.touched
+                "
+              >
+                <label
+                  [for]="fieldId('numbering.invoicePrefix')"
+                  i18n="Champ préfixe des factures@@billing.settings.numbering.invoices"
+                  >Factures</label
+                >
+                <span class="affix" dir="ltr">
+                  <input
+                    [id]="fieldId('numbering.invoicePrefix')"
+                    class="mono"
+                    type="text"
+                    formControlName="invoicePrefix"
+                    [style.width.ch]="
+                      prefixSize(form.controls.numbering.controls.invoicePrefix.value)
+                    "
+                    dir="ltr"
+                    autocomplete="off"
+                    [readOnly]="locked()"
+                    [attr.maxlength]="limits.prefix"
+                    [attr.aria-describedby]="
+                      'pm-numbering-help ' + fieldId('numbering.invoicePrefix') + '-error'
+                    "
+                  /><span class="mono" aria-hidden="true">{{ invoiceSuffix() }}</span>
+                </span>
+                @if (locked()) {
+                  <svg class="lock" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <rect x="5" y="10.5" width="14" height="10" rx="2" />
+                    <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" />
+                  </svg>
+                }
+              </div>
+              <pm-field-errors
+                [control]="form.controls.numbering.controls.invoicePrefix"
+                [id]="fieldId('numbering.invoicePrefix') + '-error'"
+              />
+            </div>
+            <div>
+              <div
+                class="mf prefix"
+                [class.ro]="locked()"
+                data-focus-ring="container"
+                [class.err]="
+                  form.controls.numbering.controls.creditNotePrefix.invalid &&
+                  form.controls.numbering.controls.creditNotePrefix.touched
+                "
+              >
+                <label
+                  [for]="fieldId('numbering.creditNotePrefix')"
+                  i18n="Champ préfixe des avoirs@@billing.settings.numbering.creditNotes"
+                  >Avoirs</label
+                >
+                <span class="affix" dir="ltr">
+                  <input
+                    [id]="fieldId('numbering.creditNotePrefix')"
+                    class="mono"
+                    type="text"
+                    formControlName="creditNotePrefix"
+                    [style.width.ch]="
+                      prefixSize(form.controls.numbering.controls.creditNotePrefix.value)
+                    "
+                    dir="ltr"
+                    autocomplete="off"
+                    [readOnly]="locked()"
+                    [attr.maxlength]="limits.prefix"
+                    [attr.aria-describedby]="
+                      'pm-numbering-help ' + fieldId('numbering.creditNotePrefix') + '-error'
+                    "
+                  /><span class="mono" aria-hidden="true">{{ creditNoteSuffix() }}</span>
+                </span>
+                @if (locked()) {
+                  <svg class="lock" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <rect x="5" y="10.5" width="14" height="10" rx="2" />
+                    <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" />
+                  </svg>
+                }
+              </div>
+              <pm-field-errors
+                [control]="form.controls.numbering.controls.creditNotePrefix"
+                [id]="fieldId('numbering.creditNotePrefix') + '-error'"
+              />
+            </div>
+            @if (current.numbering.nextInvoiceNumber; as next) {
+              <span
+                class="muted next"
+                i18n="
+                  Prochain numéro de facture (réglages de
+                  facturation)@@billing.settings.numbering.next"
+                >Prochain numéro :
+                <span class="mono strong" dir="ltr" data-testid="next-number">{{ next }}</span> · la
+                suite repart à 0001 chaque 1<sup>er</sup> janvier</span
+              >
+            }
+          </div>
+          @if (!locked()) {
+            <p
+              class="hint"
+              i18n="Aide des préfixes modifiables@@billing.settings.numbering.editable"
+            >
+              Modifiables tant qu'aucune facture n'est émise.
+            </p>
+          }
+        </section>
+
+        <!-- 4. Prestations et tarifs -->
+        <section id="prestations" class="sect" aria-labelledby="h-prestations">
+          <h2 id="h-prestations">{{ sections[3].label }}</h2>
+          <p
+            class="help"
+            i18n="
+              Aide de la rubrique Prestations et tarifs (patient ou
+              client)@@billing.settings.services.help"
+          >
+            Les désignations proposées dans une facture. Le tarif d'un {{ 'one' | subjectLabel }},
+            s'il est renseigné dans sa fiche, passe avant.
+          </p>
+          <pm-services-table
+            [services]="store.services()"
+            [locale]="locale"
+            [busy]="serviceBusy()"
+            (add)="openService(null)"
+            (edit)="openService($event)"
+            (makeDefault)="makeDefault($event)"
+            (retry)="store.reloadServices()"
+          />
+          @if (serviceMessage(); as text) {
+            <p class="error" role="alert">{{ text }}</p>
+          }
+        </section>
+
+        <!-- 5. Règlement -->
+        <section id="reglement" class="sect" aria-labelledby="h-reglement" formGroupName="payment">
+          <h2 id="h-reglement">{{ sections[4].label }}</h2>
+          <p
+            class="help"
+            i18n="Aide de la rubrique Règlement (patient ou client)@@billing.settings.payment.help"
+          >
+            Ce que la facture dit au {{ 'one' | subjectLabel }} sur la façon de vous régler.
+          </p>
+          <div class="fgrid">
+            <div class="mf select" data-focus-ring="container">
+              <label [for]="fieldId('payment.dueTerm')">{{ labels.dueTerm }}</label>
+              <select [id]="fieldId('payment.dueTerm')" formControlName="dueTerm">
+                @for (term of dueTerms; track term) {
+                  <option [value]="term">{{ dueTermLabels[term] }}</option>
+                }
+              </select>
+              <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </div>
+            <div>
+              <div
+                class="mf"
+                data-focus-ring="container"
+                [class.err]="
+                  form.controls.payment.controls.chequePayee.invalid &&
+                  form.controls.payment.controls.chequePayee.touched
+                "
+              >
+                <label [for]="fieldId('payment.chequePayee')">{{ labels.chequePayee }}</label>
+                <input
+                  [id]="fieldId('payment.chequePayee')"
+                  type="text"
+                  formControlName="chequePayee"
+                  dir="auto"
+                  placeholder=" "
+                  [attr.maxlength]="limits.chequePayee"
+                  [attr.aria-describedby]="fieldId('payment.chequePayee') + '-error'"
+                />
+              </div>
+              <pm-field-errors
+                [control]="form.controls.payment.controls.chequePayee"
+                [id]="fieldId('payment.chequePayee') + '-error'"
+              />
+            </div>
+            <div class="full">
+              <p class="flabel" id="pm-modes-label">{{ labels.acceptedModes }}</p>
+              <div class="picks" role="group" aria-labelledby="pm-modes-label">
+                @for (mode of modes; track mode; let first = $first) {
+                  <button
+                    type="button"
+                    class="pick"
+                    [id]="first ? fieldId('payment.acceptedModes') : null"
+                    [attr.aria-pressed]="modeOn(mode)"
+                    (click)="toggleMode(mode)"
+                  >
+                    {{ modeLabels[mode] }}
+                  </button>
+                }
+              </div>
+              <pm-field-errors
+                [control]="form.controls.payment.controls.acceptedModes"
+                [id]="fieldId('payment.acceptedModes') + '-error'"
+              />
+            </div>
+            <div class="full">
+              <mat-slide-toggle
+                formControlName="showBankDetails"
+                i18n="
+                  Interrupteur coordonnées bancaires sur les
+                  factures@@billing.settings.payment.showBankDetails"
+                >Afficher mes coordonnées bancaires sur les factures</mat-slide-toggle
+              >
+              @if (form.controls.payment.controls.showBankDetails.value) {
+                <div class="mf iban">
+                  <span class="label" aria-hidden="true">IBAN</span>
+                  @if (current.payment.ibanLast4; as last4) {
+                    <span
+                      class="sr-only"
+                      i18n="IBAN masqué lu par un lecteur d'écran@@billing.settings.iban.masked"
+                      >IBAN se terminant par {{ last4 }}</span
+                    >
+                    <span class="mono" dir="ltr" aria-hidden="true" data-testid="iban-masked"
+                      >•••• •••• •••• •••• •••• {{ last4 }}</span
+                    >
+                  } @else {
+                    <span class="muted" i18n="Aucun IBAN enregistré@@billing.settings.iban.none"
+                      >Aucun IBAN enregistré</span
+                    >
+                  }
+                  <button
+                    type="button"
+                    class="link suffix"
+                    aria-label="Modifier l'IBAN"
+                    i18n-aria-label="
+                      Nom accessible du bouton modifier l'IBAN@@billing.settings.iban.editLabel"
+                    (click)="openIban()"
+                    i18n="Bouton modifier l'IBAN@@billing.settings.iban.edit"
+                  >
+                    Modifier
+                  </button>
+                </div>
+              }
+            </div>
+            <div class="full">
+              <div
+                class="mf area"
+                data-focus-ring="container"
+                [class.err]="form.controls.footerNote.invalid && form.controls.footerNote.touched"
+              >
+                <label [for]="fieldId('footerNote')">{{ labels.footerNote }}</label>
+                <textarea
+                  [id]="fieldId('footerNote')"
+                  rows="3"
+                  [formControl]="form.controls.footerNote"
+                  dir="auto"
+                  placeholder="Par exemple : membre d'une association de gestion agréée, le règlement par chèque est accepté."
+                  i18n-placeholder="
+                    Exemple du champ mention au bas des
+                    factures@@billing.settings.footerNote.placeholder"
+                  [attr.maxlength]="limits.footerNote"
+                  [attr.aria-describedby]="fieldId('footerNote') + '-error'"
+                ></textarea>
+              </div>
+              <pm-field-errors
+                [control]="form.controls.footerNote"
+                [id]="fieldId('footerNote') + '-error'"
+              />
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. E-mails -->
+        <section id="emails" class="sect" aria-labelledby="h-emails">
+          <h2 id="h-emails">{{ sections[5].label }}</h2>
+          <p
+            class="help"
+            i18n="
+              Aide de la rubrique E-mails des réglages de facturation@@billing.settings.emails.help"
+          >
+            Modèles proposés à l'envoi ; vous pouvez toujours retoucher le message avant de
+            l'envoyer.
+          </p>
+          <ul class="rows">
+            @for (key of templateKeys; track key) {
+              <li>
+                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <rect x="3.5" y="5.5" width="17" height="13" rx="2" />
+                  <path d="m4 7 8 6 8-6" />
+                </svg>
+                <div class="grow">
+                  <div>{{ templateLabels[key] }}</div>
+                  <div class="s muted">
+                    « <bdi>{{ subjectOf(key) }}</bdi> »
+                  </div>
+                  <pm-field-errors
+                    [control]="form.controls.emailTemplates.controls[key].controls.subject"
+                    [id]="fieldId('emailTemplates.' + key + '.subject') + '-error'"
+                  />
+                  <pm-field-errors
+                    [control]="form.controls.emailTemplates.controls[key].controls.body"
+                    [id]="fieldId('emailTemplates.' + key + '.body') + '-error'"
+                  />
+                </div>
+                <button
+                  type="button"
+                  class="link"
+                  [id]="fieldId('emailTemplates.' + key)"
+                  (click)="openTemplate(key)"
+                >
+                  <span i18n="Bouton modifier un modèle d'e-mail@@billing.settings.email.edit"
+                    >Modifier</span
+                  ><span class="sr-only">
+                    <bdi>{{ templateLabels[key] }}</bdi></span
+                  >
+                </button>
+              </li>
+            }
+          </ul>
+        </section>
+
+        <div class="savebar">
+          <span class="s muted" role="status">{{ unsavedText() }}</span>
+          @if (saveMessage(); as text) {
+            <span class="s error" role="alert" dir="auto">{{ text }}</span>
+          }
+          <span class="spacer"></span>
+          <button
+            mat-stroked-button
+            type="button"
+            [disabled]="changes().length === 0 || store.saving()"
+            (click)="cancel()"
+            i18n="Bouton annuler d'un panneau des réglages de facturation@@billing.settings.cancel"
+          >
+            Annuler
+          </button>
+          <button
+            mat-flat-button
+            type="submit"
+            [disabled]="changes().length === 0 || store.saving()"
+            i18n="Bouton enregistrer des réglages de facturation@@billing.settings.save"
+          >
+            Enregistrer
+          </button>
+        </div>
+      </form>
+
+      <aside class="aside">
+        @if (preview(); as sheet) {
+          <pm-settings-preview [preview]="sheet" />
+        }
+      </aside>
+    </div>
+  }
+}

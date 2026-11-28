@@ -1,0 +1,11 @@
+{
+  "at": "2026-11-28T21:01:29.592Z",
+  "task": "M15-15",
+  "agent": "frontend-feature-dev",
+  "status": "done",
+  "summary": "Réglages de facturation : identité, TVA, numérotation, prestations, règlement, modèles d'e-mail, IBAN avec mot de passe, aperçu en clair ; money.ts",
+  "next": "M15-16 factures",
+  "pr": "https://github.com/mrscams/psymate-web/pull/150",
+  "branch": "claude/m15-15-reglages-main",
+  "checkout": "m15-13-facturation-fiches-maquettes-651414"
+}

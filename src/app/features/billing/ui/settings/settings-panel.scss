@@ -1,0 +1,55 @@
+// Corps et pied des panneaux des réglages de facturation (prestation, modèle d'e-mail ; maquette
+// facturation/07) : champs empilés à 20 px, pied « Retirer » au début, « Annuler · Enregistrer » à
+// la fin.
+@use 'fields';
+
+:host {
+  display: block;
+  height: 100%;
+  color: var(--text-primary);
+}
+
+.body {
+  display: grid;
+  gap: 20px;
+  align-content: start;
+  padding-top: 10px;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  width: 100%;
+
+  .remove {
+    margin-inline-end: auto;
+  }
+}
+
+.vars {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--surface-sunken);
+  color: var(--text-secondary);
+  font: 500 12px/1 var(--font-mono);
+  white-space: nowrap;
+}
+
+.flabel {
+  margin: 0 0 8px;
+  font: 600 14px/20px var(--font-ui);
+}
