@@ -218,6 +218,21 @@ test('M15-15 critères 1, 2, 3 et 4 : identité verrouillée, SIRET, prestation,
   await page.reload();
   await expect(s.form).toBeVisible();
   await expect(s.mention).toHaveText(`${MENTION_EXEMPT}.`);
+  // La feuille reste en clair en thème sombre (tokens --paper-*), comme le PDF ; la carte, non.
+  const colors = () =>
+    page.evaluate(() => {
+      const paper = getComputedStyle(document.querySelector('pm-settings-preview .paper')!);
+      const card = getComputedStyle(document.querySelector('pm-billing-settings-page form.panel')!);
+      return { paper: paper.backgroundColor, text: paper.color, card: card.backgroundColor };
+    });
+  const light = await colors();
+  expect(light.paper).toBe('rgb(255, 255, 255)');
+  await setTheme(page, 'dark');
+  const dark = await colors();
+  expect(dark.paper).toBe('rgb(255, 255, 255)');
+  expect(dark.text).toBe(light.text);
+  expect(dark.card).not.toBe(light.card);
+  await setTheme(page, 'light');
   await s.regime('Franchise en base').check();
   await expect(s.mention).toHaveText(`${MENTION_FRANCHISE}.`);
   await expect(s.bar).toHaveText('Modifications non enregistrées : TVA');

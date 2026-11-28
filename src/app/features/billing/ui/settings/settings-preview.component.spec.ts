@@ -67,4 +67,32 @@ describe('SettingsPreviewComponent (aperçu, fiche 39)', () => {
     expect(el.querySelector('[data-testid="preview-mention"]')).toBeNull();
     expect(el.querySelector('.p-legal')?.textContent).toContain('Membre d’une AGA.');
   });
+
+  it('la feuille reste en clair dans les trois thèmes : elle n’emploie que les tokens --paper-*', () => {
+    render(base);
+    // Styles du composant, injectés par Angular dans le document (encapsulation émulée).
+    const css = [...document.querySelectorAll('style')]
+      .map((style) => style.textContent ?? '')
+      .find((text) => text.includes('.paper[') && text.includes('.stamp['))!;
+    expect(css).toBeDefined();
+    const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selector, body]) => ({
+      selector: selector.trim(),
+      tokens: [...body.matchAll(/var\((--[\w-]+)\)/g)].map(([, token]) => token),
+    }));
+    const colors = (rule: { tokens: string[] }) =>
+      rule.tokens.filter((token) => !token.startsWith('--font'));
+    for (const rule of rules) {
+      if (rule.selector.startsWith('figcaption')) continue; // légende, hors de la feuille
+      for (const token of colors(rule)) {
+        // Seule l'ombre portée, dessinée hors de la feuille, suit le voile du thème.
+        if (token === '--scrim') continue;
+        expect(token, rule.selector).toMatch(/^--paper-/);
+      }
+    }
+    const paper = rules.find((rule) => /^\.paper\[/.test(rule.selector))!;
+    expect(paper.tokens).toEqual(
+      expect.arrayContaining(['--paper-surface', '--paper-text', '--paper-border']),
+    );
+    expect(css).toMatch(/\.paper\[[^{]*\{[^}]*color-scheme:\s*light/);
+  });
 });
