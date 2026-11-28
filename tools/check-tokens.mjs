@@ -143,7 +143,19 @@ const PAIRS = [
   ['paper-text-secondary', 'paper-surface', 'text'],
   ['paper-text-secondary', 'paper-ground', 'text'],
   ['paper-success', 'paper-surface', 'text'],
-  ['paper-border-strong', 'paper-surface', 'icon', { waiver: { themes: ['light', 'dark', 'soft'], floor: 1.6, reason: 'filet décoratif de la feuille (séparation de lignes), jamais seul porteur d’information' } }],
+  [
+    'paper-border-strong',
+    'paper-surface',
+    'icon',
+    {
+      waiver: {
+        themes: ['light', 'dark', 'soft'],
+        floor: 1.6,
+        reason:
+          'filet décoratif de la feuille (séparation de lignes), jamais seul porteur d’information',
+      },
+    },
+  ],
 
   // Anneau de focus (étude §7, UX-A2, WCAG 1.4.11) : cobalt 2 px sur les surfaces, et contre son
   // halo primary-tint, qui le borde à l'intérieur (décalage de 2 px sous un halo de 4 px)
