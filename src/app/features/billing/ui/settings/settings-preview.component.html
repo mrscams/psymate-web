@@ -1,0 +1,98 @@
+<figure class="preview">
+  <!-- La feuille : document français, de gauche à droite dans les trois langues (G Q70). -->
+  <div class="paper" lang="fr" dir="ltr">
+    <div class="p-head">
+      <div class="p-who">
+        <b>{{ preview().name }}</b>
+        @if (preview().title; as title) {
+          <span>{{ title }}</span>
+        }
+        @if (address()) {
+          <span>{{ address() }}</span>
+        }
+        @if (professionalNumber(); as number) {
+          <span>{{ number }}</span>
+        }
+        @if (siret(); as siret) {
+          <span data-testid="preview-siret">{{ siret }}</span>
+        }
+      </div>
+      <div class="p-title">
+        <b>{{ sample.kind }}</b>
+        <span class="mono">N° {{ number() }}</span>
+      </div>
+    </div>
+
+    <div class="p-meta">
+      <div class="p-to">
+        <div class="p-k">Adressée à</div>
+        <b>{{ sample.to[0] }}</b>
+        <span>{{ sample.to[1] }}</span>
+        <span>{{ sample.to[2] }}</span>
+      </div>
+      <dl>
+        <dt>Date</dt>
+        <dd>{{ sample.date }}</dd>
+        <dt>Réglée le</dt>
+        <dd>{{ sample.date }}</dd>
+      </dl>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Date</th>
+          <th scope="col">Désignation</th>
+          <th scope="col" class="num">{{ liable() ? 'Montant HT' : 'Montant' }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="mono">{{ sample.line.date }}</td>
+          <td>{{ sample.line.label }}</td>
+          <td class="num">{{ amount }}</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="p-tot">
+      @if (liable()) {
+        <div class="big">
+          <span>Total HT</span><span class="num">{{ amount }}</span>
+        </div>
+        <div>
+          <span>TVA{{ rate() ? ' ' + rate() : '' }}</span
+          ><span class="num">—</span>
+        </div>
+        <div><span>Total TTC</span><span class="num">—</span></div>
+      } @else {
+        <div class="big">
+          <span>Total</span><span class="num">{{ amount }}</span>
+        </div>
+        <div>
+          <span>{{ sample.paid }}</span
+          ><span class="num">{{ amount }}</span>
+        </div>
+      }
+    </div>
+
+    @if (preview().mention || preview().footerNote.trim()) {
+      <div class="p-legal">
+        @if (preview().mention; as mention) {
+          <p data-testid="preview-mention">{{ mention }}.</p>
+        }
+        @if (preview().footerNote.trim(); as note) {
+          <p dir="auto">{{ note }}</p>
+        }
+      </div>
+    }
+
+    <span class="stamp">{{ sample.stamp }}</span>
+    <div class="p-foot">{{ foot() }}</div>
+  </div>
+  <figcaption
+    i18n="Légende de l'aperçu des réglages de facturation@@billing.settings.preview.caption"
+  >
+    Aperçu sur une facture d'exemple
+  </figcaption>
+</figure>

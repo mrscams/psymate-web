@@ -1,0 +1,213 @@
+// Aperçu (maquette facturation/07, `.paper.mini` de facturation.css). La feuille est un document de
+// gauche à droite (conteneur dir="ltr") : ses propriétés logiques y valent les physiques.
+// Couleurs : tokens du thème. La fiche demande une feuille « en clair dans les trois thèmes »
+// (valeurs claires fixes) ; src/theme/tokens.css n'a pas de tokens de feuille identiques dans les
+// trois thèmes, et aucune couleur ne s'écrit ici : tâche dédiée au thème, signalée dans la PR.
+:host {
+  display: block;
+}
+
+.preview {
+  margin: 0;
+}
+
+.paper {
+  display: flex;
+  flex-direction: column;
+  padding: 22px 24px;
+  overflow: hidden;
+  background: var(--surface-raised);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 1px 2px var(--scrim);
+  font: 400 12px/16px var(--font-ui);
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.num {
+  text-align: end;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.p-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.p-who {
+  min-width: 0;
+  overflow-wrap: anywhere;
+
+  b {
+    display: block;
+    font: 600 16px/22px var(--font-ui);
+  }
+
+  span {
+    display: block;
+    color: var(--text-secondary);
+  }
+}
+
+.p-title {
+  text-align: end;
+
+  b {
+    display: block;
+    font: 600 14px/20px var(--font-ui);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .mono {
+    font-size: 12px;
+    white-space: nowrap;
+  }
+}
+
+.p-meta {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  margin: 20px 0 16px;
+}
+
+.p-k {
+  margin-bottom: 4px;
+  font: 600 10px/14px var(--font-ui);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.p-to {
+  b {
+    display: block;
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  span {
+    display: block;
+    color: var(--text-secondary);
+  }
+}
+
+dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 12px;
+  margin: 0;
+}
+
+dt {
+  color: var(--text-secondary);
+}
+
+dd {
+  margin: 0;
+  text-align: end;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th {
+  padding-block: 6px;
+  padding-inline: 0 10px;
+  border-block-end: 1px solid var(--text-primary);
+  text-align: start;
+  font: 600 10px/14px var(--font-ui);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+
+  &.num {
+    text-align: end;
+  }
+}
+
+td {
+  padding-block: 8px;
+  padding-inline: 0 10px;
+  border-block-end: 1px solid var(--border-subtle);
+  vertical-align: top;
+}
+
+th:last-child,
+td:last-child {
+  padding-inline-end: 0;
+}
+
+.p-tot {
+  width: 100%;
+  margin: 14px 0 0;
+
+  div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 3px 0;
+  }
+
+  .big {
+    margin-top: 6px;
+    padding-top: 8px;
+    border-block-start: 1px solid var(--text-primary);
+    font: 600 14px/20px var(--font-ui);
+  }
+}
+
+.p-legal {
+  margin-top: 20px;
+  color: var(--text-secondary);
+
+  p {
+    margin: 0;
+  }
+
+  p + p {
+    margin-top: 4px;
+  }
+}
+
+.stamp {
+  align-self: flex-start;
+  margin-top: 22px;
+  padding: 4px 12px;
+  border: 2px solid currentColor;
+  border-radius: 8px;
+  color: var(--success);
+  font: 700 14px/20px var(--font-ui);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transform: rotate(-4deg);
+}
+
+.p-foot {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-block-start: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-size: 10px;
+  line-height: 14px;
+  text-align: center;
+}
+
+figcaption {
+  margin-top: 8px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 16px;
+  text-align: center;
+}
