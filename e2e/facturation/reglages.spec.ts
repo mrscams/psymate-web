@@ -339,10 +339,15 @@ test('M15-15 critères 5 et 6 : prestation par défaut, tarif changé sans touch
   await radio('Séance de couple').check();
   await expect(radio('Séance de couple')).toBeChecked();
   await expect(radio('Séance de psychothérapie')).not.toBeChecked();
-  const services = await ok<{ services: { label: string; isDefault: boolean }[] }>(
-    request.get(`${API}/api/me/billing-services`),
-  );
-  expect(services.services[0]).toMatchObject({ label: 'Séance de couple', isDefault: true });
+  // Le bouton est coché dès le clic, avant la réponse du PATCH : on attend que le serveur l'ait pris.
+  await expect
+    .poll(async () => {
+      const services = await ok<{ services: { label: string; isDefault: boolean }[] }>(
+        request.get(`${API}/api/me/billing-services`),
+      );
+      return services.services[0];
+    })
+    .toMatchObject({ label: 'Séance de couple', isDefault: true });
 
   // Critère 5 : changer un tarif ne modifie ni la facture émise ni le brouillon en cours.
   await page.getByRole('button', { name: 'Modifier Séance de couple' }).click();
