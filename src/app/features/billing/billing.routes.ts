@@ -14,7 +14,8 @@ import type { BillingTab } from './ui/billing-header.component';
  * pleine largeur (`contentWidth: 'full'`, la page pose ses marges) ; l'en-tête de module (BillingPage)
  * coiffe les quatre onglets ; l'éditeur (/facturation/nouvelle, fiche 35) a sa propre barre.
  * Les routes à paramètre (/facturation/brouillons/:id, /facturation/:numero) viendront après les
- * routes fixes, avec leurs écrans (M15-17, M15-18).
+ * routes fixes, avec leurs écrans (M15-17, M15-18), et avant le repli : d'ici là, un lien de la
+ * liste vers un brouillon ou une facture (« Encaisser », menu de ligne) revient à /facturation.
  */
 export const BILLING_ROUTES: Routes = [
   {
@@ -58,6 +59,8 @@ export const BILLING_ROUTES: Routes = [
           },
         ],
       },
+      // Repli : une adresse inconnue du module revient à la liste des factures (et non à /patients).
+      { path: '**', redirectTo: '' },
     ],
   },
 ];

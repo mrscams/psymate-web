@@ -1,4 +1,4 @@
-import { amountInput, formatAmount, parseAmount } from './money';
+import { amountInput, formatAmount, formatSignedAmount, parseAmount } from './money';
 
 describe('money (G Q69 : centimes entiers, lecture et affichage seulement)', () => {
   it('parseAmount lit une saisie à deux décimales au plus, en centimes entiers', () => {
@@ -27,6 +27,13 @@ describe('money (G Q69 : centimes entiers, lecture et affichage seulement)', () 
     // Arabe : chiffres latins (locale de formatage de core/i18n, G Q73), jamais arabo-indiens.
     expect(formatAmount(6000, 'ar')).toMatch(/60[.,٫]00/);
     expect(formatAmount(6000, 'ar')).not.toMatch(/[٠-٩]/);
+  });
+
+  it('formatSignedAmount écrit le signe d’un montant négatif (avoir), sans rien calculer', () => {
+    expect(formatSignedAmount(6000, 'fr')).toBe('60,00 €');
+    expect(formatSignedAmount(-6000, 'fr')).toBe('− 60,00 €');
+    expect(formatSignedAmount(-6000, 'en')).toBe('− €60.00');
+    expect(formatSignedAmount(0, 'fr')).toBe('0,00 €');
   });
 
   it('amountInput rend une valeur de champ relue par parseAmount', () => {

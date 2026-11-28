@@ -1,0 +1,202 @@
+// Maquette facturation/01 `.quick` : champ de 32 px (300 px), groupe segmenté, « Période » à droite ;
+// puce patient de la maquette 06 (`.pick[aria-pressed='true']`). Propriétés logiques seulement.
+:host {
+  display: block;
+  margin-block-end: 14px;
+}
+
+.quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  color: var(--text-primary);
+  font: 400 14px/20px var(--font-ui);
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+.muted {
+  color: var(--text-secondary);
+}
+
+.ic {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  box-sizing: border-box;
+  padding: 0 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface-raised);
+  white-space: nowrap;
+
+  .ic {
+    color: var(--text-secondary);
+  }
+
+  &:focus-within {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  input,
+  select {
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    color: var(--text-primary);
+    font: inherit;
+    outline: none;
+    box-shadow: none;
+  }
+
+  input {
+    flex: 1 1 auto;
+    height: 100%;
+
+    &::placeholder {
+      color: var(--text-secondary);
+    }
+  }
+}
+
+.search {
+  flex: 0 1 300px;
+  min-width: 240px;
+}
+
+.select {
+  position: relative;
+  padding: 0;
+
+  select {
+    height: 100%;
+    padding-block: 0;
+    padding-inline: 10px 34px;
+    appearance: none;
+    cursor: pointer;
+  }
+
+  .caret {
+    position: absolute;
+    inset-inline-end: 10px;
+    pointer-events: none;
+  }
+}
+
+.period {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+}
+
+// Groupe segmenté (maquette `.seg`) : boutons de 26 px ; le bouton pressé en primary-tint.
+.seg {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  background: var(--surface-raised);
+
+  button {
+    height: 26px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--text-secondary);
+    font: 500 14px/1 var(--font-ui);
+    white-space: nowrap;
+    cursor: pointer;
+
+    &:hover {
+      color: var(--text-primary);
+    }
+
+    &[aria-pressed='true'] {
+      background: var(--primary-tint);
+      color: var(--primary-hover);
+      font-weight: 600;
+
+      .n {
+        color: inherit;
+      }
+    }
+  }
+
+  .n {
+    margin-inline-start: 4px;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+// Puce « Patient : … » (fiche 38, Tokens) : primary-tint, bord primary, texte primary-hover, croix
+// de 16 px.
+.pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  box-sizing: border-box;
+  padding: 0 10px;
+  border: 1px solid var(--primary);
+  border-radius: 999px;
+  background: var(--primary-tint);
+  color: var(--primary-hover);
+  font: 600 14px/1 var(--font-ui);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.skel-pill {
+  display: inline-block;
+  width: 150px;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--surface-sunken);
+}
+
+// Sous 600 px (maquette mobile) : groupe segmenté sur toute la largeur, trois boutons (Toutes,
+// À régler, En retard ; un autre filtre posé reste visible).
+@media (max-width: 600px) {
+  .search {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .seg {
+    display: flex;
+    flex: 1 1 100%;
+
+    button {
+      flex: 1 1 0;
+      min-width: 0;
+      padding: 0 4px;
+    }
+
+    .desktop {
+      display: none;
+    }
+  }
+
+  .spacer {
+    display: none;
+  }
+}

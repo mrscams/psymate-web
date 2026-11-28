@@ -4,10 +4,10 @@ import { createAccount, signIn } from '../preferences/accounts';
 import { expectNoAxeViolations } from '../support/axe';
 
 // M15-14, socle du module Facturation (fiche 33, « Cadre du module » ; G Q67 et Q68) contre l'API
-// réelle (seed small, Mailpit), jamais de mock du backend. Le socle n'appelle aucune route de
-// facturation : les pages des onglets restent à l'état « chargement » jusqu'aux écrans M15-16 à
-// M15-20 (Réglages lit les siennes depuis M15-15). Chaque test crée son compte jetable : rien
-// n'est écrit dans un compte du seed.
+// réelle (seed small, Mailpit), jamais de mock du backend. Les pages des onglets restent à l'état
+// « chargement » jusqu'à leurs écrans (M15-17 à M15-20) ; Réglages lit les siennes depuis M15-15,
+// la liste des factures et le bandeau (dont le compteur de « À facturer ») depuis M15-16. Chaque
+// test crée son compte jetable : rien n'est écrit dans un compte du seed.
 
 /** Le carreau « Facture » du rail de la coquille (habillage praticien, 900 px et plus). */
 function invoiceTile(page: Page) {
@@ -40,13 +40,15 @@ test('M15-14 : le carreau « Facture » ouvre /facturation et porte aria-current
 }) => {
   test.setTimeout(90_000);
   const account = await createAccount(request, 'm15-14.socle', 'psychologist');
-  // Aucune route de facturation n'est appelée par le socle.
+  // Aucune autre route de facturation n'est appelée par le socle.
   const billingCalls: string[] = [];
   page.on('request', (req) => {
     const path = new URL(req.url()).pathname;
-    // Réglages lit ses données depuis M15-15 (fiche 39) ; les autres onglets restent à l'état
-    // chargement, sans appel, jusqu'à leurs écrans.
+    // Réglages lit ses données depuis M15-15 (fiche 39), la liste des factures et le bandeau
+    // depuis M15-16 (fiche 33) ; les autres onglets restent à l'état chargement, sans appel,
+    // jusqu'à leurs écrans.
     if (/^\/api\/me\/billing-(settings|services)$/.test(path)) return;
+    if (/^\/api\/(invoices|billing\/summary)$/.test(path)) return;
     if (/^\/api\/(billing|invoices|payments|me\/billing)/.test(path)) billingCalls.push(path);
   });
   await signIn(page, account);
@@ -75,8 +77,8 @@ test('M15-14 : le carreau « Facture » ouvre /facturation et porte aria-current
   const head = (await page.locator('pm-billing-header .mhead').boundingBox())!;
   expect(head.x).toBe(56);
   expect(Math.round(head.x + head.width)).toBe(width);
-  // Page minimale à l'état « chargement ».
-  await expect(page.locator('pm-invoices-page [aria-busy="true"]')).toBeVisible();
+  // Liste des factures (M15-16) : compte sans facture, état vide de première ouverture.
+  await expect(page.locator('pm-invoices-page .list pm-state [role="status"]')).toBeVisible();
   await expectNoAxeViolations(page);
   await setTheme(page, 'dark');
   await expectNoAxeViolations(page);
@@ -109,14 +111,15 @@ test('M15-14 : le carreau « Facture » ouvre /facturation et porte aria-current
     await expect(page).toHaveURL(url);
     await expect(page).toHaveTitle(title);
     await expect(h.tab(name)).toHaveAttribute('aria-current', 'page');
-    // Réglages (M15-15) affiche son formulaire ; les autres pages, leur état chargement.
-    await expect(
-      page.locator(
-        pageTag === 'pm-billing-settings-page'
-          ? `${pageTag} form`
-          : `${pageTag} [aria-busy="true"]`,
-      ),
-    ).toBeVisible();
+    // Réglages (M15-15) affiche son formulaire, Factures (M15-16) son état vide ; les autres
+    // pages, leur état chargement.
+    const content =
+      pageTag === 'pm-billing-settings-page'
+        ? `${pageTag} form`
+        : pageTag === 'pm-invoices-page'
+          ? `${pageTag} .list pm-state [role="status"]`
+          : `${pageTag} [aria-busy="true"]`;
+    await expect(page.locator(content)).toBeVisible();
     await expect(tile).toHaveAttribute('aria-current', 'page');
     // Sur Réglages, pas de « Nouvelle facture » (fiche 33).
     await expect(h.create).toHaveCount(name === 'Réglages' ? 0 : 1);

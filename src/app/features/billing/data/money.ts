@@ -35,6 +35,18 @@ export function formatAmount(cents: number, locale: string): string {
   }).format(cents / 100);
 }
 
+/** Signe moins écrit devant un montant négatif (U+2212 et espace insécable), comme la maquette. */
+export const MINUS_SIGN = '− ';
+
+/**
+ * Montant d'une ligne de liste (fiche 33) : « 60,00 € », ou « − 60,00 € » pour un total négatif (un
+ * avoir), le signe écrit en toutes lettres et détaché du nombre. Rien n'est calculé : le signe est
+ * celui de la valeur servie par l'API.
+ */
+export function formatSignedAmount(cents: number, locale: string): string {
+  return cents < 0 ? MINUS_SIGN + formatAmount(-cents, locale) : formatAmount(cents, locale);
+}
+
 /**
  * Valeur d'un champ de saisie de montant (« 60,00 » en fr, « 60.00 » en en) : deux décimales, sans
  * séparateur de milliers ni devise, pour être relue par parseAmount.

@@ -5,7 +5,12 @@
     </h1>
     @if (showCreate()) {
       <div class="create">
-        <a class="new" [routerLink]="newInvoiceUrl" aria-keyshortcuts="N">
+        <a
+          class="new"
+          [routerLink]="newInvoiceUrl"
+          [queryParams]="newInvoiceQuery()"
+          aria-keyshortcuts="N"
+        >
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M12 5v14M5 12h14" />
           </svg>

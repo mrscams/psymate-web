@@ -14546,6 +14546,1157 @@
         </context-group>
         <note priority="1" from="description">Légende de l&apos;aperçu des réglages de facturation</note>
       </trans-unit>
+      <trans-unit id="billing.invoices.title" datatype="html">
+        <source> Factures </source>
+        <target state="translated"> الفواتير </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoices.page.html</context>
+          <context context-type="linenumber">29,32</context>
+        </context-group>
+        <note priority="1" from="description">Titre caché de la liste des factures</note>
+      </trans-unit>
+      <trans-unit id="billing.invoices.patientLive" datatype="html">
+        <source>Factures de <x id="INTERPOLATION" equiv-text="{{ patientName() }}"/>, <x id="ICU" equiv-text="{store.items().length, plural,
+          =0 {aucune facture}
+          =1 {1 facture}
+          other {{{ store.items().length }} factures}
+        }" xid="706733331075854889"/></source>
+        <target state="translated">فواتير <x id="INTERPOLATION" equiv-text="{{ patientName() }}"/>، <x id="ICU" equiv-text="{store.items().length, plural,
+          =0 {aucune facture}
+          =1 {1 facture}
+          other {{{ store.items().length }} factures}
+        }" xid="706733331075854889"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoices.page.html</context>
+          <context context-type="linenumber">37,44</context>
+        </context-group>
+        <note priority="1" from="description">Annonce de la liste filtrée sur un patient (fiche 38)</note>
+      </trans-unit>
+      <trans-unit id="5244961150426664194" datatype="html">
+        <source>{VAR_PLURAL, plural, =0 {aucune facture} =1 {1 facture} other {<x id="INTERPOLATION"/> factures}}</source>
+        <target state="translated">{VAR_PLURAL, plural, zero {لا فواتير} one {فاتورة واحدة} two {فاتورتان} few {<x id="INTERPOLATION"/> فواتير} many {<x id="INTERPOLATION"/> فاتورة} other {<x id="INTERPOLATION"/> فاتورة}}</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoices.page.html</context>
+          <context context-type="linenumber">38,41</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="billing.invoices.pager.label" datatype="html">
+        <source>Pages de la liste des factures</source>
+        <target state="translated">صفحات قائمة الفواتير</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoices.page.html</context>
+          <context context-type="linenumber">132,134</context>
+        </context-group>
+        <note priority="1" from="description">Étiquette de la pagination de la liste des factures</note>
+      </trans-unit>
+      <trans-unit id="billing.invoices.footer.shown" datatype="html">
+        <source>{VAR_PLURAL, plural, =1 {1 facture affichée} other {<x id="INTERPOLATION"/> factures affichées}}</source>
+        <target state="translated">{VAR_PLURAL, plural, other {الفواتير المعروضة: <x id="INTERPOLATION"/>}}</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoices.page.html</context>
+          <context context-type="linenumber">140,145</context>
+        </context-group>
+        <note priority="1" from="description">Pied de la liste des factures</note>
+      </trans-unit>
+      <trans-unit id="billing.invoices.footer.keys" datatype="html">
+        <source><x id="START_TAG_KBD" ctype="x-kbd" equiv-text="&lt;kbd dir=&quot;ltr&quot;&gt;"/>↑<x id="CLOSE_TAG_KBD" ctype="x-kbd" equiv-text="&lt;/kbd&gt;"/><x id="START_TAG_KBD" ctype="x-kbd" equiv-text="&lt;kbd dir=&quot;ltr&quot;&gt;"/>↓<x id="CLOSE_TAG_KBD" ctype="x-kbd" equiv-text="&lt;/kbd&gt;"/> choisir · <x id="START_TAG_KBD" ctype="x-kbd" equiv-text="&lt;kbd dir=&quot;ltr&quot;&gt;"/>Entrée<x id="CLOSE_TAG_KBD" ctype="x-kbd" equiv-text="&lt;/kbd&gt;"/> ouvrir · <x id="START_TAG_KBD" ctype="x-kbd" equiv-text="&lt;kbd dir=&quot;ltr&quot;&gt;"/>N<x id="CLOSE_TAG_KBD" ctype="x-kbd" equiv-text="&lt;/kbd&gt;"/> nouvelle facture</source>
+        <target state="translated"><x id="START_TAG_KBD" ctype="x-kbd" equiv-text="&lt;kbd dir=&quot;ltr&quot;&gt;"/>↑<x id="CLOSE_TAG_KBD" ctype="x-kbd" equiv-text="&lt;/kbd&gt;"/><x id="START_TAG_KBD" ctype="x-kbd" equiv-text="&lt;kbd dir=&quot;ltr&quot;&gt;"/>↓<x id="CLOSE_TAG_KBD" ctype="x-kbd" equiv-text="&lt;/kbd&gt;"/> اختيار · <x id="START_TAG_KBD" ctype="x-kbd" equiv-text="&lt;kbd dir=&quot;ltr&quot;&gt;"/>Enter<x id="CLOSE_TAG_KBD" ctype="x-kbd" equiv-text="&lt;/kbd&gt;"/> فتح · <x id="START_TAG_KBD" ctype="x-kbd" equiv-text="&lt;kbd dir=&quot;ltr&quot;&gt;"/>N<x id="CLOSE_TAG_KBD" ctype="x-kbd" equiv-text="&lt;/kbd&gt;"/> Nouvelle facture</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoices.page.html</context>
+          <context context-type="linenumber">149,151</context>
+        </context-group>
+        <note priority="1" from="description">Pied de la liste des factures : raccourcis</note>
+      </trans-unit>
+      <trans-unit id="billing.invoices.pager.previous" datatype="html">
+        <source>Précédent</source>
+        <target state="translated">السابق</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoices.page.html</context>
+          <context context-type="linenumber">163,166</context>
+        </context-group>
+        <note priority="1" from="description">Page précédente de la liste des factures</note>
+      </trans-unit>
+      <trans-unit id="billing.invoices.pager.next" datatype="html">
+        <source>Suivant</source>
+        <target state="translated">التالي</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoices.page.html</context>
+          <context context-type="linenumber">174,177</context>
+        </context-group>
+        <note priority="1" from="description">Page suivante de la liste des factures</note>
+      </trans-unit>
+      <trans-unit id="billing.invoices.todo.address" datatype="html">
+        <source>Nom et adresse du cabinet</source>
+        <target state="translated">اسم العيادة وعنوانها</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoices.page.ts</context>
+          <context context-type="linenumber">154</context>
+        </context-group>
+        <note priority="1" from="description">Réglage manquant, état vide de la liste des factures</note>
+      </trans-unit>
+      <trans-unit id="billing.invoices.todo.siret" datatype="html">
+        <source>Numéro SIRET</source>
+        <target state="translated">رقم SIRET</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoices.page.ts</context>
+          <context context-type="linenumber">160</context>
+        </context-group>
+        <note priority="1" from="description">Réglage manquant, état vide de la liste des factures</note>
+      </trans-unit>
+      <trans-unit id="billing.invoices.todo.rate" datatype="html">
+        <source>Tarif d&apos;une séance</source>
+        <target state="translated">سعر الجلسة</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoices.page.ts</context>
+          <context context-type="linenumber">166</context>
+        </context-group>
+        <note priority="1" from="description">Réglage manquant, état vide de la liste des factures</note>
+      </trans-unit>
+      <trans-unit id="billing.invoices.removeIssued" datatype="html">
+        <source>Cette facture a été émise : elle ne se supprime plus.</source>
+        <target state="translated">Cette facture a été émise : elle ne se supprime plus.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoices.page.ts</context>
+          <context context-type="linenumber">180</context>
+        </context-group>
+        <note priority="1" from="description">Avertissement, suppression d&apos;une facture déjà émise</note>
+      </trans-unit>
+      <trans-unit id="billing.invoices.removeFailed" datatype="html">
+        <source>Le brouillon n&apos;a pas pu être supprimé. Réessayez.</source>
+        <target state="translated">تعذّر حذف المسودّة. أعد المحاولة.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoices.page.ts</context>
+          <context context-type="linenumber">181</context>
+        </context-group>
+        <note priority="1" from="description">Avertissement, suppression d&apos;un brouillon refusée</note>
+      </trans-unit>
+      <trans-unit id="billing.invoices.duplicateArchived" datatype="html">
+        <source>Ce patient est archivé : aucune nouvelle facture ne peut être préparée pour lui.</source>
+        <target state="translated">هذا المريض مؤرشف: لا يمكن إعداد فاتورة جديدة له.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoices.page.ts</context>
+          <context context-type="linenumber">184</context>
+        </context-group>
+        <note priority="1" from="description">Avertissement, duplication pour un patient archivé</note>
+      </trans-unit>
+      <trans-unit id="billing.invoices.duplicateFailed" datatype="html">
+        <source>La facture n&apos;a pas pu être dupliquée. Réessayez.</source>
+        <target state="translated">تعذّر إنشاء نسخة من الفاتورة. أعد المحاولة.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoices.page.ts</context>
+          <context context-type="linenumber">185</context>
+        </context-group>
+        <note priority="1" from="description">Avertissement, duplication refusée</note>
+      </trans-unit>
+      <trans-unit id="billing.invoices.pdfFailed" datatype="html">
+        <source>Le PDF n&apos;a pas pu être téléchargé. Réessayez.</source>
+        <target state="translated">تعذّر تنزيل ملف PDF. أعد المحاولة.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoices.page.ts</context>
+          <context context-type="linenumber">187</context>
+        </context-group>
+        <note priority="1" from="description">Avertissement, PDF non téléchargé</note>
+      </trans-unit>
+      <trans-unit id="billing.warning.level" datatype="html">
+        <source>Avertissement</source>
+        <target state="translated">تنبيه</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoices.page.ts</context>
+          <context context-type="linenumber">190</context>
+        </context-group>
+        <note priority="1" from="description">Mot du niveau avertissement (liste des factures)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoices.error.title" datatype="html">
+        <source>Les factures n&apos;ont pas pu être chargées</source>
+        <target state="translated">تعذّر تحميل الفواتير</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoices.page.ts</context>
+          <context context-type="linenumber">192</context>
+        </context-group>
+        <note priority="1" from="description">Erreur de la liste des factures (maquette 01)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoices.empty.showAll" datatype="html">
+        <source>Tout afficher</source>
+        <target state="translated">عرض الكل</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoices.page.ts</context>
+          <context context-type="linenumber">199</context>
+        </context-group>
+        <note priority="1" from="description">Action du vide sous filtre (fiche 33)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoices.empty.create" datatype="html">
+        <source>Nouvelle facture</source>
+        <target state="translated">Nouvelle facture</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoices.page.ts</context>
+          <context context-type="linenumber">203</context>
+        </context-group>
+        <note priority="1" from="description">Action de la liste vide d&apos;un patient (fiche 38)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoices.empty.first" datatype="html">
+        <source>Aucune facture pour l&apos;instant</source>
+        <target state="translated">لا فواتير حاليًا</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoices.page.ts</context>
+          <context context-type="linenumber">206</context>
+        </context-group>
+        <note priority="1" from="description">État vide de la liste des factures, première ouverture</note>
+      </trans-unit>
+      <trans-unit id="billing.invoices.empty.firstMessage" datatype="html">
+        <source>Avant d&apos;émettre la première, complétez ce qui doit figurer sur chaque facture.</source>
+        <target state="translated">Avant d&apos;émettre la première, complétez ce qui doit figurer sur chaque facture.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoices.page.ts</context>
+          <context context-type="linenumber">207</context>
+        </context-group>
+        <note priority="1" from="description">Phrase de l&apos;état vide de première ouverture (maquette 01)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoices.empty.filtered" datatype="html">
+        <source>Aucune facture pour ce filtre</source>
+        <target state="translated">لا فواتير مطابقة لهذه التصفية</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoices.page.ts</context>
+          <context context-type="linenumber">208</context>
+        </context-group>
+        <note priority="1" from="description">État vide de la liste des factures sous filtre</note>
+      </trans-unit>
+      <trans-unit id="billing.invoices.empty.patient" datatype="html">
+        <source>Aucune facture pour ce patient</source>
+        <target state="translated">لا فواتير لهذا المريض</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoices.page.ts</context>
+          <context context-type="linenumber">209</context>
+        </context-group>
+        <note priority="1" from="description">État vide de la liste d&apos;un patient (fiche 38)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoices.todo.fromProfile" datatype="html">
+        <source>repris du profil</source>
+        <target state="translated">مأخوذ من الملف المهني</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoices.page.ts</context>
+          <context context-type="linenumber">210</context>
+        </context-group>
+        <note priority="1" from="description">Réglage déjà rempli, repris du profil (maquette 01)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoices.todo.fill" datatype="html">
+        <source>Renseigner</source>
+        <target state="translated">إكمال</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoices.page.ts</context>
+          <context context-type="linenumber">211</context>
+        </context-group>
+        <note priority="1" from="description">Lien vers un réglage manquant (maquette 01)</note>
+      </trans-unit>
+      <trans-unit id="billing.shortcut.filter" datatype="html">
+        <source>Filtrer les factures</source>
+        <target state="translated">تصفية الفواتير</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoices.page.ts</context>
+          <context context-type="linenumber">267</context>
+        </context-group>
+        <note priority="1" from="description">Aide des raccourcis, liste des factures</note>
+      </trans-unit>
+      <trans-unit id="billing.invoices.delete.textNoSession" datatype="html">
+        <source>Le brouillon de <x id="name" equiv-text="name"/> (<x id="total" equiv-text="total"/>) sera supprimé.</source>
+        <target state="translated">ستُحذف مسودّة <x id="name" equiv-text="name"/> (<x id="total" equiv-text="total"/>).</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoices.page.ts</context>
+          <context context-type="linenumber">323</context>
+        </context-group>
+        <note priority="1" from="description">Description de la suppression d&apos;un brouillon sans séance</note>
+      </trans-unit>
+      <trans-unit id="billing.invoices.delete.textOne" datatype="html">
+        <source>Le brouillon de <x id="name" equiv-text="name"/> (1 séance, <x id="total" equiv-text="total"/>) sera supprimé. Ses séances reviennent dans « À facturer ».</source>
+        <target state="translated">Le brouillon de <x id="name" equiv-text="name"/> (1 séance, <x id="total" equiv-text="total"/>) sera supprimé. Ses séances reviennent dans « À facturer ».</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoices.page.ts</context>
+          <context context-type="linenumber">325</context>
+        </context-group>
+        <note priority="1" from="description">Description de la suppression d&apos;un brouillon d&apos;une séance (maquette 01)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoices.delete.text" datatype="html">
+        <source>Le brouillon de <x id="name" equiv-text="name"/> (<x id="count" equiv-text="count"/> séances, <x id="total" equiv-text="total"/>) sera supprimé. Ses séances reviennent dans « À facturer ».</source>
+        <target state="translated">Le brouillon de <x id="name" equiv-text="name"/> (<x id="count" equiv-text="count"/> séances, <x id="total" equiv-text="total"/>) sera supprimé. Ses séances reviennent dans « À facturer ».</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoices.page.ts</context>
+          <context context-type="linenumber">326</context>
+        </context-group>
+        <note priority="1" from="description">Description de la suppression d&apos;un brouillon (maquette 01)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoices.delete.title" datatype="html">
+        <source>Supprimer le brouillon ?</source>
+        <target state="translated">حذف المسودّة؟</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoices.page.ts</context>
+          <context context-type="linenumber">328</context>
+        </context-group>
+        <note priority="1" from="description">Titre de la confirmation de suppression d&apos;un brouillon (maquette 01)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoices.delete.confirm" datatype="html">
+        <source>Supprimer</source>
+        <target state="translated">حذف</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoices.page.ts</context>
+          <context context-type="linenumber">330</context>
+        </context-group>
+        <note priority="1" from="description">Bouton de confirmation de la suppression d&apos;un brouillon</note>
+      </trans-unit>
+      <trans-unit id="billing.invoices.unknownPatient" datatype="html">
+        <source>Patient introuvable</source>
+        <target state="translated">المريض غير موجود</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoices.page.ts</context>
+          <context context-type="linenumber">364</context>
+        </context-group>
+        <note priority="1" from="description">Toast d&apos;un filtre sur un patient introuvable (fiche 38)</note>
+      </trans-unit>
+      <trans-unit id="billing.kpi.paymentCount" datatype="html">
+        <source> <x id="ICU" equiv-text="{v.data.paymentCount, plural,
+          =0 {aucun paiement}
+          =1 {1 paiement}
+          other {{{ v.data.paymentCount }} paiements}
+        }" xid="5655919944753782062"/> </source>
+        <target state="translated"> <x id="ICU" equiv-text="{v.data.paymentCount, plural,
+          =0 {aucun paiement}
+          =1 {1 paiement}
+          other {{{ v.data.paymentCount }} paiements}
+        }" xid="5655919944753782062"/> </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/billing-kpis.component.html</context>
+          <context context-type="linenumber">27,34</context>
+        </context-group>
+        <note priority="1" from="description">Bandeau : nombre de paiements du mois</note>
+      </trans-unit>
+      <trans-unit id="1265624336800928168" datatype="html">
+        <source>{VAR_PLURAL, plural, =0 {aucun paiement} =1 {1 paiement} other {<x id="INTERPOLATION"/> paiements}}</source>
+        <target state="translated">{VAR_PLURAL, plural, =0 {aucun paiement} =1 {1 paiement} other {<x id="INTERPOLATION"/> paiements}}</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/billing-kpis.component.html</context>
+          <context context-type="linenumber">27,30</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="billing.kpi.outstanding" datatype="html">
+        <source>À encaisser</source>
+        <target state="translated">À encaisser</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/billing-kpis.component.html</context>
+          <context context-type="linenumber">35,37</context>
+        </context-group>
+        <note priority="1" from="description">Bandeau de la facturation</note>
+      </trans-unit>
+      <trans-unit id="billing.kpi.outstandingCount" datatype="html">
+        <source> <x id="ICU" equiv-text="{v.data.outstandingCount, plural,
+          =0 {aucune facture émise}
+          =1 {1 facture émise}
+          other {{{ v.data.outstandingCount }} factures émises}
+        }" xid="7291480351838642323"/> </source>
+        <target state="translated"> <x id="ICU" equiv-text="{v.data.outstandingCount, plural,
+          =0 {aucune facture émise}
+          =1 {1 facture émise}
+          other {{{ v.data.outstandingCount }} factures émises}
+        }" xid="7291480351838642323"/> </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/billing-kpis.component.html</context>
+          <context context-type="linenumber">41,47</context>
+        </context-group>
+        <note priority="1" from="description">Bandeau : nombre de factures émises avec un reste dû</note>
+      </trans-unit>
+      <trans-unit id="2614254481042135463" datatype="html">
+        <source>{VAR_PLURAL, plural, =0 {aucune facture émise} =1 {1 facture émise} other {<x id="INTERPOLATION"/> factures émises}}</source>
+        <target state="translated">{VAR_PLURAL, plural, =0 {aucune facture émise} =1 {1 facture émise} other {<x id="INTERPOLATION"/> factures émises}}</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/billing-kpis.component.html</context>
+          <context context-type="linenumber">41,44</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="billing.kpi.overdueShort" datatype="html">
+        <source> dont <x id="START_TAG_SPAN" ctype="x-span" equiv-text="&lt;span dir=&quot;ltr&quot;&gt;"/><x id="INTERPOLATION" equiv-text="{{ v.overdue }}"/><x id="CLOSE_TAG_SPAN" ctype="x-span" equiv-text="&lt;/span&gt;"/> en retard </source>
+        <target state="translated"> dont <x id="START_TAG_SPAN" ctype="x-span" equiv-text="&lt;span dir=&quot;ltr&quot;&gt;"/><x id="INTERPOLATION" equiv-text="{{ v.overdue }}"/><x id="CLOSE_TAG_SPAN" ctype="x-span" equiv-text="&lt;/span&gt;"/> en retard </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/billing-kpis.component.html</context>
+          <context context-type="linenumber">52,54</context>
+        </context-group>
+        <note priority="1" from="description">Bandeau mobile : dont en retard (maquette)</note>
+      </trans-unit>
+      <trans-unit id="billing.kpi.overdue" datatype="html">
+        <source>Dont en retard</source>
+        <target state="translated">Dont en retard</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/billing-kpis.component.html</context>
+          <context context-type="linenumber">57,59</context>
+        </context-group>
+        <note priority="1" from="description">Bandeau de la facturation</note>
+      </trans-unit>
+      <trans-unit id="billing.kpi.overdueCount" datatype="html">
+        <source>{VAR_PLURAL, plural, =0 {aucune facture} =1 {1 facture} other {<x id="INTERPOLATION"/> factures}}</source>
+        <target state="translated">{VAR_PLURAL, plural, zero {لا فواتير} one {فاتورة واحدة} two {فاتورتان} few {<x id="INTERPOLATION"/> فواتير} many {<x id="INTERPOLATION"/> فاتورة} other {<x id="INTERPOLATION"/> فاتورة}}</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/billing-kpis.component.html</context>
+          <context context-type="linenumber">62,66</context>
+        </context-group>
+        <note priority="1" from="description">Bandeau : nombre de factures en retard</note>
+      </trans-unit>
+      <trans-unit id="billing.kpi.oldest" datatype="html">
+        <source>la plus ancienne : <x id="ICU" equiv-text="{v.data.oldestOverdueDays, plural,
+              =1 {1 jour}
+              other {{{ v.data.oldestOverdueDays }} jours}
+            }" xid="1244453251454115540"/></source>
+        <target state="translated">الأقدم: <x id="ICU" equiv-text="{v.data.oldestOverdueDays, plural,
+              =1 {1 jour}
+              other {{{ v.data.oldestOverdueDays }} jours}
+            }" xid="1244453251454115540"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/billing-kpis.component.html</context>
+          <context context-type="linenumber">71,77</context>
+        </context-group>
+        <note priority="1" from="description">Bandeau : ancienneté du plus ancien retard</note>
+      </trans-unit>
+      <trans-unit id="5665801084227976122" datatype="html">
+        <source>{VAR_PLURAL, plural, =1 {1 jour} other {<x id="INTERPOLATION"/> jours}}</source>
+        <target state="translated">{VAR_PLURAL, plural, zero {لا أيام} one {يوم واحد} two {يومان} few {<x id="INTERPOLATION"/> أيام} many {<x id="INTERPOLATION"/> يومًا} other {<x id="INTERPOLATION"/> يوم}}</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/billing-kpis.component.html</context>
+          <context context-type="linenumber">72,74</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="billing.kpi.billable" datatype="html">
+        <source>À facturer</source>
+        <target state="translated">À facturer</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/billing-kpis.component.html</context>
+          <context context-type="linenumber">81,83</context>
+        </context-group>
+        <note priority="1" from="description">Bandeau de la facturation</note>
+      </trans-unit>
+      <trans-unit id="billing.kpi.sessions" datatype="html">
+        <source>{VAR_PLURAL, plural, =1 {séance} other {séances}}</source>
+        <target state="translated">{VAR_PLURAL, plural, zero {جلسة} one {جلسة} two {جلسة} few {جلسات} many {جلسة} other {جلسة}}</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/billing-kpis.component.html</context>
+          <context context-type="linenumber">86,90</context>
+        </context-group>
+        <note priority="1" from="description">Bandeau : unité du nombre de séances à facturer</note>
+      </trans-unit>
+      <trans-unit id="billing.kpi.withoutRate" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{ v.data.billableWithoutRate }}"/> sans tarif</source>
+        <target state="translated">بدون سعر: <x id="INTERPOLATION" equiv-text="{{ v.data.billableWithoutRate }}"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/billing-kpis.component.html</context>
+          <context context-type="linenumber">94,95</context>
+        </context-group>
+        <note priority="1" from="description">Bandeau : séances à facturer sans tarif</note>
+      </trans-unit>
+      <trans-unit id="billing.kpi.see" datatype="html">
+        <source>Voir</source>
+        <target state="translated">عرض</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/billing-kpis.component.html</context>
+          <context context-type="linenumber">102,107</context>
+        </context-group>
+        <note priority="1" from="description">Lien du bandeau vers À facturer (fiche 34)</note>
+      </trans-unit>
+      <trans-unit id="billing.kpi.collected" datatype="html">
+        <source>Encaissé en <x id="month" equiv-text="month"/></source>
+        <target state="translated">Encaissé en <x id="month" equiv-text="month"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/billing-kpis.component.ts</context>
+          <context context-type="linenumber">49</context>
+        </context-group>
+        <note priority="1" from="description">Bandeau de la facturation, encaissé du mois (maquette, Encaissé en novembre)</note>
+      </trans-unit>
+      <trans-unit id="billing.kpi.collectedShort" datatype="html">
+        <source>Encaissé en <x id="month" equiv-text="shortMonth"/></source>
+        <target state="translated">Encaissé en <x id="month" equiv-text="shortMonth"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/billing-kpis.component.ts</context>
+          <context context-type="linenumber">50</context>
+        </context-group>
+        <note priority="1" from="description">Bandeau mobile, encaissé du mois (maquette, Encaissé en nov.)</note>
+      </trans-unit>
+      <trans-unit id="billing.kpi.error" datatype="html">
+        <source>Les chiffres n&apos;ont pas pu être chargés</source>
+        <target state="translated">تعذّر تحميل الأرقام</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/billing-kpis.component.ts</context>
+          <context context-type="linenumber">59</context>
+        </context-group>
+        <note priority="1" from="description">Erreur du bandeau de chiffres (maquette 01)</note>
+      </trans-unit>
+      <trans-unit id="billing.filter.patient" datatype="html">
+        <source>Patient : <x id="START_TAG_BDI" ctype="x-bdi" equiv-text="&lt;bdi&gt;"/><x id="INTERPOLATION" equiv-text="{{ name }}"/><x id="CLOSE_TAG_BDI" ctype="x-bdi" equiv-text="&lt;/bdi&gt;"/></source>
+        <target state="translated">المريض: <x id="START_TAG_BDI" ctype="x-bdi" equiv-text="&lt;bdi&gt;"/><x id="INTERPOLATION" equiv-text="{{ name }}"/><x id="CLOSE_TAG_BDI" ctype="x-bdi" equiv-text="&lt;/bdi&gt;"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/invoice-filters.component.html</context>
+          <context context-type="linenumber">15,17</context>
+        </context-group>
+        <note priority="1" from="description">Puce du filtre sur un patient (fiche 38)</note>
+      </trans-unit>
+      <trans-unit id="billing.filter.group" datatype="html">
+        <source>Statut</source>
+        <target state="translated">الحالة</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/invoice-filters.component.html</context>
+          <context context-type="linenumber">49</context>
+        </context-group>
+        <note priority="1" from="description">Étiquette du groupe des filtres de statut</note>
+      </trans-unit>
+      <trans-unit id="billing.filter.period" datatype="html">
+        <source>Période</source>
+        <target state="translated">الفترة</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/invoice-filters.component.html</context>
+          <context context-type="linenumber">74,77</context>
+        </context-group>
+        <note priority="1" from="description">Étiquette de la liste Période (fiche 33)</note>
+      </trans-unit>
+      <trans-unit id="billing.filter.allDates" datatype="html">
+        <source> Toutes les dates </source>
+        <target state="translated"> كل التواريخ </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/invoice-filters.component.html</context>
+          <context context-type="linenumber">83,85</context>
+        </context-group>
+        <note priority="1" from="description">Option de la liste Période sans limite</note>
+      </trans-unit>
+      <trans-unit id="billing.filter.since" datatype="html">
+        <source>Depuis <x id="month" equiv-text="formatMonthYear(month, this.locale)"/></source>
+        <target state="translated">منذ <x id="month" equiv-text="formatMonthYear(month, this.locale)"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/invoice-filters.component.ts</context>
+          <context context-type="linenumber">85</context>
+        </context-group>
+        <note priority="1" from="description">Option de la liste Période (maquette, Depuis octobre 2026)</note>
+      </trans-unit>
+      <trans-unit id="billing.filter.search" datatype="html">
+        <source>N° de facture ou patient…</source>
+        <target state="translated">رقم الفاتورة أو المريض…</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/invoice-filters.component.ts</context>
+          <context context-type="linenumber">89</context>
+        </context-group>
+        <note priority="1" from="description">Champ de recherche de la liste des factures</note>
+      </trans-unit>
+      <trans-unit id="billing.filter.removePatient" datatype="html">
+        <source>Retirer le filtre : patient <x id="name" equiv-text="this.patientName() ?? &apos;&apos;"/></source>
+        <target state="translated">إزالة التصفية: المريض <x id="name" equiv-text="this.patientName() ?? &apos;&apos;"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/invoice-filters.component.ts</context>
+          <context context-type="linenumber">92</context>
+        </context-group>
+        <note priority="1" from="description">Nom accessible de la croix de la puce patient (fiche 38)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoices.subject.pair" datatype="html">
+        <source><x id="first" equiv-text="first"/> et <x id="last" equiv-text="last"/></source>
+        <target state="translated"><x id="first" equiv-text="first"/> و<x id="last" equiv-text="last"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/invoice-format.ts</context>
+          <context context-type="linenumber">62</context>
+        </context-group>
+        <note priority="1" from="description">Objet d&apos;une facture de deux séances (maquette, 12 et 19 nov.)</note>
+      </trans-unit>
+      <trans-unit id="billing.status.draft" datatype="html">
+        <source>Brouillon</source>
+        <target state="translated">مسودّة</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/invoice-labels.ts</context>
+          <context context-type="linenumber">11</context>
+        </context-group>
+        <note priority="1" from="description">Statut d&apos;une facture, brouillon</note>
+      </trans-unit>
+      <trans-unit id="billing.status.due" datatype="html">
+        <source>À régler</source>
+        <target state="translated">À régler</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/invoice-labels.ts</context>
+          <context context-type="linenumber">12</context>
+        </context-group>
+        <note priority="1" from="description">Statut d&apos;une facture, émise, à régler</note>
+      </trans-unit>
+      <trans-unit id="billing.status.partial" datatype="html">
+        <source>Payée en partie</source>
+        <target state="translated">Payée en partie</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/invoice-labels.ts</context>
+          <context context-type="linenumber">13</context>
+        </context-group>
+        <note priority="1" from="description">Statut d&apos;une facture, payée en partie</note>
+      </trans-unit>
+      <trans-unit id="billing.status.paid" datatype="html">
+        <source>Payée</source>
+        <target state="translated">Payée</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/invoice-labels.ts</context>
+          <context context-type="linenumber">14</context>
+        </context-group>
+        <note priority="1" from="description">Statut d&apos;une facture, payée</note>
+      </trans-unit>
+      <trans-unit id="billing.status.late" datatype="html">
+        <source>En retard</source>
+        <target state="translated">En retard</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/invoice-labels.ts</context>
+          <context context-type="linenumber">15</context>
+        </context-group>
+        <note priority="1" from="description">Statut d&apos;une facture, en retard (décidé par le serveur)</note>
+      </trans-unit>
+      <trans-unit id="billing.status.void" datatype="html">
+        <source>Annulée</source>
+        <target state="translated">Annulée</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/invoice-labels.ts</context>
+          <context context-type="linenumber">16</context>
+        </context-group>
+        <note priority="1" from="description">Statut d&apos;une facture, annulée par un avoir</note>
+      </trans-unit>
+      <trans-unit id="billing.status.credit" datatype="html">
+        <source>Avoir</source>
+        <target state="translated">Avoir</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/invoice-labels.ts</context>
+          <context context-type="linenumber">17</context>
+        </context-group>
+        <note priority="1" from="description">Statut du document, un avoir</note>
+      </trans-unit>
+      <trans-unit id="billing.filter.all" datatype="html">
+        <source>Toutes</source>
+        <target state="translated">الكل</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/invoice-labels.ts</context>
+          <context context-type="linenumber">22</context>
+        </context-group>
+        <note priority="1" from="description">Filtre de statut de la liste des factures, toutes</note>
+      </trans-unit>
+      <trans-unit id="billing.filter.draft" datatype="html">
+        <source>Brouillons</source>
+        <target state="translated">المسودّات</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/invoice-labels.ts</context>
+          <context context-type="linenumber">23</context>
+        </context-group>
+        <note priority="1" from="description">Filtre de statut, brouillons</note>
+      </trans-unit>
+      <trans-unit id="billing.filter.due" datatype="html">
+        <source>À régler</source>
+        <target state="translated">À régler</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/invoice-labels.ts</context>
+          <context context-type="linenumber">24</context>
+        </context-group>
+        <note priority="1" from="description">Filtre de statut, à régler</note>
+      </trans-unit>
+      <trans-unit id="billing.filter.late" datatype="html">
+        <source>En retard</source>
+        <target state="translated">En retard</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/invoice-labels.ts</context>
+          <context context-type="linenumber">25</context>
+        </context-group>
+        <note priority="1" from="description">Filtre de statut, en retard</note>
+      </trans-unit>
+      <trans-unit id="billing.filter.paid" datatype="html">
+        <source>Payées</source>
+        <target state="translated">Payées</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/invoice-labels.ts</context>
+          <context context-type="linenumber">26</context>
+        </context-group>
+        <note priority="1" from="description">Filtre de statut, payées</note>
+      </trans-unit>
+      <trans-unit id="billing.filter.credit" datatype="html">
+        <source>Avoirs</source>
+        <target state="translated">Avoirs</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/invoice-labels.ts</context>
+          <context context-type="linenumber">27</context>
+        </context-group>
+        <note priority="1" from="description">Filtre de statut, avoirs</note>
+      </trans-unit>
+      <trans-unit id="billing.invoices.mode.transfer" datatype="html">
+        <source>virement</source>
+        <target state="translated">virement</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/invoice-labels.ts</context>
+          <context context-type="linenumber">34</context>
+        </context-group>
+        <note priority="1" from="description">Mode du dernier paiement, à côté du statut Payée</note>
+      </trans-unit>
+      <trans-unit id="billing.invoices.mode.cheque" datatype="html">
+        <source>chèque</source>
+        <target state="translated">chèque</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/invoice-labels.ts</context>
+          <context context-type="linenumber">36</context>
+        </context-group>
+        <note priority="1" from="description">Mode du dernier paiement, à côté du statut Payée</note>
+      </trans-unit>
+      <trans-unit id="billing.invoices.mode.cash" datatype="html">
+        <source>espèces</source>
+        <target state="translated">espèces</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/invoice-labels.ts</context>
+          <context context-type="linenumber">38</context>
+        </context-group>
+        <note priority="1" from="description">Mode du dernier paiement, à côté du statut Payée</note>
+      </trans-unit>
+      <trans-unit id="billing.invoices.mode.card" datatype="html">
+        <source>carte</source>
+        <target state="translated">carte</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/invoice-labels.ts</context>
+          <context context-type="linenumber">40</context>
+        </context-group>
+        <note priority="1" from="description">Mode du dernier paiement, à côté du statut Payée</note>
+      </trans-unit>
+      <trans-unit id="billing.invoices.mode.other" datatype="html">
+        <source>autre</source>
+        <target state="translated">autre</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/invoice-labels.ts</context>
+          <context context-type="linenumber">42</context>
+        </context-group>
+        <note priority="1" from="description">Mode du dernier paiement, à côté du statut Payée</note>
+      </trans-unit>
+      <trans-unit id="billing.invoices.error.message" datatype="html">
+        <source>Vérifiez votre connexion, puis réessayez.</source>
+        <target state="translated">تحقّق من الاتصال، ثم أعد المحاولة.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/invoice-labels.ts</context>
+          <context context-type="linenumber">47</context>
+        </context-group>
+        <note priority="1" from="description">Phrase des erreurs de la liste des factures, du bandeau et de la carte</note>
+      </trans-unit>
+      <trans-unit id="billing.invoices.col.number" datatype="html">
+        <source> Numéro </source>
+        <target state="translated"> الرقم </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/invoice-table.component.html</context>
+          <context context-type="linenumber">9,13</context>
+        </context-group>
+        <note priority="1" from="description">Colonne de la liste des factures</note>
+      </trans-unit>
+      <trans-unit id="billing.invoices.col.patient" datatype="html">
+        <source> Patient </source>
+        <target state="translated"> المريض </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/invoice-table.component.html</context>
+          <context context-type="linenumber">17,20</context>
+        </context-group>
+        <note priority="1" from="description">Colonne de la liste des factures</note>
+      </trans-unit>
+      <trans-unit id="billing.invoices.col.issued" datatype="html">
+        <source> Émise le </source>
+        <target state="translated"> Émise le </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/invoice-table.component.html</context>
+          <context context-type="linenumber">21,23</context>
+        </context-group>
+        <note priority="1" from="description">Colonne de la liste des factures</note>
+      </trans-unit>
+      <trans-unit id="billing.invoices.col.subject" datatype="html">
+        <source> Objet </source>
+        <target state="translated"> Objet </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/invoice-table.component.html</context>
+          <context context-type="linenumber">24,26</context>
+        </context-group>
+        <note priority="1" from="description">Colonne de la liste des factures</note>
+      </trans-unit>
+      <trans-unit id="billing.invoices.col.due" datatype="html">
+        <source> Échéance </source>
+        <target state="translated"> Échéance </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/invoice-table.component.html</context>
+          <context context-type="linenumber">27,32</context>
+        </context-group>
+        <note priority="1" from="description">Colonne de la liste des factures</note>
+      </trans-unit>
+      <trans-unit id="billing.invoices.col.total" datatype="html">
+        <source> Montant </source>
+        <target state="translated"> المبلغ </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/invoice-table.component.html</context>
+          <context context-type="linenumber">34,39</context>
+        </context-group>
+        <note priority="1" from="description">Colonne de la liste des factures</note>
+      </trans-unit>
+      <trans-unit id="billing.invoices.col.balance" datatype="html">
+        <source> Reste dû </source>
+        <target state="translated"> Reste dû </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/invoice-table.component.html</context>
+          <context context-type="linenumber">41,43</context>
+        </context-group>
+        <note priority="1" from="description">Colonne de la liste des factures</note>
+      </trans-unit>
+      <trans-unit id="billing.invoices.col.status" datatype="html">
+        <source> Statut </source>
+        <target state="translated">الحالة</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/invoice-table.component.html</context>
+          <context context-type="linenumber">44,48</context>
+        </context-group>
+        <note priority="1" from="description">Colonne de la liste des factures</note>
+      </trans-unit>
+      <trans-unit id="billing.invoices.col.actions" datatype="html">
+        <source>Actions</source>
+        <target state="translated">الإجراءات</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/invoice-table.component.html</context>
+          <context context-type="linenumber">50,56</context>
+        </context-group>
+        <note priority="1" from="description">Colonne des actions de la liste des factures</note>
+      </trans-unit>
+      <trans-unit id="billing.invoices.draft" datatype="html">
+        <source>Brouillon</source>
+        <target state="translated">مسودّة</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/invoice-table.component.html</context>
+          <context context-type="linenumber">70,73</context>
+        </context-group>
+        <note priority="1" from="description">Numéro d&apos;un brouillon, qui n&apos;en a pas (fiche 33)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoices.subject.credit" datatype="html">
+        <source>Avoir</source>
+        <target state="translated">Avoir</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/invoice-table.component.html</context>
+          <context context-type="linenumber">95,97</context>
+        </context-group>
+        <note priority="1" from="description">Objet d&apos;un avoir</note>
+      </trans-unit>
+      <trans-unit id="billing.invoices.subject.cancels" datatype="html">
+        <source>annule <x id="START_TAG_BDI" ctype="x-bdi" equiv-text="&lt;bdi dir=&quot;ltr&quot;&gt;"/><x id="INTERPOLATION" equiv-text="{{ cancels }}"/><x id="CLOSE_TAG_BDI" ctype="x-bdi" equiv-text="&lt;/bdi&gt;"/></source>
+        <target state="translated">annule <x id="START_TAG_BDI" ctype="x-bdi" equiv-text="&lt;bdi dir=&quot;ltr&quot;&gt;"/><x id="INTERPOLATION" equiv-text="{{ cancels }}"/><x id="CLOSE_TAG_BDI" ctype="x-bdi" equiv-text="&lt;/bdi&gt;"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/invoice-table.component.html</context>
+          <context context-type="linenumber">103,104</context>
+        </context-group>
+        <note priority="1" from="description">Objet d&apos;un avoir : la facture qu&apos;il annule</note>
+      </trans-unit>
+      <trans-unit id="billing.invoices.subject.sessions" datatype="html">
+        <source>{VAR_PLURAL, plural, =1 {1 séance} other {<x id="INTERPOLATION"/> séances}}</source>
+        <target state="translated">{VAR_PLURAL, plural, zero {لا جلسات} one {جلسة واحدة} two {جلستان} few {<x id="INTERPOLATION"/> جلسات} many {<x id="INTERPOLATION"/> جلسة} other {<x id="INTERPOLATION"/> جلسة}}</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/invoice-table.component.html</context>
+          <context context-type="linenumber">110,113</context>
+        </context-group>
+        <note priority="1" from="description">Objet d&apos;une facture : nombre de séances</note>
+      </trans-unit>
+      <trans-unit id="billing.invoices.lateDays" datatype="html">
+        <source>{VAR_PLURAL, plural, =1 {1 jour} other {<x id="INTERPOLATION"/> jours}}</source>
+        <target state="translated">{VAR_PLURAL, plural, zero {لا أيام} one {يوم واحد} two {يومان} few {<x id="INTERPOLATION"/> أيام} many {<x id="INTERPOLATION"/> يومًا} other {<x id="INTERPOLATION"/> يوم}}</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/invoice-table.component.html</context>
+          <context context-type="linenumber">154,157</context>
+        </context-group>
+        <note priority="1" from="description">Jours de retard, à côté du statut En retard</note>
+      </trans-unit>
+      <trans-unit id="billing.invoices.collect" datatype="html">
+        <source>Encaisser</source>
+        <target state="translated">Encaisser</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/invoice-table.component.html</context>
+          <context context-type="linenumber">176,181</context>
+        </context-group>
+        <note priority="1" from="description">Action de ligne : enregistrer un paiement (fiche 36)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoices.menu.send" datatype="html">
+        <source>Envoyer par e-mail</source>
+        <target state="translated">إرسال عبر البريد الإلكتروني</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/invoice-table.component.html</context>
+          <context context-type="linenumber">211,215</context>
+        </context-group>
+        <note priority="1" from="description">Entrée du menu d&apos;une facture</note>
+      </trans-unit>
+      <trans-unit id="billing.invoices.menu.duplicate" datatype="html">
+        <source>Dupliquer</source>
+        <target state="translated">إنشاء نسخة</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/invoice-table.component.html</context>
+          <context context-type="linenumber">222,226</context>
+        </context-group>
+        <note priority="1" from="description">Entrée du menu d&apos;une facture</note>
+      </trans-unit>
+      <trans-unit id="billing.invoices.menu.credit" datatype="html">
+        <source>Créer un avoir</source>
+        <target state="translated">Créer un avoir</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/invoice-table.component.html</context>
+          <context context-type="linenumber">238,242</context>
+        </context-group>
+        <note priority="1" from="description">Entrée du menu d&apos;une facture</note>
+      </trans-unit>
+      <trans-unit id="billing.invoices.menu.delete" datatype="html">
+        <source>Supprimer</source>
+        <target state="translated">حذف</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/invoice-table.component.html</context>
+          <context context-type="linenumber">254,258</context>
+        </context-group>
+        <note priority="1" from="description">Entrée du menu d&apos;un brouillon</note>
+      </trans-unit>
+      <trans-unit id="4377237361092334169" datatype="html">
+        <source>{VAR_PLURAL, plural, =1 {1 séance} other {<x id="INTERPOLATION"/> séances}}</source>
+        <target state="translated">{VAR_PLURAL, plural, zero {لا جلسات} one {جلسة واحدة} two {جلستان} few {<x id="INTERPOLATION"/> جلسات} many {<x id="INTERPOLATION"/> جلسة} other {<x id="INTERPOLATION"/> جلسة}}</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/invoice-table.component.html</context>
+          <context context-type="linenumber">283,285</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="billing.invoices.card.draft" datatype="html">
+        <source><x id="ICU" equiv-text="{row.invoice.subject.sessionCount, plural,
+                =1 {1 séance}
+                other {{{ row.invoice.subject.sessionCount }} séances}
+              }" xid="4283727649989305315"/> · brouillon</source>
+        <target state="translated"><x id="ICU" equiv-text="{row.invoice.subject.sessionCount, plural,
+                =1 {1 séance}
+                other {{{ row.invoice.subject.sessionCount }} séances}
+              }" xid="4283727649989305315"/> · مسودّة</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/invoice-table.component.html</context>
+          <context context-type="linenumber">283,287</context>
+        </context-group>
+        <note priority="1" from="description">Carte mobile d&apos;un brouillon (maquette : 2 séances ·
+                brouillon)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoices.card.rest" datatype="html">
+        <source>reste <x id="START_TAG_SPAN" ctype="x-span" equiv-text="&lt;span dir=&quot;ltr&quot;&gt;"/><x id="INTERPOLATION" equiv-text="{{ row.balance }}"/><x id="CLOSE_TAG_SPAN" ctype="x-span" equiv-text="&lt;/span&gt;"/></source>
+        <target state="translated">reste <x id="START_TAG_SPAN" ctype="x-span" equiv-text="&lt;span dir=&quot;ltr&quot;&gt;"/><x id="INTERPOLATION" equiv-text="{{ row.balance }}"/><x id="CLOSE_TAG_SPAN" ctype="x-span" equiv-text="&lt;/span&gt;"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/invoice-table.component.html</context>
+          <context context-type="linenumber">305,306</context>
+        </context-group>
+        <note priority="1" from="description">Carte mobile : reste dû d&apos;une facture payée en partie</note>
+      </trans-unit>
+      <trans-unit id="billing.invoices.pdf" datatype="html">
+        <source>Télécharger le PDF</source>
+        <target state="translated">تنزيل PDF</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/invoice-table.component.ts</context>
+          <context context-type="linenumber">97</context>
+        </context-group>
+        <note priority="1" from="description">Infobulle de l&apos;action de ligne « Télécharger le PDF »</note>
+      </trans-unit>
+      <trans-unit id="billing.invoices.more" datatype="html">
+        <source>Plus</source>
+        <target state="translated">المزيد</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/invoice-table.component.ts</context>
+          <context context-type="linenumber">98</context>
+        </context-group>
+        <note priority="1" from="description">Infobulle du menu d&apos;une ligne de facture</note>
+      </trans-unit>
+      <trans-unit id="billing.invoices.collectLabel" datatype="html">
+        <source>Encaisser <x id="invoice" equiv-text="row.linkLabel"/></source>
+        <target state="translated">Encaisser <x id="invoice" equiv-text="row.linkLabel"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/invoice-table.component.ts</context>
+          <context context-type="linenumber">123</context>
+        </context-group>
+        <note priority="1" from="description">Nom accessible de « Encaisser » sur une ligne</note>
+      </trans-unit>
+      <trans-unit id="billing.invoices.pdfLabel" datatype="html">
+        <source>Télécharger le PDF : <x id="invoice" equiv-text="row.linkLabel"/></source>
+        <target state="translated">تنزيل PDF: <x id="invoice" equiv-text="row.linkLabel"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/invoice-table.component.ts</context>
+          <context context-type="linenumber">127</context>
+        </context-group>
+        <note priority="1" from="description">Nom accessible de « Télécharger le PDF » sur une ligne</note>
+      </trans-unit>
+      <trans-unit id="billing.invoices.moreDraft" datatype="html">
+        <source>Plus d&apos;actions sur le brouillon de <x id="name" equiv-text="row.invoice.patient.displayName"/></source>
+        <target state="translated">مزيد من الإجراءات لمسودّة <x id="name" equiv-text="row.invoice.patient.displayName"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/invoice-table.component.ts</context>
+          <context context-type="linenumber">132</context>
+        </context-group>
+        <note priority="1" from="description">Nom accessible du menu d&apos;un brouillon (maquette)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoices.moreLabel" datatype="html">
+        <source>Plus d&apos;actions sur <x id="invoice" equiv-text="row.linkLabel"/></source>
+        <target state="translated">مزيد من الإجراءات: <x id="invoice" equiv-text="row.linkLabel"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/invoice-table.component.ts</context>
+          <context context-type="linenumber">133</context>
+        </context-group>
+        <note priority="1" from="description">Nom accessible du menu d&apos;une facture (maquette)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoices.draftOf" datatype="html">
+        <source>Brouillon de <x id="name" equiv-text="name"/></source>
+        <target state="translated">مسودّة <x id="name" equiv-text="name"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/invoice-table.component.ts</context>
+          <context context-type="linenumber">153</context>
+        </context-group>
+        <note priority="1" from="description">Nom accessible du lien d&apos;un brouillon (fiche 33, Accessibilité)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoices.minus" datatype="html">
+        <source>moins <x id="amount" equiv-text="formatAmount(-invoice.total, locale)"/></source>
+        <target state="translated">ناقص <x id="amount" equiv-text="formatAmount(-invoice.total, locale)"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/invoice-table.component.ts</context>
+          <context context-type="linenumber">163</context>
+        </context-group>
+        <note priority="1" from="description">Lecture d&apos;un montant négatif (avoir)</note>
+      </trans-unit>
+      <trans-unit id="billing.patientCard.archived" datatype="html">
+        <source>Patient archivé</source>
+        <target state="translated">مريض مؤرشف</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/patient-billing-card.component.html</context>
+          <context context-type="linenumber">31,36</context>
+        </context-group>
+        <note priority="1" from="description">Puce de la carte d&apos;un patient archivé (fiche 38)</note>
+      </trans-unit>
+      <trans-unit id="billing.patientCard.recipientAddress" datatype="html">
+        <source>Factures adressées à <x id="START_TAG_BDI" ctype="x-bdi" equiv-text="&lt;bdi&gt;"/><x id="INTERPOLATION" equiv-text="{{ v.card.recipient.name }}"/><x id="CLOSE_TAG_BDI" ctype="x-bdi" equiv-text="&lt;/bdi&gt;"/>, <x id="START_TAG_BDI" ctype="x-bdi" equiv-text="&lt;bdi&gt;"/><x id="INTERPOLATION_1" equiv-text="{{ v.address }}"/><x id="CLOSE_TAG_BDI" ctype="x-bdi" equiv-text="&lt;/bdi&gt;"/></source>
+        <target state="translated">الفواتير موجّهة إلى <x id="START_TAG_BDI" ctype="x-bdi" equiv-text="&lt;bdi&gt;"/><x id="INTERPOLATION" equiv-text="{{ v.card.recipient.name }}"/><x id="CLOSE_TAG_BDI" ctype="x-bdi" equiv-text="&lt;/bdi&gt;"/>، <x id="START_TAG_BDI" ctype="x-bdi" equiv-text="&lt;bdi&gt;"/><x id="INTERPOLATION_1" equiv-text="{{ v.address }}"/><x id="CLOSE_TAG_BDI" ctype="x-bdi" equiv-text="&lt;/bdi&gt;"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/patient-billing-card.component.html</context>
+          <context context-type="linenumber">42,44</context>
+        </context-group>
+        <note priority="1" from="description">Destinataire des factures d&apos;un patient (fiche
+                  38)</note>
+      </trans-unit>
+      <trans-unit id="billing.patientCard.recipient" datatype="html">
+        <source>Factures adressées à <x id="START_TAG_BDI" ctype="x-bdi" equiv-text="&lt;bdi&gt;"/><x id="INTERPOLATION" equiv-text="{{ v.card.recipient.name }}"/><x id="CLOSE_TAG_BDI" ctype="x-bdi" equiv-text="&lt;/bdi&gt;"/></source>
+        <target state="translated">الفواتير موجّهة إلى <x id="START_TAG_BDI" ctype="x-bdi" equiv-text="&lt;bdi&gt;"/><x id="INTERPOLATION" equiv-text="{{ v.card.recipient.name }}"/><x id="CLOSE_TAG_BDI" ctype="x-bdi" equiv-text="&lt;/bdi&gt;"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/patient-billing-card.component.html</context>
+          <context context-type="linenumber">50,51</context>
+        </context-group>
+        <note priority="1" from="description">Destinataire des factures d&apos;un patient, sans
+                  adresse</note>
+      </trans-unit>
+      <trans-unit id="billing.patientCard.edit" datatype="html">
+        <source>Modifier dans la fiche</source>
+        <target state="translated">تعديل في بطاقة المريض</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/patient-billing-card.component.html</context>
+          <context context-type="linenumber">61,66</context>
+        </context-group>
+        <note priority="1" from="description">Lien de la carte du patient vers sa fiche (fiche 38)</note>
+      </trans-unit>
+      <trans-unit id="billing.patientCard.open" datatype="html">
+        <source>Ouvrir le dossier</source>
+        <target state="translated">فتح الملف</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/patient-billing-card.component.html</context>
+          <context context-type="linenumber">67,73</context>
+        </context-group>
+        <note priority="1" from="description">Bouton de la carte du patient vers son dossier (fiche 38)</note>
+      </trans-unit>
+      <trans-unit id="billing.patientCard.balance" datatype="html">
+        <source> Reste dû </source>
+        <target state="translated"> Reste dû </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/patient-billing-card.component.html</context>
+          <context context-type="linenumber">74,76</context>
+        </context-group>
+        <note priority="1" from="description">Carte du patient : reste dû</note>
+      </trans-unit>
+      <trans-unit id="billing.patientCard.dueCount" datatype="html">
+        <source>{VAR_PLURAL, plural, =1 {1 facture à régler} other {<x id="INTERPOLATION"/> factures à régler}}</source>
+        <target state="translated">{VAR_PLURAL, plural, =1 {1 facture à régler} other {<x id="INTERPOLATION"/> factures à régler}}</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/patient-billing-card.component.html</context>
+          <context context-type="linenumber">81,84</context>
+        </context-group>
+        <note priority="1" from="description">Carte du patient : factures à régler</note>
+      </trans-unit>
+      <trans-unit id="billing.patientCard.nextDue" datatype="html">
+        <source>échéance le <x id="START_TAG_SPAN" ctype="x-span" equiv-text="&lt;span dir=&quot;ltr&quot;&gt;"/><x id="INTERPOLATION" equiv-text="{{ nextDue }}"/><x id="CLOSE_TAG_SPAN" ctype="x-span" equiv-text="&lt;/span&gt;"/></source>
+        <target state="translated">échéance le <x id="START_TAG_SPAN" ctype="x-span" equiv-text="&lt;span dir=&quot;ltr&quot;&gt;"/><x id="INTERPOLATION" equiv-text="{{ nextDue }}"/><x id="CLOSE_TAG_SPAN" ctype="x-span" equiv-text="&lt;/span&gt;"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/patient-billing-card.component.html</context>
+          <context context-type="linenumber">90,91</context>
+        </context-group>
+        <note priority="1" from="description">Carte du patient : échéance la plus proche</note>
+      </trans-unit>
+      <trans-unit id="billing.patientCard.nothingDue" datatype="html">
+        <source>rien à régler</source>
+        <target state="translated">rien à régler</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/patient-billing-card.component.html</context>
+          <context context-type="linenumber">95,100</context>
+        </context-group>
+        <note priority="1" from="description">Carte du patient : rien à régler</note>
+      </trans-unit>
+      <trans-unit id="billing.patientCard.billable" datatype="html">
+        <source> À facturer </source>
+        <target state="translated"> À facturer </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/patient-billing-card.component.html</context>
+          <context context-type="linenumber">102,105</context>
+        </context-group>
+        <note priority="1" from="description">Carte du patient : à facturer</note>
+      </trans-unit>
+      <trans-unit id="billing.patientCard.sessions" datatype="html">
+        <source>{VAR_PLURAL, plural, =0 {séance} =1 {séance} other {séances}}</source>
+        <target state="translated">{VAR_PLURAL, plural, zero {جلسة} one {جلسة} two {جلسة} few {جلسات} many {جلسة} other {جلسة}}</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/patient-billing-card.component.html</context>
+          <context context-type="linenumber">108,112</context>
+        </context-group>
+        <note priority="1" from="description">Carte du patient : unité du nombre de séances</note>
+      </trans-unit>
+      <trans-unit id="billing.patientCard.see" datatype="html">
+        <source>Voir</source>
+        <target state="translated">عرض</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/patient-billing-card.component.html</context>
+          <context context-type="linenumber">117,119</context>
+        </context-group>
+        <note priority="1" from="description">Lien de la carte du patient vers À facturer (fiche 34)</note>
+      </trans-unit>
+      <trans-unit id="billing.patientCard.allBilled" datatype="html">
+        <source>tout est facturé</source>
+        <target state="translated">tout est facturé</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/patient-billing-card.component.html</context>
+          <context context-type="linenumber">120,125</context>
+        </context-group>
+        <note priority="1" from="description">Carte du patient : tout est facturé</note>
+      </trans-unit>
+      <trans-unit id="billing.patientCard.rate" datatype="html">
+        <source> Tarif de la séance </source>
+        <target state="translated"> سعر الجلسة </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/patient-billing-card.component.html</context>
+          <context context-type="linenumber">127,130</context>
+        </context-group>
+        <note priority="1" from="description">Carte du patient : tarif de la séance</note>
+      </trans-unit>
+      <trans-unit id="billing.patientCard.rateFromPatient" datatype="html">
+        <source> repris de la fiche </source>
+        <target state="translated"> مأخوذ من بطاقة المريض </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/patient-billing-card.component.html</context>
+          <context context-type="linenumber">141,146</context>
+        </context-group>
+        <note priority="1" from="description">Carte du patient : tarif repris de sa fiche</note>
+      </trans-unit>
+      <trans-unit id="billing.patientCard.rateDefault" datatype="html">
+        <source> tarif par défaut </source>
+        <target state="translated"> السعر الافتراضي </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/patient-billing-card.component.html</context>
+          <context context-type="linenumber">151,159</context>
+        </context-group>
+        <note priority="1" from="description">Carte du patient : tarif de la prestation par
+                défaut</note>
+      </trans-unit>
+      <trans-unit id="billing.patientCard.error" datatype="html">
+        <source>La carte du patient n&apos;a pas pu être chargée</source>
+        <target state="translated">تعذّر تحميل بيانات المريض</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoices/patient-billing-card.component.ts</context>
+          <context context-type="linenumber">62</context>
+        </context-group>
+        <note priority="1" from="description">Erreur de la carte du patient (maquette 06)</note>
+      </trans-unit>
       <trans-unit id="capture.types.label" datatype="html">
         <source>Type d&apos;entrée</source>
         <target state="translated">نوع المُدخَل</target>

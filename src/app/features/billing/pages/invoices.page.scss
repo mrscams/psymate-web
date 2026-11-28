@@ -1,0 +1,198 @@
+// Onglet Factures (maquette facturation/01) : les marges viennent du cadre du module (.content de
+// BillingPage) ; ici le bandeau, la barre de filtres et la carte du tableau. Propriétés logiques
+// seulement (design/arabe.md).
+:host {
+  display: block;
+  min-width: 0;
+  color: var(--text-primary);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+// `.panel` : surface-raised, filet subtil, rayon 12, ombre légère.
+.panel {
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  background: var(--surface-raised);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--text-primary) 5%, transparent);
+}
+
+.muted {
+  color: var(--text-secondary);
+}
+
+// Pied (maquette `.foot`) : 10 × 14 px, 12 px secondaire ; « Précédent · Suivant » au bout.
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  align-items: center;
+  padding: 10px 14px;
+  border-block-start: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font: 400 12px/16px var(--font-ui);
+}
+
+.keys kbd {
+  display: inline-block;
+  min-width: 18px;
+  padding: 0 5px;
+  border: 1px solid var(--border-subtle);
+  border-block-end-width: 2px;
+  border-radius: 4px;
+  background: var(--surface-sunken);
+  color: var(--text-secondary);
+  font: 11px/18px var(--font-mono);
+  text-align: center;
+}
+
+.pager {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-inline-start: auto;
+}
+
+.pg {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--primary);
+  font: 500 14px/1 var(--font-ui);
+  cursor: pointer;
+
+  &:disabled {
+    color: var(--text-disabled);
+    cursor: default;
+  }
+
+  &:not(:disabled):hover {
+    background: var(--surface-sunken);
+  }
+}
+
+// État vide de première ouverture (maquette `.todo`) : ce qui manque aux réglages.
+.todo {
+  margin: 0;
+  padding: 0 18px 14px;
+  list-style: none;
+
+  li {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding: 8px 0;
+    border-block-end: 1px solid var(--border-subtle);
+    font: 400 14px/20px var(--font-ui);
+
+    &:last-child {
+      border-block-end: 0;
+    }
+  }
+
+  .ic {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: var(--text-secondary);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+
+    &.ok {
+      stroke: var(--success);
+    }
+  }
+
+  .end {
+    margin-inline-start: auto;
+    white-space: nowrap;
+  }
+
+  a {
+    color: var(--primary);
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+// Erreur de rechargement, la liste restant affichée dessous (comme la liste des patients).
+.banner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  padding: 10px 14px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  background: var(--warning-bg);
+  color: var(--warning);
+  font: 500 14px/20px var(--font-ui);
+
+  .btn {
+    margin-inline-start: auto;
+  }
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface-raised);
+  color: var(--text-primary);
+  font: 600 13px/1 var(--font-ui);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--surface-sunken);
+  }
+}
+
+// Avertissement d'une action de ligne : icône et mot du niveau (planche 29).
+.warning {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--warning-bg);
+  color: var(--warning);
+  font: 400 14px/20px var(--font-ui);
+}
+
+.warning-icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (max-width: 600px) {
+  .keys {
+    display: none;
+  }
+}

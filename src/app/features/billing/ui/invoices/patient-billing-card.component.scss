@@ -1,0 +1,178 @@
+// Maquette facturation/06 : carte ordinaire (surface-raised, border-subtle, rayon 12), en-tête de
+// 12 × 18 px séparé par un filet, puis trois chiffres comme le bandeau (`.kpis`).
+:host {
+  display: block;
+  margin-block-end: 16px;
+}
+
+.panel {
+  margin: 0;
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  background: var(--surface-raised);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--text-primary) 5%, transparent);
+  color: var(--text-primary);
+}
+
+.state-panel {
+  overflow: hidden;
+}
+
+.pcard-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 18px;
+  border-block-end: 1px solid var(--border-subtle);
+}
+
+.ident {
+  min-width: 0;
+}
+
+.right {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+  margin-inline-start: auto;
+}
+
+.av {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--surface-sunken);
+  color: var(--text-secondary);
+  font: 700 12px/1 var(--font-ui);
+}
+
+.strong {
+  font-weight: 600;
+}
+
+.s {
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.muted {
+  color: var(--text-secondary);
+}
+
+// « Patient archivé » (maquette `.chip`).
+.chip {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  margin-inline-start: 8px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--surface-sunken);
+  color: var(--text-secondary);
+  font: 500 12px/1 var(--font-ui);
+  white-space: nowrap;
+}
+
+.link {
+  color: var(--primary);
+  font-weight: 500;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  box-sizing: border-box;
+  padding: 0 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface-raised);
+  color: var(--text-primary);
+  font: 600 14px/1 var(--font-ui);
+  text-decoration: none;
+  white-space: nowrap;
+
+  &:hover {
+    background: var(--surface-sunken);
+  }
+}
+
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+}
+
+.kpi {
+  padding: 14px 18px;
+  border-inline-end: 1px solid var(--border-subtle);
+
+  &:last-child {
+    border-inline-end: 0;
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+.lbl {
+  color: var(--text-secondary);
+  font: 400 12px/16px var(--font-ui);
+}
+
+.val {
+  margin-block-start: 2px;
+  font: 600 24px/32px var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  text-align: start;
+
+  small {
+    color: var(--text-secondary);
+    font: 400 14px/20px var(--font-ui);
+  }
+}
+
+.ctx {
+  margin-block-start: 2px;
+  color: var(--text-secondary);
+  font: 400 12px/16px var(--font-ui);
+
+  a {
+    color: var(--primary);
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+@media (max-width: 600px) {
+  .kpis {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .kpi {
+    border-inline-end: 0;
+    border-block-end: 1px solid var(--border-subtle);
+
+    &:last-child {
+      border-block-end: 0;
+    }
+  }
+
+  .right {
+    margin-inline-start: 0;
+  }
+}
