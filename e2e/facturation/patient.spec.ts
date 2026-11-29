@@ -56,7 +56,8 @@ test('M15-16 fiche 38 : puce « Patient : … », carte du patient, tableau sans
   // Puce à la place du champ de recherche ; carte à la place du bandeau ; pas de colonne Patient.
   await expect(list.chip).toHaveText('Patient : Lou F.');
   await expect(list.chip).toHaveAccessibleName('Retirer le filtre : patient Lou F.');
-  await expect(page.getByRole('searchbox')).toHaveCount(0);
+  // La recherche globale de la barre d'application reste ; seul le champ des filtres disparaît.
+  await expect(page.locator('pm-invoice-filters').getByRole('searchbox')).toHaveCount(0);
   await expect(page.locator('pm-billing-kpis')).toHaveCount(0);
   await expect(page.getByRole('region', { name: 'Lou F.' })).toBeVisible();
   await expect(list.table.getByRole('columnheader', { name: 'Patient' })).toHaveCount(0);
