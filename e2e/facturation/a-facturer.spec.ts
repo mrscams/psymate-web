@@ -100,6 +100,9 @@ async function open(page: Page, query = '') {
 function watchClinical(page: Page): string[] {
   const calls: string[] = [];
   page.on('request', (req) => {
+    // La liste des patients (page d'arrivée après la connexion) lit les vues d'ensemble : seules
+    // comptent les requêtes parties pendant qu'une page du module est affichée.
+    if (!new URL(page.url()).pathname.includes('/facturation')) return;
     const path = new URL(req.url()).pathname;
     const clinical =
       /^\/api\/entries\b/.test(path) ||
