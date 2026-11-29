@@ -36462,7 +36462,7 @@
       </trans-unit>
       <trans-unit id="billing.payments.refunds" datatype="html">
         <source>{VAR_PLURAL, plural, =1 {1 remboursement déduit} other {<x id="INTERPOLATION"/> remboursements déduits}}</source>
-        <target state="translated">{VAR_PLURAL, plural, =1 {مخصوم منه استرداد واحد} other {عدد المبالغ المستردّة المخصومة: <x id="INTERPOLATION"/>}}</target>
+        <target state="translated">{VAR_PLURAL, plural, =1 {عدد المبالغ المُعادة المخصومة: 1} other {عدد المبالغ المُعادة المخصومة: <x id="INTERPOLATION"/>}}</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/billing/ui/payments/payments-summary.component.html</context>
           <context context-type="linenumber">19,25</context>
@@ -36543,7 +36543,7 @@
       </trans-unit>
       <trans-unit id="billing.payments.refund" datatype="html">
         <source>remboursement</source>
-        <target state="translated">استرداد</target>
+        <target state="translated">مبلغ مُعاد</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/billing/ui/payments/payments-table.component.html</context>
           <context context-type="linenumber">73,76</context>
@@ -36689,6 +36689,15 @@
           <context context-type="linenumber">74</context>
         </context-group>
         <note priority="1" from="description">Menu de la page des paiements sous 600 px (maquette 05)</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.export.error.refused" datatype="html">
+        <source>Cette période ne peut pas être exportée. Vérifiez les dates.</source>
+        <target state="translated">لا يمكن تصدير هذه الفترة. يُرجى التحقق من التاريخين.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/export-dialog.component.ts</context>
+          <context context-type="linenumber">118</context>
+        </context-group>
+        <note priority="1" from="description">Erreur sous Au, export refusé par le serveur sans détail (proposé)</note>
       </trans-unit>
     </body>
   </file>

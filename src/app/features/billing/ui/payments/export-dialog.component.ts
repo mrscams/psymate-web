@@ -1,4 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import {
+  afterNextRender,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import {
   AbstractControl,
@@ -10,7 +16,8 @@ import {
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 
-import { fieldId, firstMessage } from '../../../../shared/forms';
+import { ApiProblem } from '../../../../core/http';
+import { applyProblem, fieldId, firstMessage, SERVER_ERROR } from '../../../../shared/forms';
 import { DateFieldComponent } from '../../../../shared/ui/date-field';
 import { ExportFormat, ExportIdentity, ExportInput, exportMaxTo } from '../../data/payments.model';
 
@@ -18,14 +25,24 @@ export interface ExportDialogData {
   /** Période affichée (AAAA-MM-JJ) : *Du* et *Au* préremplis. */
   from: string;
   to: string;
+  /** Demande refusée par l'API (422) : le dialogue est rouvert avec la saisie conservée. */
+  previous?: ExportInput;
+  /** Le 422 `VALIDATION_FAILED` de cette demande : ses erreurs s'affichent sous leurs champs. */
+  problem?: ApiProblem;
 }
 
 /** Id du champ *Du* : focus initial du dialogue (fiche 37, Accessibilité). */
 export const EXPORT_FROM_ID = fieldId('paymentsExport.from');
+/** Id du champ *Au* : focus quand le dialogue est rouvert après un 422. */
+export const EXPORT_TO_ID = fieldId('paymentsExport.to');
 
 /**
  * *Au* : pas avant *Du*, et moins d'un an après (contrat : `to` OUT_OF_RANGE). Vérifié sur le groupe,
- * affiché sous *Au* (fiche 37 : « refusée dans le dialogue, sous Au »).
+ * affiché sous *Au* (fiche 37 : « refusée dans le dialogue, sous Au »). Règle à tenir alignée sur
+ * psymate-api, `PaymentJournalService.export` : `to` est refusé dès que
+ * `!to.isBefore(from.plusYears(1))` (un an ou plus après `from`) ; `exportMaxTo` en est la traduction
+ * (veille de `from.plusYears(1)`, le 29 février ramené au 28 comme `plusYears`). Le serveur reste
+ * juge : un 422 rouvre ce dialogue avec son erreur (PaymentsPage).
  */
 function rangeValidator(group: AbstractControl): ValidationErrors | null {
   const from = group.get('from')?.value as string | null;
@@ -59,10 +76,10 @@ export class ExportDialogComponent {
 
   protected readonly form = inject(NonNullableFormBuilder).group(
     {
-      from: [this.data.from as string | null, Validators.required],
-      to: [this.data.to as string | null, Validators.required],
-      format: 'csv' as ExportFormat,
-      identity: 'document_number' as ExportIdentity,
+      from: [this.data.previous?.from ?? (this.data.from as string | null), Validators.required],
+      to: [this.data.previous?.to ?? (this.data.to as string | null), Validators.required],
+      format: this.data.previous?.format ?? ('csv' as ExportFormat),
+      identity: this.data.previous?.identity ?? ('document_number' as ExportIdentity),
     },
     { validators: rangeValidator },
   );
@@ -81,6 +98,24 @@ export class ExportDialogComponent {
 
   protected readonly title = $localize`:Titre du dialogue d'export du journal (fiche 37)@@billing.payments.export.title:Exporter le journal`;
   protected readonly closeLabel = $localize`:Croix de fermeture du dialogue d'export du journal@@billing.payments.export.close:Fermer`;
+
+  constructor() {
+    // Les erreurs du 422 sont posées après la liaison des champs (qui revalide chaque contrôle) ;
+    // une erreur sans champ du formulaire s'affiche sous *Au* (fiche 37).
+    const problem = this.data.problem;
+    if (problem) afterNextRender(() => this.showProblem(problem));
+  }
+
+  private showProblem(problem: ApiProblem): void {
+    const { unmatched } = applyProblem(this.form, problem);
+    const to = this.form.controls.to;
+    if (unmatched.length > 0 || (problem.errors ?? []).length === 0) {
+      to.setErrors({ ...(to.errors ?? {}), [SERVER_ERROR]: unmatched[0]?.message || this.refused });
+      to.markAsTouched();
+    }
+  }
+
+  private readonly refused = $localize`:Erreur sous Au, export refusé par le serveur sans détail (proposé)@@billing.payments.export.error.refused:Cette période ne peut pas être exportée. Vérifiez les dates.`;
 
   protected chooseFormat(format: ExportFormat): void {
     this.form.controls.format.setValue(format);

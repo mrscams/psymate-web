@@ -46,13 +46,18 @@ test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
 });
 
-/** Mois du jour à Paris (AAAA-MM) et ses bornes, comme l'écran les calcule (`?periode=`). */
+/**
+ * Jour, veille et mois du jour à Paris (AAAA-MM) avec ses bornes, comme l'écran les calcule
+ * (`?periode=`) : lus UNE fois en tête de chaque test, pour qu'un passage de minuit pendant le test ne
+ * sépare pas les paiements de la période affichée.
+ */
 function currentMonth() {
   const today = parisDay();
   const month = today.slice(0, 7);
   const [year, m] = month.split('-').map(Number);
   const last = new Date(Date.UTC(year, m, 0)).getUTCDate();
-  return { today, month, from: `${month}-01`, to: `${month}-${String(last).padStart(2, '0')}` };
+  const to = `${month}-${String(last).padStart(2, '0')}`;
+  return { today, yesterday, month, from: `${month}-01`, to };
 }
 
 /** « 20/11/2026 » : une date du contrat telle que le tableau l'affiche en français. */
@@ -67,11 +72,12 @@ async function payWith(
   invoiceId: string,
   amount: number,
   mode: Mode,
-  extra: { reference?: string; receivedOn?: string } = {},
+  receivedOn: string,
+  extra: { reference?: string } = {},
 ): Promise<string> {
   const payment = await ok<{ id: string }>(
     api.post(`${API}/api/invoices/${invoiceId}/payments`, {
-      data: { amount, mode, receivedOn: extra.receivedOn ?? parisDay(), ...extra },
+      data: { amount, mode, receivedOn, ...extra },
     }),
   );
   return payment.id;
@@ -133,17 +139,17 @@ test('M15-20 fiche 37 critères 3, 8 et 9 : partiel porte « partiel », rembour
   request,
 }) => {
   test.setTimeout(150_000);
+  const { month, from, to, today } = currentMonth();
   const account = await createAccount(request, 'm15-20.lignes', 'psychologist');
   await completeSettings(request);
   const lea = await createPatient(request, 'Léa Martin');
   const samir = await createPatient(request, 'Samir Benali');
   const partial = await issue(request, await draft(request, lea, 12000));
-  await payWith(request, partial.id, 6000, 'cheque', { reference: 'n° 0004512' });
+  await payWith(request, partial.id, 6000, 'cheque', today, { reference: 'n° 0004512' });
   const refunded = await issue(request, await draft(request, samir, 6000));
-  await payWith(request, refunded.id, 6000, 'transfer', { reference: 'VIR BENALI S' });
+  await payWith(request, refunded.id, 6000, 'transfer', today, { reference: 'VIR BENALI S' });
   const creditNote = await creditFull(request, refunded.id);
-  await payWith(request, creditNote.id, 6000, 'transfer', { reference: 'REMB BENALI S' });
-  const { month, from, to, today } = currentMonth();
+  await payWith(request, creditNote.id, 6000, 'transfer', today, { reference: 'REMB BENALI S' });
   const api = await readJournal(request, `from=${from}&to=${to}`);
   await signIn(page, account);
 
@@ -192,15 +198,15 @@ test('M15-20 fiche 37 critère 1 : le total et la répartition sont ceux de tota
   request,
 }) => {
   test.setTimeout(180_000);
+  const { today, month, from, to } = currentMonth();
   const account = await createAccount(request, 'm15-20.pages', 'psychologist');
   await completeSettings(request);
   const patient = await createPatient(request, 'Paul Renaud');
   // 51 paiements d'un euro en espèces sur une facture, et un virement : plus d'une page de 50.
   const many = await issue(request, await draft(request, patient, 10000));
-  for (let i = 0; i < 51; i++) await payWith(request, many.id, 100, 'cash');
+  for (let i = 0; i < 51; i++) await payWith(request, many.id, 100, 'cash', today);
   const other = await issue(request, await draft(request, patient, 6000));
-  await payWith(request, other.id, 6000, 'transfer', { reference: 'VIR RENAUD P' });
-  const { month, from, to } = currentMonth();
+  await payWith(request, other.id, 6000, 'transfer', today, { reference: 'VIR RENAUD P' });
   const api = await readJournal(request, `from=${from}&to=${to}&limit=1`);
   expect(api.totals.paymentCount).toBe(52);
   await signIn(page, account);
@@ -234,15 +240,20 @@ test('M15-20 fiche 37 critère 2 : un paiement enregistré depuis une facture ap
   request,
 }) => {
   test.setTimeout(150_000);
+  const { month, today, yesterday } = currentMonth();
   const account = await createAccount(request, 'm15-20.tete', 'psychologist');
   await completeSettings(request);
   const patient = await createPatient(request, 'Hélène Roussel');
-  const { month, today } = currentMonth();
   // Un paiement plus ancien du même mois, quand le mois a déjà commencé.
-  const yesterday = parisDay(-1);
   if (yesterday.slice(0, 7) === month) {
     const older = await issue(request, await draft(request, patient, 6000));
-    await payWith(request, older.id, 6000, 'cheque', { receivedOn: yesterday });
+    await payWith(request, older.id, 6000, 'cheque', yesterday);
+  } else {
+    test.info().annotations.push({
+      type: 'limite',
+      description:
+        "1er du mois : aucun paiement plus ancien dans le mois, l'ordre « en tête » n'est pas démontré ce jour-là (le paiement est seul).",
+    });
   }
   const invoice = await issue(request, await draft(request, patient, 6000));
   await signIn(page, account);
@@ -270,16 +281,16 @@ test('M15-20 fiche 37 critères 4 et 5 : « Chèque » met ?mode=cheque, ne mont
   request,
 }) => {
   test.setTimeout(150_000);
+  const { today, month, from, to } = currentMonth();
   const account = await createAccount(request, 'm15-20.filtres', 'psychologist');
   await completeSettings(request);
   const patient = await createPatient(request, 'Marie Dubois');
   const cheque = await issue(request, await draft(request, patient, 6000));
-  await payWith(request, cheque.id, 6000, 'cheque', { reference: 'n° 7731006' });
+  await payWith(request, cheque.id, 6000, 'cheque', today, { reference: 'n° 7731006' });
   const cash = await issue(request, await draft(request, patient, 6000));
-  await payWith(request, cash.id, 6000, 'cash');
+  await payWith(request, cash.id, 6000, 'cash', today);
   const other = await issue(request, await draft(request, patient, 6000));
-  await payWith(request, other.id, 6000, 'other');
-  const { month, from, to } = currentMonth();
+  await payWith(request, other.id, 6000, 'other', today);
   const year = month.slice(0, 4);
   const quarter = Math.floor((Number(month.slice(5, 7)) - 1) / 3) + 1;
   const chequeOnly = await readJournal(request, `from=${from}&to=${to}&mode=cheque`);
@@ -306,6 +317,22 @@ test('M15-20 fiche 37 critères 4 et 5 : « Chèque » met ?mode=cheque, ne mont
     .toBe(euros(chequeOnly.totals.amount));
   expect(squash(await view.total.textContent())).toBe(euros(chequeOnly.totals.amount));
   await expect(view.bars).toHaveCount(1);
+  await expect(view.segment('Mode de paiement', 'Autre')).toBeVisible();
+
+  // Arrivée directe sous filtre : `byMode` n'a que les chèques ; une lecture d'une ligne sans mode
+  // (limit=1) dit que « Autre » existe sur la période.
+  const probe = page.waitForRequest((req) => {
+    const url = new URL(req.url());
+    return (
+      url.pathname === '/api/payments' &&
+      url.searchParams.get('limit') === '1' &&
+      !url.searchParams.has('mode')
+    );
+  });
+  await page.goto(`/fr/facturation/paiements?periode=${month}&mode=cheque`);
+  await probe;
+  await expect(view.rows).toHaveCount(1);
+  await expect(view.segment('Mode de paiement', 'Chèque')).toHaveAttribute('aria-pressed', 'true');
   await expect(view.segment('Mode de paiement', 'Autre')).toBeVisible();
 
   // Trimestre : ?periode=AAAA-Tn, lecture de tout le trimestre.
@@ -357,14 +384,14 @@ test('M15-20 fiche 37 critère 6 : annuler un paiement — il reste visible, bar
   request,
 }) => {
   test.setTimeout(150_000);
+  const { month, from, to, today } = currentMonth();
   const account = await createAccount(request, 'm15-20.annuler', 'psychologist');
   await completeSettings(request);
   const patient = await createPatient(request, 'Nour Kassem');
   const kept = await issue(request, await draft(request, patient, 6000));
-  await payWith(request, kept.id, 6000, 'transfer');
+  await payWith(request, kept.id, 6000, 'transfer', today);
   const invoice = await issue(request, await draft(request, patient, 6000));
-  await payWith(request, invoice.id, 6000, 'cheque', { reference: 'n° 7731006' });
-  const { month, from, to, today } = currentMonth();
+  await payWith(request, invoice.id, 6000, 'cheque', today, { reference: 'n° 7731006' });
   const before = await readJournal(request, `from=${from}&to=${to}`);
   await signIn(page, account);
 
@@ -406,13 +433,13 @@ test('M15-20 fiche 37 critère 7 : l’export par défaut ne contient aucun nom 
   request,
 }) => {
   test.setTimeout(150_000);
+  const { today, month, from, to } = currentMonth();
   const account = await createAccount(request, 'm15-20.export', 'psychologist');
   await completeSettings(request);
   const name = 'Théo Mercier';
   const patient = await createPatient(request, name);
   const invoice = await issue(request, await draft(request, patient, 6000));
-  await payWith(request, invoice.id, 6000, 'cash');
-  const { month, from, to } = currentMonth();
+  await payWith(request, invoice.id, 6000, 'cash', today);
   await signIn(page, account);
   const exports: string[] = [];
   page.on('request', (req) => {
@@ -476,9 +503,9 @@ test('M15-20 fiche 37 : vide sur la période et sous filtre de mode (« Tous les
   request,
 }) => {
   test.setTimeout(120_000);
+  const { month } = currentMonth();
   const account = await createAccount(request, 'm15-20.vide', 'psychologist');
   await signIn(page, account);
-  const { month } = currentMonth();
 
   const view = await openJournal(page, `?periode=${month}`);
   await expect(view.empty).toContainText('Aucun paiement sur cette période');

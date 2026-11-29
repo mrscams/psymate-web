@@ -112,6 +112,45 @@ describe('ExportDialogComponent (« Exporter le journal », fiche 37)', () => {
     );
   });
 
+  it('rouvert après un 422 : saisie conservée, erreur de l’API sous Au ; sans champ, message sous Au', async () => {
+    const previous = {
+      from: '2026-01-15',
+      to: '2027-01-15',
+      format: 'pdf',
+      identity: 'full_name',
+    } as const;
+    const { el, input, settle } = render({
+      from: '2026-11-01',
+      to: '2026-11-30',
+      previous,
+      problem: {
+        status: 422,
+        code: 'VALIDATION_FAILED',
+        errors: [{ field: 'to', code: 'OUT_OF_RANGE', message: 'Un an au plus, selon l’API.' }],
+      },
+    });
+    await settle();
+    expect(input(EXPORT_FROM_ID).value).toBe('15/01/2026');
+    expect(input('field-paymentsExport-to').value).toBe('15/01/2027');
+    expect(el.querySelector('.pick[aria-pressed="true"]')?.textContent?.trim()).toBe('PDF');
+    expect(el.querySelectorAll<HTMLInputElement>('input[type="radio"]')[1].checked).toBe(true);
+    expect(squash(el.querySelector('#field-paymentsExport-to-error')?.textContent)).toBe(
+      'Un an au plus, selon l’API.',
+    );
+  });
+
+  it('rouvert après un 422 sans errors[] : un message sous Au', async () => {
+    const { el, settle } = render({
+      from: '2026-11-01',
+      to: '2026-11-30',
+      problem: { status: 422, code: 'VALIDATION_FAILED' },
+    });
+    await settle();
+    expect(squash(el.querySelector('#field-paymentsExport-to-error')?.textContent)).toBe(
+      'Cette période ne peut pas être exportée. Vérifiez les dates.',
+    );
+  });
+
   it('Annuler et la croix ferment sans demande', () => {
     const { el, button, close } = render();
     button('Annuler').click();

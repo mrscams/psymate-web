@@ -40,6 +40,7 @@ import { RETRY_LABEL, RETRY_MESSAGE } from '../ui/invoices/invoice-labels';
 import { saveFile } from '../ui/invoices/save-file';
 import {
   EXPORT_FROM_ID,
+  EXPORT_TO_ID,
   ExportDialogComponent,
   ExportDialogData,
 } from '../ui/payments/export-dialog.component';
@@ -137,15 +138,18 @@ export class PaymentsPage {
     this.setParams({ mode });
   }
 
-  /** « Exporter le journal » : le dialogue, prérempli avec la période affichée. */
-  protected async openExport(): Promise<void> {
+  /**
+   * « Exporter le journal » : le dialogue, prérempli avec la période affichée. Après un 422, il est
+   * rouvert avec la demande refusée et l'erreur de l'API sous son champ (focus sur *Au*).
+   */
+  protected async openExport(previous?: ExportInput, problem?: ApiProblem): Promise<void> {
     const ref = this.dialog.open<ExportDialogComponent, ExportDialogData, ExportInput>(
       ExportDialogComponent,
       {
-        data: periodRange(this.filters().period),
+        data: { ...periodRange(this.filters().period), previous, problem },
         width: '520px',
         maxWidth: 'calc(100vw - 32px)',
-        autoFocus: `#${EXPORT_FROM_ID}`,
+        autoFocus: `#${problem ? EXPORT_TO_ID : EXPORT_FROM_ID}`,
         restoreFocus: true,
       },
     );
@@ -155,11 +159,18 @@ export class PaymentsPage {
     if (input) await this.runExport(input);
   }
 
-  /** Le fichier est enregistré quand l'API le rend ; un échec : toast avec « Réessayer ». */
+  /**
+   * Le fichier est enregistré quand l'API le rend. Un 422 (demande refusée) rouvre le dialogue, saisie
+   * conservée ; tout autre échec : toast avec « Réessayer », qui relance la même demande.
+   */
   private async runExport(input: ExportInput): Promise<void> {
     const result = await this.store.exportJournal(input);
     if (isFile(result)) {
       saveFile(this.document, result);
+      return;
+    }
+    if (result.status === 422) {
+      await this.openExport(input, result);
       return;
     }
     this.toasts.show({

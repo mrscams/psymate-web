@@ -13,7 +13,7 @@ import { JOURNAL_ROWS, pageFixture, totalsFixture } from '../data/payments.fixtu
 import { ExportInput } from '../data/payments.model';
 import { PaymentsWriteApi } from '../data/payments-write.api';
 import { BILLING_ROUTES } from '../index';
-import { EXPORT_FROM_ID } from '../ui/payments/export-dialog.component';
+import { EXPORT_FROM_ID, EXPORT_TO_ID } from '../ui/payments/export-dialog.component';
 
 @Component({ selector: 'pm-blank', template: '' })
 class Blank {}
@@ -33,7 +33,11 @@ async function render(url = '/facturation/paiements?periode=2026-11', options: O
   const payments = { list: vi.fn().mockResolvedValue(pageFixture()), ...options.payments };
   const writes = { cancel: vi.fn(), receipt: vi.fn(), ...options.writes };
   const confirm = options.confirm ?? vi.fn().mockResolvedValue(true);
-  const open = vi.fn().mockReturnValue({ afterClosed: () => of(options.dialogResult) });
+  // Le dialogue rend la demande une fois, puis se ferme sans demande (dialogue rouvert après 422).
+  const open = vi
+    .fn()
+    .mockReturnValueOnce({ afterClosed: () => of(options.dialogResult) })
+    .mockReturnValue({ afterClosed: () => of(undefined) });
   TestBed.configureTestingModule({
     providers: [
       provideRouter([
@@ -342,6 +346,36 @@ describe('PaymentsPage (journal des encaissements, fiche 37)', () => {
     await settle();
     expect(exportFn).toHaveBeenCalledTimes(2);
     expect(exportFn).toHaveBeenLastCalledWith(input);
+  });
+
+  it('export refusé (422 VALIDATION_FAILED) : pas de « Réessayer », le dialogue est rouvert avec la saisie et l’erreur', async () => {
+    const input: ExportInput = {
+      from: '2026-01-15',
+      to: '2027-01-15',
+      format: 'csv',
+      identity: 'full_name',
+    };
+    const refused = {
+      status: 422,
+      code: 'VALIDATION_FAILED',
+      errors: [{ field: 'to', code: 'OUT_OF_RANGE', message: 'Un an au plus.' }],
+    };
+    const exportFn = vi.fn().mockRejectedValue(refused);
+    const { el, settle, toasts, open } = await render(undefined, {
+      payments: { export: exportFn },
+      dialogResult: input,
+    });
+    (el.querySelector('pm-payments-toolbar .btn.outline') as HTMLButtonElement).click();
+    await settle();
+    expect(exportFn).toHaveBeenCalledTimes(1);
+    expect(toasts().some((t) => t.action?.label === 'Réessayer')).toBe(false);
+    expect(open).toHaveBeenCalledTimes(2);
+    expect(open.mock.calls[1][1]).toEqual(
+      expect.objectContaining({
+        data: expect.objectContaining({ previous: input, problem: refused }),
+        autoFocus: `#${EXPORT_TO_ID}`,
+      }),
+    );
   });
 
   it('aucun bouton ne crée un paiement sur cet écran', async () => {

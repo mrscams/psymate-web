@@ -36396,6 +36396,15 @@
         </context-group>
         <note priority="1" from="description">Menu de la page des paiements sous 600 px (maquette 05)</note>
       </trans-unit>
+      <trans-unit id="billing.payments.export.error.refused" datatype="html">
+        <source>Cette période ne peut pas être exportée. Vérifiez les dates.</source>
+        <target state="translated">This period cannot be exported. Check the dates.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/export-dialog.component.ts</context>
+          <context context-type="linenumber">118</context>
+        </context-group>
+        <note priority="1" from="description">Erreur sous Au, export refusé par le serveur sans détail (proposé)</note>
+      </trans-unit>
     </body>
   </file>
 </xliff>
