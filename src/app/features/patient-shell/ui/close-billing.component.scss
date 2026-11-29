@@ -1,0 +1,151 @@
+:host {
+  display: block;
+}
+
+// Facturation (M15-22, maquette facturation/06) : lignes à case séparées par un filet, la case de
+// 16 px de la maquette (.box), le mode de paiement révélé sous « Réglée en séance » (puces .pick).
+.billing {
+  display: grid;
+  font-size: 13.5px;
+
+  .line {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    padding: 10px 0;
+    border-block-start: 1px solid var(--border-subtle);
+
+    .r {
+      margin-inline-start: auto;
+    }
+  }
+
+  // Souligné : le lien se distingue du texte d'aide sans la couleur (axe link-in-text-block).
+  .help a {
+    color: var(--primary);
+    font-weight: 600;
+    text-decoration: underline;
+    white-space: nowrap;
+
+    &:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+  }
+
+  label {
+    color: var(--text-primary);
+    cursor: pointer;
+  }
+
+  .s {
+    font-size: 12px;
+    line-height: 16px;
+  }
+
+  .muted {
+    color: var(--text-secondary);
+  }
+
+  .box {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    box-sizing: border-box;
+    width: 16px;
+    min-height: 0;
+    height: 16px;
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--text-secondary);
+    border-radius: 4px;
+    background: var(--surface-raised);
+    color: var(--primary-on);
+    appearance: none;
+    cursor: pointer;
+
+    &:checked {
+      border-color: var(--primary);
+      background: var(--primary);
+
+      &::after {
+        content: '';
+        width: 8px;
+        height: 4px;
+        border-inline-start: 2px solid currentColor;
+        border-block-end: 2px solid currentColor;
+        transform: translateY(-1px) rotate(-45deg);
+      }
+    }
+
+    &:disabled {
+      cursor: default;
+      opacity: 0.5;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+  }
+
+  .reveal {
+    margin-block-start: -6px;
+    padding-block: 0 10px;
+    padding-inline: 26px 0;
+  }
+
+  .flabel {
+    margin-block-end: 8px;
+    color: var(--text-primary);
+    font: 600 14px/20px var(--font-ui);
+  }
+
+  .modes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  // Puce d'un mode : un bouton radio natif masqué, l'étiquette porte le dessin et l'anneau de focus.
+  .pick {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    box-sizing: border-box;
+    height: 28px;
+    padding: 0 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    background: var(--surface-raised);
+    color: var(--text-secondary);
+    white-space: nowrap;
+
+    input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      min-height: 0;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    &:focus-within {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    &.on {
+      border-color: var(--primary);
+      background: var(--primary-tint);
+      color: var(--primary-hover);
+      font-weight: 600;
+    }
+  }
+}

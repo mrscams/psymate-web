@@ -201,6 +201,18 @@
         </p>
       </div>
     </fieldset>
+
+    <!-- Facturation (M15-22, fiche 38 Points d'entrée 2) : deux lignes à cases avant les boutons. -->
+    @if (billable) {
+      <pm-close-billing
+        [state]="billingState()"
+        [context]="billingContext()"
+        [retry]="billingRetry"
+        [(billable)]="addToBillable"
+        [(paidNow)]="paidNow"
+        [(mode)]="paidMode"
+      />
+    }
   </form>
 
   <div pmPanelFooter class="footer">

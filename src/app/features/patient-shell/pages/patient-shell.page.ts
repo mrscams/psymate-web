@@ -380,6 +380,16 @@ export class PatientShellPage {
           label: $localize`:Action du toast de clôture@@patientShell.session.closedEdit:Modifier`,
           handler: () => this.editClosed(closed.session.id),
         });
+        // M15-22 : la facturation demandée a échoué, la clôture reste faite ; lien vers « À facturer ».
+        if (closed.billingFailed) {
+          this.toast.warning(
+            $localize`:Toast, facturation échouée après la clôture@@patientShell.session.billingFailed:Séance clôturée, mais la facturation n'a pas abouti.`,
+            {
+              label: $localize`:Action du toast, facturation échouée@@patientShell.session.billingFailedLink:Voir « À facturer »`,
+              handler: () => void this.router.navigate(['/facturation', 'a-facturer']),
+            },
+          );
+        }
       }
       if (result === 'closed-list') {
         await this.router.navigate(['/patients']);

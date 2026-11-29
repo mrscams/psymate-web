@@ -594,7 +594,11 @@ describe('PatientShellStore', () => {
       expect(store.closeDraft()).toEqual(draft);
       await store.closeSession({ durationMin: 48, summary: 'Thème' });
       expect(store.closeDraft()).toBeNull();
-      expect(store.lastClosed()).toEqual({ session: closed, withSummary: true });
+      expect(store.lastClosed()).toEqual({
+        session: closed,
+        withSummary: true,
+        billingFailed: false,
+      });
       store.clearLastClosed();
       expect(store.lastClosed()).toBeNull();
     });
@@ -659,5 +663,155 @@ describe('PatientShellStore', () => {
       await tick();
       expect(store.context().data?.emotionLabels['custom-relief']).toBe('Soulagement');
     });
+  });
+});
+
+describe('PatientShellStore, facturation à la clôture (M15-22, fiche 38 Points d’entrée 2)', () => {
+  const context = {
+    rate: 6000,
+    serviceLabel: 'Séance de psychothérapie',
+    modes: ['cash', 'other'],
+  };
+  const closed = closedSession({ id: 's-open', durationMin: 50 });
+
+  function billingApi(overrides: Partial<Record<string, ReturnType<typeof vi.fn>>> = {}) {
+    return {
+      close: vi.fn().mockResolvedValue(closed),
+      closeBilling: vi.fn().mockResolvedValue(context),
+      dismissBillable: vi.fn().mockResolvedValue(undefined),
+      createSessionInvoice: vi.fn().mockResolvedValue({ id: 'inv-1', nextNumber: 'F-2026-0042' }),
+      issuePaid: vi.fn().mockResolvedValue(undefined),
+      deleteDraft: vi.fn().mockResolvedValue(undefined),
+      ...overrides,
+    };
+  }
+
+  it('loadCloseBilling : lu une fois pour la séance ouverte (chargement puis chargé), relu par force', async () => {
+    const api = billingApi();
+    const store = await loaded(openSession(), api as Partial<PatientShellApi>);
+    const pending = store.loadCloseBilling();
+    expect(store.closeBilling().status).toBe('loading');
+    await pending;
+    expect(store.closeBilling()).toMatchObject({ status: 'loaded', data: context });
+    await store.loadCloseBilling();
+    expect(api.closeBilling).toHaveBeenCalledTimes(1);
+    await store.loadCloseBilling(true);
+    expect(api.closeBilling).toHaveBeenCalledTimes(2);
+    expect(api.closeBilling).toHaveBeenCalledWith('p-marie');
+  });
+
+  it('loadCloseBilling : échec → état erreur avec le problème', async () => {
+    const api = billingApi({
+      closeBilling: vi.fn().mockRejectedValue({ status: 500, code: 'INTERNAL_ERROR' }),
+    });
+    const store = await loaded(openSession(), api as Partial<PatientShellApi>);
+    await store.loadCloseBilling();
+    expect(store.closeBilling().status).toBe('error');
+    expect(store.closeBilling().problem?.status).toBe(500);
+  });
+
+  it('loadCloseBilling : un contact ouvert n’a pas de facturation, rien n’est lu', async () => {
+    const api = billingApi();
+    const store = await loaded(openSession({ kind: 'contact' }), api as Partial<PatientShellApi>);
+    await store.loadCloseBilling();
+    expect(api.closeBilling).not.toHaveBeenCalled();
+    expect(store.closeBilling().status).toBe('idle');
+  });
+
+  it.each([
+    ['sans choix', null],
+    ['cases par défaut (cochée, non réglée)', { billable: true, paidMode: null }],
+  ])('%s : un seul appel, la clôture', async (_label, billing) => {
+    const api = billingApi();
+    const store = await loaded(openSession(), api as Partial<PatientShellApi>);
+    expect(await store.closeSession({ durationMin: 50 }, billing)).toBe(true);
+    expect(api.close).toHaveBeenCalledWith('s-open', { durationMin: 50, summary: undefined });
+    expect(api.dismissBillable).not.toHaveBeenCalled();
+    expect(api.createSessionInvoice).not.toHaveBeenCalled();
+    expect(api.issuePaid).not.toHaveBeenCalled();
+    expect(store.lastClosed()?.billingFailed).toBe(false);
+  });
+
+  it('« Ajouter à À facturer » décochée : dismiss après la clôture réussie, corps de la clôture inchangé', async () => {
+    const order: string[] = [];
+    const api = billingApi({
+      close: vi.fn().mockImplementation(async () => {
+        order.push('close');
+        return closed;
+      }),
+      dismissBillable: vi.fn().mockImplementation(async () => {
+        order.push('dismiss');
+      }),
+    });
+    const store = await loaded(openSession(), api as Partial<PatientShellApi>);
+    await store.closeSession({ durationMin: 50 }, { billable: false, paidMode: null });
+    expect(api.close).toHaveBeenCalledWith('s-open', { durationMin: 50, summary: undefined });
+    expect(api.dismissBillable).toHaveBeenCalledWith('s-open');
+    expect(order).toEqual(['close', 'dismiss']);
+    expect(store.lastClosed()?.billingFailed).toBe(false);
+    expect(store.busy()).toBe(false);
+  });
+
+  it('« Réglée en séance » : brouillon de la séance puis émission acquittée (numéro du brouillon, jour de Paris)', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-11-29T23:30:00Z')); // déjà le 30 à Paris
+    try {
+      const api = billingApi();
+      const store = await loaded(openSession(), api as Partial<PatientShellApi>);
+      await store.closeSession({ durationMin: 50 }, { billable: true, paidMode: 'cheque' });
+      expect(api.createSessionInvoice).toHaveBeenCalledWith('p-marie', 's-open');
+      expect(api.issuePaid).toHaveBeenCalledWith('inv-1', 'F-2026-0042', 'cheque', '2026-11-30');
+      expect(api.dismissBillable).not.toHaveBeenCalled();
+      expect(api.deleteDraft).not.toHaveBeenCalled();
+      expect(store.lastClosed()?.billingFailed).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('échec de dismiss : la clôture reste faite (true, séance dernière), billingFailed pour le toast', async () => {
+    const api = billingApi({
+      dismissBillable: vi.fn().mockRejectedValue({ status: 409, code: 'SESSION_ALREADY_INVOICED' }),
+    });
+    const store = await loaded(openSession(), api as Partial<PatientShellApi>);
+    expect(await store.closeSession({ durationMin: 50 }, { billable: false, paidMode: null })).toBe(
+      true,
+    );
+    expect(store.currentSession()).toBeNull();
+    expect(store.lastSession()).toEqual(closed);
+    expect(store.lastClosed()?.billingFailed).toBe(true);
+    expect(store.actionProblem()).toBeNull();
+  });
+
+  it('émission refusée (422 BILLING_SETTINGS_INCOMPLETE) : le brouillon est supprimé, la séance revient à facturer, billingFailed', async () => {
+    const api = billingApi({
+      issuePaid: vi.fn().mockRejectedValue({ status: 422, code: 'BILLING_SETTINGS_INCOMPLETE' }),
+    });
+    const store = await loaded(openSession(), api as Partial<PatientShellApi>);
+    expect(
+      await store.closeSession({ durationMin: 50 }, { billable: true, paidMode: 'cash' }),
+    ).toBe(true);
+    expect(api.deleteDraft).toHaveBeenCalledWith('inv-1');
+    expect(store.lastClosed()?.billingFailed).toBe(true);
+  });
+
+  it('création refusée (422 RATE_REQUIRED) : rien à supprimer, billingFailed', async () => {
+    const api = billingApi({
+      createSessionInvoice: vi.fn().mockRejectedValue({ status: 422, code: 'RATE_REQUIRED' }),
+    });
+    const store = await loaded(openSession(), api as Partial<PatientShellApi>);
+    await store.closeSession({ durationMin: 50 }, { billable: true, paidMode: 'cash' });
+    expect(api.issuePaid).not.toHaveBeenCalled();
+    expect(api.deleteDraft).not.toHaveBeenCalled();
+    expect(store.lastClosed()?.billingFailed).toBe(true);
+  });
+
+  it('clôture refusée (422) : aucune facturation', async () => {
+    const api = billingApi({ close: vi.fn().mockRejectedValue(outOfRange) });
+    const store = await loaded(openSession(), api as Partial<PatientShellApi>);
+    expect(await store.closeSession({ durationMin: 0 }, { billable: false, paidMode: null })).toBe(
+      false,
+    );
+    expect(api.dismissBillable).not.toHaveBeenCalled();
   });
 });

@@ -6,12 +6,16 @@ import { PreferencesStore } from '../../../core/preferences';
 import { failed, idle, Loadable, loaded, loading } from '../../../shared/util';
 import { PatientShellApi } from './patient-shell.api';
 import {
+  CloseBilling,
+  CloseBillingContext,
   CloseDraft,
   CloseSessionInput,
   ContactInput,
+  isBillableSession,
   isClosed,
   isOpen,
   NotedEntry,
+  parisToday,
   SessionContext,
   SessionModality,
   ShellPatient,
@@ -39,6 +43,11 @@ export interface LinkSentenceState {
 export interface ClosedSessionNotice {
   session: ShellSession;
   withSummary: boolean;
+  /**
+   * La facturation demandée au panneau (dismiss, ou facture acquittée) a échoué après la clôture
+   * réussie (M15-22) : la clôture reste faite, la page ajoute un toast d'avertissement.
+   */
+  billingFailed: boolean;
 }
 
 interface PatientShellState {
@@ -84,6 +93,10 @@ interface PatientShellState {
   closeDraft: CloseDraft | null;
   /** Dernière séance clôturée ici (toast avec « Modifier »). */
   lastClosed: ClosedSessionNotice | null;
+  /** Séance dont `closeBilling` parle (lu à l'ouverture du panneau de clôture, M15-22). */
+  closeBillingSessionId: string | null;
+  /** Tarif, prestation par défaut et modes acceptés, pour les deux cases du panneau de clôture. */
+  closeBilling: Loadable<CloseBillingContext>;
   /** « Noter » de l'onglet Séance : texte à mettre dans le bloc de saisie (l'en-tête le relaie). */
   prefillRequest: { text: string; seq: number } | null;
 }
@@ -107,6 +120,8 @@ const initialState: PatientShellState = {
   lastWrittenId: null,
   closeDraft: null,
   lastClosed: null,
+  closeBillingSessionId: null,
+  closeBilling: idle(),
   prefillRequest: null,
 };
 
@@ -301,6 +316,37 @@ export const PatientShellStore = signalStore(
       }
     }
 
+    /**
+     * Facturation choisie au panneau, après la clôture (L5.5 : aucun champ sur la clôture). Case
+     * décochée → POST …/billable-sessions/{id}/dismiss. « Réglée en séance » → POST /api/invoices
+     * avec la séance, puis POST …/issue avec expectedNumber = nextNumberPreview du brouillon et
+     * alreadyPaid (mode, jour de Paris). Si l'émission échoue, le brouillon est supprimé (au mieux)
+     * pour que la séance revienne dans « À facturer », où mène le toast. true si tout a abouti.
+     */
+    async function settleBilling(
+      patientId: string,
+      sessionId: string,
+      billing: CloseBilling,
+    ): Promise<boolean> {
+      try {
+        if (billing.paidMode) {
+          const draft = await api.createSessionInvoice(patientId, sessionId);
+          try {
+            if (!draft.nextNumber) throw new Error('nextNumberPreview absent');
+            await api.issuePaid(draft.id, draft.nextNumber, billing.paidMode, parisToday());
+          } catch (error) {
+            await api.deleteDraft(draft.id).catch(() => undefined);
+            throw error;
+          }
+        } else if (!billing.billable) {
+          await api.dismissBillable(sessionId);
+        }
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
     async function act(action: () => Promise<void>): Promise<boolean> {
       const id = store.patientId();
       patchState(store, { status: 'saving', actionProblem: null });
@@ -398,29 +444,75 @@ export const PatientShellStore = signalStore(
       /**
        * POST /api/sessions/{id}/close, durée par défaut des préférences : la séance en cours
        * devient la dernière séance (réponse du serveur) ; le brouillon de clôture est effacé et la
-       * séance clôturée gardée pour le toast. 422 → actionProblem pour le formulaire.
+       * séance clôturée gardée pour le toast. 422 → actionProblem pour le formulaire. `billing`
+       * (M15-22) : les cases du panneau, jouées après la clôture réussie ; le corps de la clôture ne
+       * change pas.
        */
-      closeSession(input: CloseSessionInput = {}): Promise<boolean> {
+      async closeSession(
+        input: CloseSessionInput = {},
+        billing: CloseBilling | null = null,
+      ): Promise<boolean> {
         const session = store.currentSession();
-        if (!session) return Promise.resolve(false);
+        if (!session) return false;
         const id = store.patientId();
         const summary = input.summary?.trim() || undefined;
         const body: CloseSessionInput = {
           durationMin: input.durationMin ?? store.defaultDurationMin(),
           summary,
         };
-        return act(async () => {
+        const ok = await act(async () => {
           const closed = await api.close(session.id, body);
           if (store.patientId() === id) {
             patchState(store, {
               currentSession: null,
               lastSession: closed,
               closeDraft: null,
-              lastClosed: { session: closed, withSummary: !!summary },
+              lastClosed: { session: closed, withSummary: !!summary, billingFailed: false },
               prefillRequest: null,
             });
           }
         });
+        // M15-22 : la facturation se joue après la clôture réussie, jamais à sa place ; cases dans
+        // leur état par défaut (cochée, non réglée) : aucun appel de plus. Un échec ne défait pas la
+        // clôture : la page le dit par un toast d'avertissement.
+        if (!ok || !id || !billing || !isBillableSession(session)) return ok;
+        if (billing.billable && !billing.paidMode) return ok;
+        patchState(store, { status: 'saving' });
+        const settled = await settleBilling(id, session.id, billing);
+        if (store.patientId() === id) {
+          const notice = store.lastClosed();
+          patchState(store, {
+            status: 'idle',
+            lastClosed: notice && !settled ? { ...notice, billingFailed: true } : notice,
+          });
+        }
+        return ok;
+      },
+
+      /**
+       * Les deux cases de facturation du panneau de clôture (fiche 38, Points d'entrée 2) : tarif,
+       * prestation par défaut et modes acceptés, lus à l'ouverture pour la séance ouverte (une
+       * séance ordinaire seulement : ni accueil ni contact). `force` pour Réessayer.
+       */
+      async loadCloseBilling(force = false): Promise<void> {
+        const patientId = store.patientId();
+        const session = store.currentSession();
+        if (!patientId || !session || !isBillableSession(session)) return;
+        if (store.closeBillingSessionId() !== session.id) {
+          patchState(store, { closeBillingSessionId: session.id, closeBilling: idle() });
+        }
+        const status = store.closeBilling().status;
+        if (!force && (status === 'loading' || status === 'loaded')) return;
+        patchState(store, { closeBilling: loading(store.closeBilling()) });
+        try {
+          const context = await api.closeBilling(patientId);
+          if (store.closeBillingSessionId() !== session.id) return;
+          patchState(store, { closeBilling: loaded(context) });
+        } catch (error) {
+          if (store.closeBillingSessionId() === session.id) {
+            patchState(store, { closeBilling: failed(asProblem(error), store.closeBilling()) });
+          }
+        }
       },
 
       /** POST …/sessions/contact (contact hors rendez-vous déjà clôturé), puis relit la séance. */

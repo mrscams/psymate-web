@@ -1,0 +1,100 @@
+<div class="billing" role="group" [attr.aria-label]="groupLabel">
+  @switch (state()) {
+    @case ('loading') {
+      <pm-state kind="loading" skeleton="row" [lines]="2" compact />
+    }
+    @case ('error') {
+      <pm-state kind="error" compact [title]="errorTitle" [action]="retry()" />
+    }
+    @case ('empty') {
+      <p class="line help">
+        <span
+          class="s muted"
+          i18n="Aide du panneau de clôture, séance sans tarif@@patientShell.close.billing.noRate"
+          >Aucun tarif pour cette séance : elle ira dans « À facturer » sans montant.</span
+        >
+        <a
+          class="r"
+          routerLink="/facturation/reglages"
+          fragment="prestations"
+          i18n="Lien vers les réglages, séance sans tarif@@patientShell.close.billing.setRate"
+          >Renseigner le tarif</a
+        >
+      </p>
+    }
+    @default {
+      <div class="line">
+        <input
+          type="checkbox"
+          id="close-billable"
+          class="box"
+          [checked]="billable()"
+          aria-describedby="close-billable-desc"
+          (change)="setBillable($any($event.target).checked)"
+        />
+        <div>
+          <label
+            for="close-billable"
+            i18n="Case du panneau de clôture@@patientShell.close.billing.billable"
+            >Ajouter à « À facturer »</label
+          >
+          <div class="s muted" id="close-billable-desc">
+            @if (context()?.serviceLabel; as service) {
+              <bdi>{{ service }}</bdi> ·&ngsp;
+            }
+            <span dir="ltr">{{ rateText() }}</span>
+          </div>
+        </div>
+      </div>
+      <div class="line">
+        <input
+          type="checkbox"
+          id="close-paid"
+          class="box"
+          [checked]="paidNow()"
+          [disabled]="!billable()"
+          aria-describedby="close-paid-desc"
+          (change)="setPaidNow($any($event.target).checked)"
+        />
+        <div>
+          <label for="close-paid" i18n="Case du panneau de clôture@@patientShell.close.billing.paid"
+            >Réglée en séance</label
+          >
+          <div
+            class="s muted"
+            id="close-paid-desc"
+            i18n="Conséquence de la case réglée en séance@@patientShell.close.billing.paidHint"
+          >
+            Crée la facture acquittée tout de suite
+          </div>
+        </div>
+      </div>
+      @if (paidNow()) {
+        <div class="reveal">
+          <div
+            class="flabel"
+            id="close-paid-mode-label"
+            i18n="Groupe des modes, clôture de séance@@patientShell.close.billing.mode"
+          >
+            Mode de paiement
+          </div>
+          <div class="modes" role="radiogroup" aria-labelledby="close-paid-mode-label">
+            @for (option of context()?.modes ?? []; track option) {
+              <label class="pick" [class.on]="mode() === option">
+                <input
+                  type="radio"
+                  name="close-paid-mode"
+                  [value]="option"
+                  [checked]="mode() === option"
+                  (change)="mode.set(option)"
+                />
+                <pm-payment-mode-icon [mode]="option" />
+                <span>{{ modeName(option) }}</span>
+              </label>
+            }
+          </div>
+        </div>
+      }
+    }
+  }
+</div>

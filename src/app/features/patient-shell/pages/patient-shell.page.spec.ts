@@ -81,6 +81,11 @@ type Api = Pick<
   | 'previousSession'
   | 'reminders'
   | 'emotionLabels'
+  | 'closeBilling'
+  | 'dismissBillable'
+  | 'createSessionInvoice'
+  | 'issuePaid'
+  | 'deleteDraft'
 >;
 
 const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
@@ -104,6 +109,15 @@ async function render(api: Partial<Api> = {}, url = '/patients/p-marie', duratio
     previousSession: api.previousSession ?? vi.fn().mockResolvedValue(previousSession()),
     reminders: api.reminders ?? vi.fn().mockResolvedValue(reminders()),
     emotionLabels: api.emotionLabels ?? vi.fn().mockResolvedValue({}),
+    // Facturation à la clôture (M15-22) : un tarif, cases par défaut.
+    closeBilling:
+      api.closeBilling ??
+      vi.fn().mockResolvedValue({ rate: 6000, serviceLabel: null, modes: ['cash', 'other'] }),
+    dismissBillable: api.dismissBillable ?? vi.fn().mockResolvedValue(undefined),
+    createSessionInvoice:
+      api.createSessionInvoice ?? vi.fn().mockResolvedValue({ id: 'inv-1', nextNumber: 'F-1' }),
+    issuePaid: api.issuePaid ?? vi.fn().mockResolvedValue(undefined),
+    deleteDraft: api.deleteDraft ?? vi.fn().mockResolvedValue(undefined),
   };
   TestBed.configureTestingModule({
     providers: [
@@ -111,6 +125,7 @@ async function render(api: Partial<Api> = {}, url = '/patients/p-marie', duratio
         [
           { path: 'patients', children: [] },
           { path: 'patients/:id', children: routesWithFakeOverview() },
+          { path: 'facturation/a-facturer', children: [] },
         ],
         withComponentInputBinding(),
       ),
@@ -459,6 +474,58 @@ describe('PatientShellPage', () => {
     expect(api.close).toHaveBeenCalledTimes(1);
     await settle(harness);
     expect(TestBed.inject(Router).url).toBe('/patients');
+  });
+
+  it('M15-22 : facturation échouée après la clôture : toast de clôture puis avertissement avec le lien vers « À facturer »', async () => {
+    const { el, harness, api } = await render({
+      current: vi.fn().mockResolvedValue(openSession()),
+      dismissBillable: vi.fn().mockRejectedValue({ status: 500, code: 'INTERNAL_ERROR' }),
+    });
+    closeButton(el).click();
+    await settle(harness);
+    await vi.waitFor(() =>
+      expect(dialog().querySelector<HTMLInputElement>('#close-billable')).not.toBeNull(),
+    );
+    dialog().querySelector<HTMLInputElement>('#close-billable')!.click();
+    await settle(harness);
+    panelButton('Clôturer la séance').click();
+    await settle(harness);
+    await vi.waitFor(() => expect(document.querySelector('pm-close-session-panel')).toBeNull());
+    await settle(harness);
+    expect(api.close).toHaveBeenCalledTimes(1);
+    expect(api.dismissBillable).toHaveBeenCalledWith('s-open');
+    // La clôture reste faite : dernière séance dans l'en-tête, toast de clôture.
+    expect(text(el.querySelector('.session-text'))).toContain('Dernière séance');
+    const toasts = TestBed.inject(ToastService).toasts();
+    expect(toasts.at(-2)?.level).toBe('success');
+    const warning = toasts.at(-1)!;
+    expect(warning.level).toBe('warning');
+    expect(warning.message).toBe("Séance clôturée, mais la facturation n'a pas abouti.");
+    expect(warning.action?.label).toBe('Voir « À facturer »');
+    warning.action!.handler();
+    await settle(harness);
+    expect(TestBed.inject(Router).url).toBe('/facturation/a-facturer');
+  });
+
+  it('M15-22 : cases par défaut : la clôture seule, un seul toast', async () => {
+    const { el, harness, api } = await render({
+      current: vi.fn().mockResolvedValue(openSession()),
+    });
+    closeButton(el).click();
+    await settle(harness);
+    await vi.waitFor(() =>
+      expect(dialog().querySelector<HTMLInputElement>('#close-billable')?.checked).toBe(true),
+    );
+    const before = TestBed.inject(ToastService).toasts().length;
+    panelButton('Clôturer la séance').click();
+    await settle(harness);
+    await vi.waitFor(() => expect(document.querySelector('pm-close-session-panel')).toBeNull());
+    await settle(harness);
+    expect(api.close).toHaveBeenCalledTimes(1);
+    expect(api.dismissBillable).not.toHaveBeenCalled();
+    expect(api.createSessionInvoice).not.toHaveBeenCalled();
+    expect(TestBed.inject(ToastService).toasts().length - before).toBe(1);
+    expect(TestBed.inject(ToastService).toasts().at(-1)?.level).toBe('success');
   });
 
   it('Clôturer, 409 : le panneau se ferme, avis, l’en-tête relu, retour à la vue d’ensemble', async () => {
