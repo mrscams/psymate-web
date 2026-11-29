@@ -1,0 +1,62 @@
+// Maquette facturation/01, `.st` : pilule de 22 px, 12 px semi-gras, icône de 14 px en trait.
+:host {
+  display: inline-flex;
+  vertical-align: middle;
+}
+
+.st {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  box-sizing: border-box;
+  padding-block: 0;
+  padding-inline: 6px 8px;
+  border-radius: 999px;
+  font: 600 12px/1 var(--font-ui);
+  white-space: nowrap;
+
+  &.draft,
+  &.void {
+    background: var(--surface-sunken);
+    color: var(--text-secondary);
+  }
+
+  &.due,
+  &.partial {
+    background: var(--info-bg);
+    color: var(--info);
+  }
+
+  &.paid {
+    background: var(--success-bg);
+    color: var(--success);
+  }
+
+  // « En retard » en warning, jamais en danger : le rouge reste aux erreurs (fiche 33, Tokens).
+  &.late {
+    background: var(--warning-bg);
+    color: var(--warning);
+  }
+
+  &.credit {
+    background: transparent;
+    color: var(--text-secondary);
+    box-shadow: inset 0 0 0 1px var(--border-strong);
+  }
+}
+
+.ic {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+
+  .fill {
+    fill: currentColor;
+  }
+}

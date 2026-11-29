@@ -1,0 +1,180 @@
+@if (patientMode()) {
+  <pm-patient-billing-card [card]="figures.patient()" (retry)="figures.retryPatient()" />
+} @else {
+  <pm-billing-kpis [summary]="figures.summary()" (retry)="figures.loadSummary()" />
+}
+
+<pm-invoice-filters
+  [query]="query()"
+  (queryChange)="onQuery($event)"
+  [status]="filters().status"
+  (statusChange)="onStatus($event)"
+  [from]="filters().from"
+  (fromChange)="onFrom($event)"
+  [months]="months()"
+  [patientMode]="patientMode()"
+  [patientName]="patientName()"
+  (clearPatient)="removePatient()"
+  [showDrafts]="showDrafts()"
+  [lateCount]="lateCount()"
+  (arrowDown)="focusFirstRow()"
+/>
+
+<section class="list" aria-labelledby="pm-invoices-title">
+  <h2
+    id="pm-invoices-title"
+    class="sr-only"
+    i18n="Titre caché de la liste des factures@@billing.invoices.title"
+  >
+    Factures
+  </h2>
+
+  <!-- Fiche 38, Accessibilité : poser ou retirer le filtre est annoncé. -->
+  <p class="sr-only" aria-live="polite">
+    @if (patientMode() && patientName() && store.page().status === 'loaded') {
+      <ng-container
+        i18n="Annonce de la liste filtrée sur un patient (fiche 38)@@billing.invoices.patientLive"
+        >Factures de {{ patientName() }},
+        {store.items().length, plural,
+          =0 {aucune facture}
+          =1 {1 facture}
+          other {{{ store.items().length }} factures}
+        }</ng-container
+      >
+    }
+  </p>
+
+  @if (staleError()) {
+    <div class="banner" role="alert">
+      <span>{{ errorTitle }}</span>
+      <button type="button" class="btn outline sm" (click)="store.reload()">
+        {{ retry.label }}
+      </button>
+    </div>
+  }
+
+  @if (actionProblem(); as problem) {
+    <p class="warning" role="alert">
+      <svg class="warning-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M12 3 2 21h20L12 3z" />
+        <path d="M12 10v5" />
+        <circle cx="12" cy="18" r="0.6" />
+      </svg>
+      <strong>{{ warningLabel }}</strong>
+      <span>{{ problem }}</span>
+    </p>
+  }
+
+  <div class="panel">
+    @if (kind(); as state) {
+      @switch (state) {
+        @case ('loading') {
+          <pm-state kind="loading" skeleton="row" [lines]="6" />
+        }
+        @case ('error') {
+          <pm-state kind="error" [title]="errorTitle" [message]="errorMessage" [action]="retry" />
+        }
+        @case ('empty') {
+          @switch (emptyKind()) {
+            @case ('filtered') {
+              <pm-state kind="empty" [title]="filteredTitle" [action]="showAll" />
+            }
+            @case ('patient') {
+              <pm-state kind="empty" [title]="patientTitle" [action]="createForPatient" />
+            }
+            @default {
+              <pm-state kind="empty" [title]="firstTitle" [message]="firstMessage" />
+              @if (todo(); as items) {
+                <ul class="todo">
+                  @for (item of items; track item.key) {
+                    <li [attr.data-missing]="item.done ? null : item.key">
+                      @if (item.done) {
+                        <svg class="ic ok" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                          <path d="m5 12.5 4.5 4.5L19 7.5" />
+                        </svg>
+                      } @else {
+                        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                          <circle cx="12" cy="12" r="8.5" />
+                          <path d="M12 7.5V12l3 2" />
+                        </svg>
+                      }
+                      <span>{{ item.label }}</span>
+                      @if (!item.done) {
+                        <a
+                          class="end pm-link-target"
+                          routerLink="/facturation/reglages"
+                          [fragment]="item.fragment"
+                          [attr.aria-label]="fillLabel(item.label)"
+                          >{{ fill }}</a
+                        >
+                      }
+                    </li>
+                  }
+                </ul>
+              }
+            }
+          }
+        }
+      }
+    } @else {
+      <pm-invoice-table
+        [rows]="store.items()"
+        [showPatient]="!patientMode()"
+        [refreshing]="refreshing()"
+        (remove)="remove($event)"
+        (duplicate)="duplicate($event)"
+        (pdf)="downloadPdf($event)"
+      />
+      <nav
+        class="foot"
+        aria-label="Pages de la liste des factures"
+        i18n-aria-label="
+          Étiquette de la pagination de la liste des factures@@billing.invoices.pager.label"
+      >
+        <span
+          class="shown"
+          role="status"
+          i18n="Pied de la liste des factures@@billing.invoices.footer.shown"
+          >{store.items().length, plural,
+            =1 {1 facture affichée}
+            other {{{ store.items().length }} factures affichées}
+          }</span
+        >
+        @if (!patientMode()) {
+          <span
+            class="keys"
+            i18n="Pied de la liste des factures : raccourcis@@billing.invoices.footer.keys"
+            ><kbd dir="ltr">↑</kbd>&ngsp;<kbd dir="ltr">↓</kbd> choisir ·
+            <kbd dir="ltr">Entrée</kbd> ouvrir · <kbd dir="ltr">N</kbd> nouvelle facture</span
+          >
+        }
+        <span class="pager">
+          <button
+            type="button"
+            class="pg"
+            [disabled]="!store.hasPrevious() || refreshing()"
+            (click)="store.previousPage()"
+          >
+            <span aria-hidden="true">‹</span>
+            <ng-container
+              i18n="Page précédente de la liste des factures@@billing.invoices.pager.previous"
+              >Précédent</ng-container
+            >
+          </button>
+          <span class="sep" aria-hidden="true">·</span>
+          <button
+            type="button"
+            class="pg"
+            [disabled]="!store.hasNext() || refreshing()"
+            (click)="store.next()"
+          >
+            <ng-container i18n="Page suivante de la liste des factures@@billing.invoices.pager.next"
+              >Suivant</ng-container
+            >
+            <span aria-hidden="true">›</span>
+          </button>
+        </span>
+      </nav>
+    }
+  </div>
+</section>

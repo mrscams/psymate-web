@@ -1,4 +1,8 @@
-<pm-billing-header [showCreate]="showCreate()" />
+<pm-billing-header
+  [showCreate]="showCreate()"
+  [billableCount]="figures.billableCount()"
+  [newInvoiceQuery]="newInvoiceQuery()"
+/>
 <div class="content">
   <router-outlet />
 </div>

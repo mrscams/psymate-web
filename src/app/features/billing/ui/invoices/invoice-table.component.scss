@@ -1,0 +1,341 @@
+// Maquette facturation/01 `.table.nw` : en-têtes 12 px semi-gras, cellules 8 × 12 px, lignes de
+// 52 px, filets subtils ; montants alignés du côté de fin, chiffres tabulaires ; numéros et dates
+// en police à chasse fixe. Même mécanique que la liste des patients (ligne-lien, actions au survol
+// et au focus, cartes sous 600 px). Propriétés logiques seulement (design/arabe.md).
+:host {
+  display: block;
+  overflow-x: auto;
+  // Bloc conteneur des libellés .sr-only en position absolue (sinon ils élargissent la page).
+  position: relative;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--text-primary);
+  font: 400 14px/20px var(--font-ui);
+
+  // Rechargement : la liste reste affichée, grisée par son fond (pas par l'opacité).
+  &.refreshing {
+    background: var(--surface-ground);
+    cursor: progress;
+  }
+}
+
+th {
+  padding: 8px 12px;
+  border-block-end: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font: 600 12px/16px var(--font-ui);
+  text-align: start;
+  white-space: nowrap;
+
+  &.num {
+    text-align: end;
+  }
+}
+
+.col-number {
+  width: 128px;
+}
+
+.col-patient {
+  width: 16%;
+}
+
+td {
+  height: 52px;
+  box-sizing: border-box;
+  padding: 8px 12px;
+  border-block-end: 1px solid var(--border-subtle);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+tbody tr:last-child td {
+  border-block-end: 0;
+}
+
+// Ligne entièrement cliquable : le lien du numéro s'étend à toute la ligne par son ::after.
+tbody tr {
+  position: relative;
+}
+
+tbody tr:hover td,
+tbody tr:focus-within td {
+  background: color-mix(in srgb, var(--primary-tint) 45%, transparent);
+}
+
+.row-link {
+  color: var(--text-primary);
+  text-decoration: none;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+
+  // L'anneau de focus entoure toute la ligne (le ::after).
+  &:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+
+  &:focus-visible::after {
+    outline: 2px solid var(--primary);
+    outline-offset: -2px;
+  }
+
+  &:hover .num-text {
+    text-decoration: underline;
+  }
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.s {
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.muted,
+.row-link.muted {
+  color: var(--text-secondary);
+}
+
+.strong {
+  font-weight: 600;
+}
+
+.num {
+  text-align: end;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.sub {
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.who {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.nm {
+  font-weight: 600;
+}
+
+// `.av` : 34 px (28 px dans le tableau), surface-sunken, initiales 12 px grasses.
+.av {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--surface-sunken);
+  color: var(--text-secondary);
+  font: 700 12px/1 var(--font-ui);
+
+  &.sm {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+// Annulée : ligne en text-secondary, numéro barré (fiche 33).
+tr.void td,
+tr.void .nm,
+tr.void .row-link {
+  color: var(--text-secondary);
+}
+
+tr.void .num-text {
+  text-decoration: line-through;
+}
+
+.col-acts {
+  width: 1%;
+  text-align: end;
+}
+
+// Actions révélées au survol et au focus de la ligne, au-dessus du lien étendu.
+.acts {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  justify-content: flex-end;
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+
+tbody tr:hover .acts,
+tbody tr:focus-within .acts {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .acts {
+    opacity: 1;
+  }
+}
+
+// « Encaisser » : à contour (une seule action pleine par zone, « Nouvelle facture »).
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  box-sizing: border-box;
+  padding: 0 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface-raised);
+  color: var(--text-primary);
+  font: 600 14px/1 var(--font-ui);
+  text-decoration: none;
+  white-space: nowrap;
+
+  &:hover {
+    background: var(--surface-sunken);
+  }
+}
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+
+  &:hover,
+  &[aria-expanded='true'] {
+    background: var(--surface-sunken);
+    color: var(--text-primary);
+  }
+
+  svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+// Menu de ligne (maquette `.menu`) : icône de 18 px devant le libellé ; « Supprimer » en danger,
+// séparé par un filet.
+.menu-ic {
+  width: 18px;
+  height: 18px;
+  margin-inline-end: 8px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: middle;
+}
+
+.menu-sep {
+  margin: 4px 0;
+  border: 0;
+  border-block-start: 1px solid var(--border-subtle);
+}
+
+.danger,
+.danger .menu-ic {
+  color: var(--danger);
+}
+
+// Cartes mobiles (maquette `.m-row`) : masquées au-dessus de 600 px.
+.cards {
+  display: none;
+  margin: 0;
+  padding: 0 14px;
+  list-style: none;
+
+  &.refreshing {
+    background: var(--surface-ground);
+  }
+
+  li {
+    position: relative;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding: 11px 0;
+    border-block-end: 1px solid var(--border-subtle);
+
+    &:last-child {
+      border-block-end: 0;
+    }
+
+    &.void .row-link,
+    &.void .amount {
+      color: var(--text-secondary);
+    }
+  }
+}
+
+.card-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+
+  .row-link {
+    font-weight: 600;
+  }
+}
+
+.card-end {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  text-align: end;
+
+  pm-invoice-status {
+    position: relative;
+    z-index: 1;
+  }
+}
+
+.amount {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  :host {
+    overflow-x: visible;
+  }
+
+  .table {
+    display: none;
+  }
+
+  .cards {
+    display: block;
+  }
+}

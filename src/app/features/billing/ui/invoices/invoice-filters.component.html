@@ -1,0 +1,96 @@
+<div class="quick">
+  @if (patientMode()) {
+    @if (patientName(); as name) {
+      <button
+        type="button"
+        class="pick"
+        [attr.aria-label]="removeLabel()"
+        (click)="clearPatient.emit()"
+      >
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <circle cx="12" cy="8.5" r="3.5" />
+          <path d="M5 20c0-3.5 3-6 7-6s7 2.5 7 6" />
+        </svg>
+        <span i18n="Puce du filtre sur un patient (fiche 38)@@billing.filter.patient"
+          >Patient : <bdi>{{ name }}</bdi></span
+        >
+        <svg class="ic close" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M6 6l12 12M18 6 6 18" />
+        </svg>
+      </button>
+    } @else {
+      <span class="skel-pill" aria-hidden="true"></span>
+    }
+  } @else {
+    <label class="field search">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <circle cx="11" cy="11" r="7" />
+        <path d="m20 20-3.5-3.5" />
+      </svg>
+      <input
+        #search
+        type="search"
+        dir="auto"
+        maxlength="100"
+        [value]="query()"
+        [attr.placeholder]="placeholder"
+        [attr.aria-label]="placeholder"
+        aria-keyshortcuts="/"
+        (input)="onInput($event)"
+        (keydown)="onSearchKeydown($event)"
+      />
+    </label>
+  }
+
+  <div
+    class="seg"
+    role="group"
+    aria-label="Statut"
+    i18n-aria-label="Étiquette du groupe des filtres de statut@@billing.filter.group"
+    (keydown)="onSegmentKeydown($event)"
+  >
+    @for (segment of segments(); track segment.key) {
+      <button
+        type="button"
+        [attr.aria-pressed]="pressed(segment.key)"
+        [class.desktop]="!segment.mobile && !pressed(segment.key)"
+        (click)="choose(segment.key)"
+      >
+        {{ segment.label }}
+        @if (segment.count) {
+          <span class="n">{{ segment.count }}</span>
+        }
+      </button>
+    }
+  </div>
+
+  <span class="spacer"></span>
+
+  <span class="period">
+    <label
+      class="muted"
+      for="pm-invoices-period"
+      i18n="Étiquette de la liste Période (fiche 33)@@billing.filter.period"
+      >Période</label
+    >
+    <span class="field select">
+      <select id="pm-invoices-period" (change)="onPeriod($event)">
+        <option
+          value=""
+          [selected]="from() === null"
+          i18n="Option de la liste Période sans limite@@billing.filter.allDates"
+        >
+          Toutes les dates
+        </option>
+        @for (option of options(); track option.value) {
+          <option [value]="option.value" [selected]="from() === option.value">
+            {{ option.label }}
+          </option>
+        }
+      </select>
+      <svg class="ic caret" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="m6 9 6 6 6-6" />
+      </svg>
+    </span>
+  </span>
+</div>

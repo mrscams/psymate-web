@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { IsActiveMatchOptions, RouterLink, RouterLinkActive } from '@angular/router';
+import { IsActiveMatchOptions, Params, RouterLink, RouterLinkActive } from '@angular/router';
 
 /** Onglet de l'en-tête de module ; chaque page à onglet le déclare dans `data.billingTab`. */
 export type BillingTab = 'invoices' | 'billable' | 'payments' | 'settings';
@@ -61,8 +61,10 @@ export function billingTabs(): readonly BillingTabLink[] {
  * En-tête du module Facturation (fiche 33, maquette facturation/01, `.mhead`) : bande
  * `surface-raised` comme l'en-tête patient, titre « Facturation », bouton plein « Nouvelle facture »
  * (touche N, inscrite par la page) à droite, puis la ligne d'onglets, dessinés comme ceux de
- * l'en-tête patient. Sans « Nouvelle facture » sur Réglages (`showCreate`). Le compteur de
- * « À facturer » ne s'affiche que s'il est supérieur à zéro ; il vient du serveur (écrans suivants).
+ * l'en-tête patient. Sans « Nouvelle facture » sur Réglages (`showCreate`) ; sur la liste filtrée
+ * d'un patient, « Nouvelle facture » porte `?patient=` (fiche 38, `newInvoiceQuery`). Le compteur de
+ * « À facturer » ne s'affiche que s'il est supérieur à zéro ; il vient du serveur (`billableCount`
+ * du bandeau, GET /api/billing/summary).
  * Sous 600 px : onglets sur toute la largeur, « Nouvelle facture » en barre du bas.
  */
 @Component({
@@ -77,6 +79,8 @@ export class BillingHeaderComponent {
   readonly showCreate = input(true);
   /** Nombre de séances à facturer (serveur) ; null tant qu'il n'est pas connu. */
   readonly billableCount = input<number | null>(null);
+  /** Requête de « Nouvelle facture » (`{ patient }` sur la liste d'un patient non archivé). */
+  readonly newInvoiceQuery = input<Params | null>(null);
 
   protected readonly tabs = billingTabs();
   protected readonly newInvoiceUrl = NEW_INVOICE_URL;

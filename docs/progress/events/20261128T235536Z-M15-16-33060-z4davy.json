@@ -1,0 +1,12 @@
+{
+  "at": "2026-11-28T23:55:36.160Z",
+  "task": "M15-16",
+  "agent": "frontend-feature-dev",
+  "status": "review",
+  "summary": "Facturation : factures (liste, bandeau, filtre sur un patient)",
+  "notes": "Écarts : compteurs du groupe segmenté (seul overdueCount), Période « Toutes les dates » proposée, « repris du profil » non affiché ; Encaisser relu à l'arrivée, panneau en M15-18",
+  "next": "M15-17 éditeur de brouillon",
+  "pr": "https://github.com/mrscams/psymate-web/pull/151",
+  "branch": "claude/m15-16-factures",
+  "checkout": "m15-13-facturation-fiches-maquettes-651414"
+}

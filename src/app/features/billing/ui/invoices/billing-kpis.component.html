@@ -1,0 +1,115 @@
+@if (kind(); as state) {
+  <div class="panel state-panel">
+    @switch (state) {
+      @case ('error') {
+        <pm-state
+          kind="error"
+          compact
+          [title]="errorTitle"
+          [message]="errorMessage"
+          [action]="retryAction"
+        />
+      }
+      @default {
+        <pm-state kind="loading" skeleton="block" [lines]="2" compact />
+      }
+    }
+  </div>
+} @else if (view(); as v) {
+  @if (stale()) {
+    <pm-status-banner
+      class="stale"
+      level="warning"
+      [message]="errorTitle"
+      [actionLabel]="retryAction.label"
+      (action)="retry.emit()"
+    />
+  }
+  <dl class="panel kpis">
+    <div class="kpi">
+      <dt class="lbl">
+        <span class="wide">{{ v.collectedTitle }}</span>
+        <span class="narrow">{{ v.collectedTitleShort }}</span>
+      </dt>
+      <dd class="val" dir="ltr">{{ v.collected }}</dd>
+      <dd class="ctx wide" i18n="Bandeau : nombre de paiements du mois@@billing.kpi.paymentCount">
+        {v.data.paymentCount, plural,
+          =0 {aucun paiement}
+          =1 {1 paiement}
+          other {{{ v.data.paymentCount }} paiements}
+        }
+      </dd>
+    </div>
+    <div class="kpi">
+      <dt class="lbl" i18n="Bandeau de la facturation@@billing.kpi.outstanding">À encaisser</dt>
+      <dd class="val" dir="ltr">{{ v.outstanding }}</dd>
+      <dd
+        class="ctx wide"
+        i18n="Bandeau : nombre de factures émises avec un reste dû@@billing.kpi.outstandingCount"
+      >
+        {v.data.outstandingCount, plural,
+          =0 {aucune facture émise}
+          =1 {1 facture émise}
+          other {{{ v.data.outstandingCount }} factures émises}
+        }
+      </dd>
+      @if (v.data.overdue > 0) {
+        <dd
+          class="ctx narrow"
+          i18n="Bandeau mobile : dont en retard (maquette)@@billing.kpi.overdueShort"
+        >
+          dont <span dir="ltr">{{ v.overdue }}</span> en retard
+        </dd>
+      }
+    </div>
+    <div class="kpi wide">
+      <dt class="lbl" i18n="Bandeau de la facturation@@billing.kpi.overdue">Dont en retard</dt>
+      <dd class="val" dir="ltr">{{ v.overdue }}</dd>
+      <dd class="ctx">
+        <ng-container
+          i18n="Bandeau : nombre de factures en retard@@billing.kpi.overdueCount"
+          >{v.data.overdueCount, plural,
+            =0 {aucune facture}
+            =1 {1 facture}
+            other {{{ v.data.overdueCount }} factures}
+          }</ng-container
+        >
+        @if (v.data.oldestOverdueDays !== null) {
+          <span aria-hidden="true"> · </span>
+          <ng-container i18n="Bandeau : ancienneté du plus ancien retard@@billing.kpi.oldest"
+            >la plus ancienne :
+            {v.data.oldestOverdueDays, plural,
+              =1 {1 jour}
+              other {{{ v.data.oldestOverdueDays }} jours}
+            }</ng-container
+          >
+        }
+      </dd>
+    </div>
+    <div class="kpi wide">
+      <dt class="lbl" i18n="Bandeau de la facturation@@billing.kpi.billable">À facturer</dt>
+      <dd class="val">
+        <span dir="ltr">{{ v.data.billableCount }}</span
+        >&ngsp;<small
+          i18n="Bandeau : unité du nombre de séances à facturer@@billing.kpi.sessions"
+          >{v.data.billableCount, plural, =1 {séance} other {séances}}</small
+        >
+      </dd>
+      <dd class="ctx">
+        <span dir="ltr">{{ v.billableAmount }}</span>
+        @if (v.data.billableWithoutRate > 0) {
+          <span aria-hidden="true"> · </span>
+          <ng-container i18n="Bandeau : séances à facturer sans tarif@@billing.kpi.withoutRate"
+            >{{ v.data.billableWithoutRate }} sans tarif</ng-container
+          >
+        }
+        <span aria-hidden="true"> · </span>
+        <a
+          routerLink="/facturation/a-facturer"
+          i18n="Lien du bandeau vers À facturer (fiche 34)@@billing.kpi.see"
+          >Voir</a
+        >
+      </dd>
+    </div>
+  </dl>
+}

@@ -1,0 +1,167 @@
+@if (kind(); as state) {
+  <div class="panel state-panel">
+    @switch (state) {
+      @case ('error') {
+        <pm-state
+          kind="error"
+          compact
+          [title]="errorTitle"
+          [message]="errorMessage"
+          [action]="retryAction"
+        />
+      }
+      @default {
+        <pm-state kind="loading" skeleton="profile" [lines]="1" compact />
+      }
+    }
+  </div>
+} @else if (view(); as v) {
+  @if (stale()) {
+    <pm-status-banner
+      class="stale"
+      level="warning"
+      [message]="errorTitle"
+      [actionLabel]="retryAction.label"
+      (action)="retry.emit()"
+    />
+  }
+  <section class="panel" [attr.aria-label]="v.card.patient.displayName">
+    <header class="pcard-head">
+      <span class="av" aria-hidden="true">{{ v.initials }}</span>
+      <div class="ident">
+        <div>
+          <span class="strong"
+            ><bdi>{{ v.card.patient.displayName }}</bdi></span
+          >
+          @if (v.card.patient.archived) {
+            <span
+              class="chip"
+              i18n="Puce de la carte d'un patient archivé (fiche 38)@@billing.patientCard.archived"
+              >Patient archivé</span
+            >
+          }
+        </div>
+        @if (v.card.recipient.name) {
+          <div class="s muted">
+            @if (v.address) {
+              <ng-container
+                i18n="
+                  Destinataire des factures d'un patient (fiche
+                  38)@@billing.patientCard.recipientAddress"
+                >Factures adressées à <bdi>{{ v.card.recipient.name }}</bdi
+                >, <bdi>{{ v.address }}</bdi></ng-container
+              >
+            } @else {
+              <ng-container
+                i18n="
+                  Destinataire des factures d'un patient, sans
+                  adresse@@billing.patientCard.recipient"
+                >Factures adressées à <bdi>{{ v.card.recipient.name }}</bdi></ng-container
+              >
+            }
+          </div>
+        }
+      </div>
+      <div class="right">
+        <a
+          class="link pm-link-target"
+          [routerLink]="v.fiche"
+          i18n="Lien de la carte du patient vers sa fiche (fiche 38)@@billing.patientCard.edit"
+          >Modifier dans la fiche</a
+        >
+        <a
+          class="btn outline"
+          [routerLink]="v.folder"
+          i18n="Bouton de la carte du patient vers son dossier (fiche 38)@@billing.patientCard.open"
+          >Ouvrir le dossier</a
+        >
+      </div>
+    </header>
+    <dl class="kpis">
+      <div class="kpi">
+        <dt class="lbl" i18n="Carte du patient : reste dû@@billing.patientCard.balance">
+          Reste dû
+        </dt>
+        <dd class="val" dir="ltr">{{ v.balance }}</dd>
+        <dd class="ctx">
+          @if (v.card.dueInvoiceCount > 0) {
+            <ng-container
+              i18n="Carte du patient : factures à régler@@billing.patientCard.dueCount"
+              >{v.card.dueInvoiceCount, plural,
+                =1 {1 facture à régler}
+                other {{{ v.card.dueInvoiceCount }} factures à régler}
+              }</ng-container
+            >
+            @if (v.nextDue; as nextDue) {
+              <span aria-hidden="true"> · </span>
+              <ng-container
+                i18n="Carte du patient : échéance la plus proche@@billing.patientCard.nextDue"
+                >échéance le <span dir="ltr">{{ nextDue }}</span></ng-container
+              >
+            }
+          } @else {
+            <ng-container i18n="Carte du patient : rien à régler@@billing.patientCard.nothingDue"
+              >rien à régler</ng-container
+            >
+          }
+        </dd>
+      </div>
+      <div class="kpi">
+        <dt class="lbl" i18n="Carte du patient : à facturer@@billing.patientCard.billable">
+          À facturer
+        </dt>
+        <dd class="val">
+          <span dir="ltr">{{ v.card.billableCount }}</span
+          >&ngsp;<small
+            i18n="Carte du patient : unité du nombre de séances@@billing.patientCard.sessions"
+            >{v.card.billableCount, plural, =0 {séance} =1 {séance} other {séances}}</small
+          >
+        </dd>
+        <dd class="ctx">
+          @if (v.card.billableCount > 0) {
+            <a
+              routerLink="/facturation/a-facturer"
+              i18n="Lien de la carte du patient vers À facturer (fiche 34)@@billing.patientCard.see"
+              >Voir</a
+            >
+          } @else {
+            <ng-container i18n="Carte du patient : tout est facturé@@billing.patientCard.allBilled"
+              >tout est facturé</ng-container
+            >
+          }
+        </dd>
+      </div>
+      <div class="kpi">
+        <dt class="lbl" i18n="Carte du patient : tarif de la séance@@billing.patientCard.rate">
+          Tarif de la séance
+        </dt>
+        @if (v.rate; as rate) {
+          <dd class="val" dir="ltr">{{ rate }}</dd>
+        } @else {
+          <dd class="val muted"><span aria-hidden="true">—</span></dd>
+        }
+        @switch (v.card.rateSource) {
+          @case ('patient') {
+            <dd
+              class="ctx"
+              i18n="
+                Carte du patient : tarif repris de sa fiche@@billing.patientCard.rateFromPatient"
+            >
+              repris de la fiche
+            </dd>
+          }
+          @case ('service') {
+            <dd
+              class="ctx"
+              i18n="
+                Carte du patient : tarif de la prestation par
+                défaut@@billing.patientCard.rateDefault"
+            >
+              tarif par défaut
+            </dd>
+          }
+        }
+      </div>
+    </dl>
+  </section>
+}

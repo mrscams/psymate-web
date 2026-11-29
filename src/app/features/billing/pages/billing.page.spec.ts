@@ -7,6 +7,9 @@ import { RouterTestingHarness } from '@angular/router/testing';
 
 import { ShortcutService } from '../../../core/shortcuts';
 import { BillingSettingsApi } from '../data/billing-settings.api';
+import { BillingSummaryApi } from '../data/billing-summary.api';
+import { summaryFixture } from '../data/invoices.fixtures';
+import { InvoicesApi } from '../data/invoices.api';
 import { BILLING_ROUTES } from '../index';
 
 @Component({ selector: 'pm-blank', template: '' })
@@ -20,18 +23,21 @@ function press(key: string, target: EventTarget = document.body): KeyboardEvent 
   return event;
 }
 
-async function render(url = '/facturation') {
+async function render(url = '/facturation', summary: Partial<BillingSummaryApi> = {}) {
   TestBed.configureTestingModule({
     providers: [
       provideRouter([
         { path: 'facturation', children: BILLING_ROUTES },
         { path: 'patients', component: Blank },
       ]),
-      // Aucun appel d'API du cadre ni des onglets à l'état chargement : le contrôleur le vérifie à
-      // la fin de chaque test. Réglages (M15-15) lit ses données par son service, tenu en attente.
+      // Aucun appel HTTP direct : le contrôleur le vérifie à la fin de chaque test. Réglages
+      // (M15-15), la liste des factures et le bandeau (M15-16) lisent leurs données par leurs
+      // services, tenus en attente : les pages restent à l'état chargement.
       provideHttpClient(),
       provideHttpClientTesting(),
       { provide: BillingSettingsApi, useValue: { load: pending, listServices: pending } },
+      { provide: InvoicesApi, useValue: { list: pending } },
+      { provide: BillingSummaryApi, useValue: { summary: pending, patient: pending, ...summary } },
     ],
   });
   const harness = await RouterTestingHarness.create();
@@ -81,6 +87,21 @@ describe('BillingPage et BILLING_ROUTES (socle du module Facturation)', () => {
       // Une seule page d'onglet à la fois sous l'en-tête, rendu une seule fois.
       expect(el.querySelectorAll('pm-billing-header')).toHaveLength(1);
     }
+  });
+
+  it('le compteur de « À facturer » vient du bandeau (billableCount), affiché s’il est positif', async () => {
+    const { el, settle } = await render('/facturation/paiements', {
+      summary: vi.fn().mockResolvedValue(summaryFixture({ billableCount: 7 })),
+    });
+    await settle();
+    const link = el.querySelector('nav.tabs a[href="/facturation/a-facturer"]');
+    expect(link?.querySelector('.badge')?.textContent?.trim()).toBe('7');
+  });
+
+  it('une adresse inconnue du module revient à la liste (repli, en attendant M15-17 et M15-18)', async () => {
+    const { router, settle } = await render('/facturation/F-2026-0001?panneau=paiement');
+    await settle();
+    expect(router.url.split('?')[0]).toBe('/facturation');
   });
 
   it('titres d’onglet du navigateur par page', async () => {
