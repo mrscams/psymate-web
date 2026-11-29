@@ -1,0 +1,12 @@
+{
+  "at": "2026-11-29T22:35:15.136Z",
+  "task": "PROJET",
+  "agent": "claude",
+  "status": "done",
+  "summary": "Règles du mot de passe : la troisième se coche aussi à la saisie (G Q83), première connexion et panneau Modifier le mot de passe",
+  "notes": "Copie réduite de PasswordPolicy de l API dans features/account/ui/password-checks.ts ; le serveur reste juge ; 3397 tests Vitest verts, 2 e2e de securite verts en local",
+  "next": "Fusion quand la CI est verte",
+  "pr": "https://github.com/mrscams/psymate-web/pull/161",
+  "branch": "fix/regle-mot-de-passe-verte",
+  "checkout": "psymate-web"
+}
