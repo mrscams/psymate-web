@@ -780,6 +780,10 @@ describe('PatientFormPage', () => {
       );
       // Ligne « Facturation » : le reste dû servi par l'API, formaté, rien d'additionné.
       const line = el.querySelector('#section-suivi .billing-line')!;
+      expect(line.getAttribute('role')).toBe('group');
+      expect(
+        el.querySelector(`#${line.getAttribute('aria-labelledby')}`)?.textContent?.trim(),
+      ).toBe('Facturation');
       expect(squash(line.querySelector('.billing-text'))).toBe('Facturation Reste dû : 60,00 €');
       expect(line.querySelector('.balance span')?.getAttribute('dir')).toBe('ltr');
       const link = line.querySelector('a')!;
@@ -978,6 +982,11 @@ describe('PatientFormPage', () => {
         "Impossible de charger le tarif et l'adresse de facturation",
       );
       expect(field(el, 'billing-rate').disabled).toBe(true);
+      // Le tarif inactif est décrit par l'erreur de lecture (et son « Réessayer »).
+      expect(block.id).toBe('billing-profile-state');
+      expect(field(el, 'billing-rate').getAttribute('aria-describedby')).toContain(
+        'billing-profile-state',
+      );
       expect(field(el, 'billing-addressLines')).toBeNull();
       expect(field(el, 'displayName').disabled).toBe(false);
       block.querySelector<HTMLButtonElement>('button')!.click();
@@ -985,13 +994,21 @@ describe('PatientFormPage', () => {
       expect(profile).toHaveBeenCalledTimes(2);
       expect(field(el, 'billing-rate').disabled).toBe(false);
       expect(field(el, 'billing-rate').value).toBe('65,00');
+      expect(field(el, 'billing-rate').getAttribute('aria-describedby')).not.toContain(
+        'billing-profile-state',
+      );
+      expect(el.querySelector('#billing-profile-state')).toBeNull();
       expect(field(el, 'billing-addressLines')).not.toBeNull();
     });
 
-    it('profil en chargement : squelette à la place des adresses, tarif inactif', async () => {
+    it('profil en chargement : squelette à la place des adresses, tarif inactif décrit par le chargement', async () => {
       const { el } = await render(base({ billingProfile: vi.fn(never) }), { id: 'p-marie' });
-      expect(el.querySelector('.billing-fields pm-state [aria-busy="true"]')).not.toBeNull();
+      const state = el.querySelector('#billing-profile-state')!;
+      expect(state.querySelector('[aria-busy="true"]')).not.toBeNull();
       expect(field(el, 'billing-rate').disabled).toBe(true);
+      expect(field(el, 'billing-rate').getAttribute('aria-describedby')).toContain(
+        'billing-profile-state',
+      );
     });
 
     it('ligne « Facturation » : chargement, erreur avec Réessayer ; le lien reste', async () => {

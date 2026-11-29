@@ -238,7 +238,9 @@ test('M15-21 fiche 38 : modifier le tarif change le tarif des prochaines séance
       r.url().endsWith(`/api/patients/${id}/billing-profile`) && r.request().method() === 'PUT',
   );
   await fiche.save.click();
-  expect((await put).request().postDataJSON()).toMatchObject({ rate: 8000 });
+  const saved = await put;
+  expect(saved.status()).toBe(200);
+  expect(saved.request().postDataJSON()).toMatchObject({ rate: 8000 });
 
   // Une séance close après le changement est proposée au tarif du patient (Q87).
   await closedSession(request, id, 'Compte rendu qui ne sort jamais du dossier.');
@@ -284,19 +286,21 @@ test('M15-21 : un refus du profil (422 sur le tarif) ne perd pas le reste de la 
   const patched = await patch;
   expect(patched.status()).toBe(200);
   expect(patched.request().postDataJSON()).toEqual({ followUp: { rhythm: 'monthly' } });
-  expect((await put).status()).toBe(422);
+  const refused = await put;
+  expect(refused.status()).toBe(422);
 
   // L'erreur est sous le tarif (et dans le résumé en tête) ; la saisie et le reste sont gardés.
   await expect(fiche.rateError).toBeVisible();
+  // Réponse du PUT refusé reçue et traitée : aucun toast « Fiche enregistrée ».
+  await expect(page.locator('pm-toast-outlet .toast').getByText('Fiche enregistrée')).toHaveCount(
+    0,
+  );
   await expect(fiche.rate).toHaveAttribute('aria-invalid', 'true');
   await expect(fiche.rate).toHaveValue('99999999');
   await expect(fiche.rhythm).toHaveValue('monthly');
   await expect(
     page.locator('pm-form-errors').getByRole('link', { name: 'Tarif de la séance', exact: true }),
   ).toBeVisible();
-  await expect(page.locator('pm-toast-outlet .toast').getByText('Fiche enregistrée')).toHaveCount(
-    0,
-  );
   await axeBothThemes(page);
 
   // La fiche, elle, est enregistrée ; le profil n'a pas bougé.

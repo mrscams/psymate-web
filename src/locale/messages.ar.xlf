@@ -35962,7 +35962,7 @@
                       amount
                     }}"/><x id="CLOSE_TAG_SPAN" ctype="x-span" equiv-text="&lt;/span
                     &gt;"/>).</source>
-        <target state="translated">Vide : le tarif de la prestation par défaut s&apos;applique (<x id="START_TAG_SPAN" ctype="x-span" equiv-text="&lt;span dir=&quot;ltr&quot;&gt;"/><x id="INTERPOLATION" equiv-text="{{
+        <target state="translated">فارغ: يُطبَّق سعر الخدمة الافتراضية (<x id="START_TAG_SPAN" ctype="x-span" equiv-text="&lt;span dir=&quot;ltr&quot;&gt;"/><x id="INTERPOLATION" equiv-text="{{
                       amount
                     }}"/><x id="CLOSE_TAG_SPAN" ctype="x-span" equiv-text="&lt;/span
                     &gt;"/>).</target>
@@ -35975,7 +35975,7 @@
       </trans-unit>
       <trans-unit id="patients.form.rate.hint" datatype="html">
         <source>Vide : le tarif de la prestation par défaut s&apos;applique.</source>
-        <target state="translated">Vide : le tarif de la prestation par défaut s&apos;applique.</target>
+        <target state="translated">فارغ: يُطبَّق سعر الخدمة الافتراضية.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/patients/pages/patient-form.page.html</context>
           <context context-type="linenumber">495,498</context>
@@ -35984,7 +35984,7 @@
       </trans-unit>
       <trans-unit id="patients.form.rate.legacy" datatype="html">
         <source>Ancienne valeur : <x id="START_TAG_BDI" ctype="x-bdi" equiv-text="&lt;bdi&gt;"/><x id="INTERPOLATION" equiv-text="{{ legacy }}"/><x id="CLOSE_TAG_BDI" ctype="x-bdi" equiv-text="&lt;/bdi&gt;"/></source>
-        <target state="translated">Ancienne valeur : <x id="START_TAG_BDI" ctype="x-bdi" equiv-text="&lt;bdi&gt;"/><x id="INTERPOLATION" equiv-text="{{ legacy }}"/><x id="CLOSE_TAG_BDI" ctype="x-bdi" equiv-text="&lt;/bdi&gt;"/></target>
+        <target state="translated">القيمة السابقة: <x id="START_TAG_BDI" ctype="x-bdi" equiv-text="&lt;bdi&gt;"/><x id="INTERPOLATION" equiv-text="{{ legacy }}"/><x id="CLOSE_TAG_BDI" ctype="x-bdi" equiv-text="&lt;/bdi&gt;"/></target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/patients/pages/patient-form.page.html</context>
           <context context-type="linenumber">505,506</context>
@@ -35994,7 +35994,7 @@
       </trans-unit>
       <trans-unit id="patients.form.onCreate.billing" datatype="html">
         <source> Le tarif de la séance et l&apos;adresse de facturation se renseignent une fois le dossier créé. </source>
-        <target state="translated"> Le tarif de la séance et l&apos;adresse de facturation se renseignent une fois le dossier créé. </target>
+        <target state="translated"> يُحدَّد سعر الجلسة وعنوان الفوترة بعد إنشاء الملف. </target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/patients/pages/patient-form.page.html</context>
           <context context-type="linenumber">540,544</context>
@@ -36014,7 +36014,7 @@
       </trans-unit>
       <trans-unit id="patients.billing.balance" datatype="html">
         <source> Reste dû : <x id="START_TAG_SPAN" ctype="x-span" equiv-text="&lt;span dir=&quot;ltr&quot;&gt;"/><x id="INTERPOLATION" equiv-text="{{ amount }}"/><x id="CLOSE_TAG_SPAN" ctype="x-span" equiv-text="&lt;/span&gt;"/></source>
-        <target state="translated"> Reste dû : <x id="START_TAG_SPAN" ctype="x-span" equiv-text="&lt;span dir=&quot;ltr&quot;&gt;"/><x id="INTERPOLATION" equiv-text="{{ amount }}"/><x id="CLOSE_TAG_SPAN" ctype="x-span" equiv-text="&lt;/span&gt;"/></target>
+        <target state="translated"> المبلغ المتبقّي: <x id="START_TAG_SPAN" ctype="x-span" equiv-text="&lt;span dir=&quot;ltr&quot;&gt;"/><x id="INTERPOLATION" equiv-text="{{ amount }}"/><x id="CLOSE_TAG_SPAN" ctype="x-span" equiv-text="&lt;/span&gt;"/></target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/patients/pages/patient-form.page.html</context>
           <context context-type="linenumber">642,643</context>
@@ -36024,7 +36024,7 @@
       </trans-unit>
       <trans-unit id="patients.billing.nothingDue" datatype="html">
         <source> Rien à régler </source>
-        <target state="translated"> Rien à régler </target>
+        <target state="translated"> لا يوجد مبلغ مستحق </target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/patients/pages/patient-form.page.html</context>
           <context context-type="linenumber">651,657</context>
@@ -36034,7 +36034,7 @@
       </trans-unit>
       <trans-unit id="patients.billing.invoices" datatype="html">
         <source>Voir les factures</source>
-        <target state="translated">Voir les factures</target>
+        <target state="translated">عرض الفواتير</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/patients/pages/patient-form.page.html</context>
           <context context-type="linenumber">663,665</context>
@@ -36043,7 +36043,7 @@
       </trans-unit>
       <trans-unit id="patients.billing.profileError" datatype="html">
         <source>Impossible de charger le tarif et l&apos;adresse de facturation</source>
-        <target state="translated">Impossible de charger le tarif et l&apos;adresse de facturation</target>
+        <target state="translated">تعذّر تحميل سعر الجلسة وعنوان الفوترة</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/patients/pages/patient-form.page.ts</context>
           <context context-type="linenumber">240</context>
@@ -36052,7 +36052,7 @@
       </trans-unit>
       <trans-unit id="patients.billing.loadError" datatype="html">
         <source>Impossible de lire la facturation de ce dossier</source>
-        <target state="translated">Impossible de lire la facturation de ce dossier</target>
+        <target state="translated">تعذّر تحميل فوترة هذا الملف</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/patients/pages/patient-form.page.ts</context>
           <context context-type="linenumber">241</context>
@@ -36061,7 +36061,7 @@
       </trans-unit>
       <trans-unit id="patients.form.rate.error.positive" datatype="html">
         <source>Indiquez un montant supérieur à zéro.</source>
-        <target state="translated">Indiquez un montant supérieur à zéro.</target>
+        <target state="translated">يُرجى إدخال مبلغ أكبر من الصفر.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/patients/pages/patient-form.page.ts</context>
           <context context-type="linenumber">501</context>
@@ -36070,7 +36070,7 @@
       </trans-unit>
       <trans-unit id="patients.form.rate.error.format" datatype="html">
         <source>Indiquez un montant en euros, par exemple 60,00.</source>
-        <target state="translated">Indiquez un montant en euros, par exemple 60,00.</target>
+        <target state="translated">يُرجى إدخال مبلغ باليورو، مثلًا 60.00.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/patients/pages/patient-form.page.ts</context>
           <context context-type="linenumber">503</context>
@@ -36079,7 +36079,7 @@
       </trans-unit>
       <trans-unit id="patients.billing.archived" datatype="html">
         <source>Ce dossier est archivé : le tarif et l&apos;adresse de facturation ne peuvent plus être modifiés.</source>
-        <target state="translated">Ce dossier est archivé : le tarif et l&apos;adresse de facturation ne peuvent plus être modifiés.</target>
+        <target state="translated">هذا الملف مؤرشف: لم يعد ممكنًا تعديل سعر الجلسة وعنوان الفوترة.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/patients/pages/patient-form.page.ts</context>
           <context context-type="linenumber">808</context>
@@ -36088,7 +36088,7 @@
       </trans-unit>
       <trans-unit id="patients.billing.saveError" datatype="html">
         <source>Le tarif et l&apos;adresse de facturation n&apos;ont pas été enregistrés. Réessayez.</source>
-        <target state="translated">Le tarif et l&apos;adresse de facturation n&apos;ont pas été enregistrés. Réessayez.</target>
+        <target state="translated">لم يُحفظ سعر الجلسة وعنوان الفوترة. يُرجى إعادة المحاولة.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/patients/pages/patient-form.page.ts</context>
           <context context-type="linenumber">810</context>
@@ -36097,7 +36097,7 @@
       </trans-unit>
       <trans-unit id="patients.field.rate" datatype="html">
         <source>Tarif de la séance</source>
-        <target state="translated">Tarif de la séance</target>
+        <target state="translated">سعر الجلسة</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/patients/ui/patient-labels.ts</context>
           <context context-type="linenumber">127</context>
@@ -36106,7 +36106,7 @@
       </trans-unit>
       <trans-unit id="patients.field.billingAddress" datatype="html">
         <source>Adresse de facturation</source>
-        <target state="translated">Adresse de facturation</target>
+        <target state="translated">عنوان الفوترة</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/patients/ui/patient-labels.ts</context>
           <context context-type="linenumber">129</context>
@@ -36115,7 +36115,7 @@
       </trans-unit>
       <trans-unit id="patients.field.thirdPartyName" datatype="html">
         <source>Destinataire tiers</source>
-        <target state="translated">Destinataire tiers</target>
+        <target state="translated">طرف ثالث مستلِم</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/patients/ui/patient-labels.ts</context>
           <context context-type="linenumber">131</context>
@@ -36124,7 +36124,7 @@
       </trans-unit>
       <trans-unit id="patients.field.thirdPartyAddress" datatype="html">
         <source>Adresse du destinataire tiers</source>
-        <target state="translated">Adresse du destinataire tiers</target>
+        <target state="translated">عنوان الطرف الثالث المستلِم</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/patients/ui/patient-labels.ts</context>
           <context context-type="linenumber">133</context>

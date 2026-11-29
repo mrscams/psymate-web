@@ -462,6 +462,7 @@
                       fid('billing.rate') +
                       '-hint ' +
                       (legacyFee() ? fid('billing.rate') + '-legacy ' : '') +
+                      (billingProfileState() ? 'billing-profile-state ' : '') +
                       fid('billing.rate') +
                       '-error'
                     "
@@ -544,15 +545,17 @@
             <!-- Profil de facturation (fiche 38, maquette facturation/06) : adresse et tiers. -->
             <div class="billing-fields">
               @if (billingProfileState(); as state) {
+                <!-- Décrit aussi le tarif, inactif tant que le profil n'est pas lu (aria-describedby). -->
                 @if (state === 'error') {
                   <pm-state
+                    id="billing-profile-state"
                     kind="error"
                     compact
                     [title]="billingProfileError"
                     [action]="billingProfileRetry"
                   />
                 } @else {
-                  <pm-state kind="loading" [lines]="3" compact />
+                  <pm-state id="billing-profile-state" kind="loading" [lines]="3" compact />
                 }
               } @else {
                 <div class="f full">
@@ -611,7 +614,7 @@
             </div>
 
             <!-- Ligne « Facturation » : seul montant de facturation hors du module (fiche 38). -->
-            <div class="billing-line">
+            <div class="billing-line" role="group" aria-labelledby="billing-line-title">
               <svg class="doc-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                 <path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2z" />
                 <path d="M9 8.5h6M9 12h6M9 15.5h4" />
