@@ -35956,6 +35956,740 @@
         </context-group>
         <note priority="1" from="description">Barre de sélection, lot trop grand (proposé)</note>
       </trans-unit>
+      <trans-unit id="billing.payments.title" datatype="html">
+        <source> Paiements </source>
+        <target state="translated"> المدفوعات </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/payments.page.html</context>
+          <context context-type="linenumber">30,34</context>
+        </context-group>
+        <note priority="1" from="description">Titre caché du journal des paiements</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.pager.label" datatype="html">
+        <source>Pages du journal des paiements</source>
+        <target state="translated">صفحات سجل المدفوعات</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/payments.page.html</context>
+          <context context-type="linenumber">86,88</context>
+        </context-group>
+        <note priority="1" from="description">Étiquette de la pagination du journal des paiements</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.footer.shown" datatype="html">
+        <source>{VAR_PLURAL, plural, =1 {1 paiement affiché} other {<x id="INTERPOLATION"/> paiements affichés}}</source>
+        <target state="translated">{VAR_PLURAL, plural, other {المدفوعات المعروضة: <x id="INTERPOLATION"/>}}</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/payments.page.html</context>
+          <context context-type="linenumber">95,101</context>
+        </context-group>
+        <note priority="1" from="description">Pied du journal des paiements (fiche 37 : sans « sur m »)</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.pager.previous" datatype="html">
+        <source>Précédent</source>
+        <target state="translated">السابق</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/payments.page.html</context>
+          <context context-type="linenumber">110,113</context>
+        </context-group>
+        <note priority="1" from="description">Page précédente du journal des paiements</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.pager.next" datatype="html">
+        <source>Suivant</source>
+        <target state="translated">التالي</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/payments.page.html</context>
+          <context context-type="linenumber">121,124</context>
+        </context-group>
+        <note priority="1" from="description">Page suivante du journal des paiements</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.cancelTitle" datatype="html">
+        <source>Annuler ce paiement de <x id="amount" equiv-text="amount"/> ?</source>
+        <target state="translated">إلغاء هذه الدفعة البالغة <x id="amount" equiv-text="amount"/>؟</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/payments.page.ts</context>
+          <context context-type="linenumber">184</context>
+        </context-group>
+        <note priority="1" from="description">Confirmation avant d&apos;annuler un paiement du journal (fiche 37)</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.cancelBody" datatype="html">
+        <source>Il restera visible, barré, dans le journal, et ne comptera plus dans les totaux.</source>
+        <target state="translated">ستبقى ظاهرة في السجل مشطوبًا عليها، ولن تُحتسب بعد ذلك في المجاميع.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/payments.page.ts</context>
+          <context context-type="linenumber">185</context>
+        </context-group>
+        <note priority="1" from="description">Explication de la confirmation d&apos;annulation d&apos;un paiement du journal</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.cancelConfirm" datatype="html">
+        <source>Annuler le paiement</source>
+        <target state="translated">إلغاء الدفعة</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/payments.page.ts</context>
+          <context context-type="linenumber">186</context>
+        </context-group>
+        <note priority="1" from="description">Bouton de la confirmation d&apos;annulation d&apos;un paiement du journal</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.cancelKeep" datatype="html">
+        <source>Garder le paiement</source>
+        <target state="translated">الإبقاء على الدفعة</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/payments.page.ts</context>
+          <context context-type="linenumber">187</context>
+        </context-group>
+        <note priority="1" from="description">Bouton qui renonce à annuler un paiement du journal</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.export.from" datatype="html">
+        <source>Du</source>
+        <target state="translated">من</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/export-dialog.component.html</context>
+          <context context-type="linenumber">17,21</context>
+        </context-group>
+        <note priority="1" from="description">Champ Du du dialogue d&apos;export (fiche 37)</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.export.to" datatype="html">
+        <source>Au</source>
+        <target state="translated">إلى</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/export-dialog.component.html</context>
+          <context context-type="linenumber">36,40</context>
+        </context-group>
+        <note priority="1" from="description">Champ Au du dialogue d&apos;export (fiche 37)</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.export.format" datatype="html">
+        <source> Format </source>
+        <target state="translated"> الصيغة </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/export-dialog.component.html</context>
+          <context context-type="linenumber">60,62</context>
+        </context-group>
+        <note priority="1" from="description">Choix du format du dialogue d&apos;export (fiche 37)</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.export.csv" datatype="html">
+        <source> Tableur (CSV) </source>
+        <target state="translated"> جدول بيانات (CSV) </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/export-dialog.component.html</context>
+          <context context-type="linenumber">70,74</context>
+        </context-group>
+        <note priority="1" from="description">Format d&apos;export du journal (fiche 37)</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.export.pdf" datatype="html">
+        <source> PDF </source>
+        <target state="translated"> PDF </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/export-dialog.component.html</context>
+          <context context-type="linenumber">79,84</context>
+        </context-group>
+        <note priority="1" from="description">Format d&apos;export du journal (fiche 37)</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.export.identity" datatype="html">
+        <source> Identité des patients </source>
+        <target state="translated"> هوية المرضى </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/export-dialog.component.html</context>
+          <context context-type="linenumber">91,93</context>
+        </context-group>
+        <note priority="1" from="description">Choix de l&apos;identité du dialogue d&apos;export (fiche 37)</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.export.number" datatype="html">
+        <source>Numéro de facture seulement</source>
+        <target state="translated">رقم الفاتورة فقط</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/export-dialog.component.html</context>
+          <context context-type="linenumber">106,111</context>
+        </context-group>
+        <note priority="1" from="description">Carte d&apos;identité de l&apos;export, numéro seul (fiche 37)</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.export.numberHint" datatype="html">
+        <source>Aucun nom dans le fichier. Le numéro renvoie à la facture, que vous conservez.</source>
+        <target state="translated">لا يرد أي اسم في الملف. يحيل الرقم إلى الفاتورة التي تحتفظ بها.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/export-dialog.component.html</context>
+          <context context-type="linenumber">112,115</context>
+        </context-group>
+        <note priority="1" from="description">Description de la carte numéro seul (fiche 37)</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.export.name" datatype="html">
+        <source>Nom complet</source>
+        <target state="translated">الاسم الكامل</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/export-dialog.component.html</context>
+          <context context-type="linenumber">126,131</context>
+        </context-group>
+        <note priority="1" from="description">Carte d&apos;identité de l&apos;export, nom complet (fiche 37)</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.export.nameHint" datatype="html">
+        <source>À réserver à un destinataire tenu au secret.</source>
+        <target state="translated">يُخصَّص لمتلقٍّ ملزَم بالسرّ المهني.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/export-dialog.component.html</context>
+          <context context-type="linenumber">132,138</context>
+        </context-group>
+        <note priority="1" from="description">Description de la carte nom complet (fiche 37)</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.export.cancel" datatype="html">
+        <source> Annuler </source>
+        <target state="translated"> إلغاء </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/export-dialog.component.html</context>
+          <context context-type="linenumber">145,148</context>
+        </context-group>
+        <note priority="1" from="description">Bouton annuler du dialogue d&apos;export</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.export.confirm" datatype="html">
+        <source>Exporter</source>
+        <target state="translated">تصدير</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/export-dialog.component.html</context>
+          <context context-type="linenumber">152,156</context>
+        </context-group>
+        <note priority="1" from="description">Bouton du dialogue d&apos;export du journal (fiche 37)</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.export.title" datatype="html">
+        <source>Exporter le journal</source>
+        <target state="translated">تصدير السجل</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/export-dialog.component.ts</context>
+          <context context-type="linenumber">82</context>
+        </context-group>
+        <note priority="1" from="description">Titre du dialogue d&apos;export du journal (fiche 37)</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.export.close" datatype="html">
+        <source>Fermer</source>
+        <target state="translated">إغلاق</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/export-dialog.component.ts</context>
+          <context context-type="linenumber">83</context>
+        </context-group>
+        <note priority="1" from="description">Croix de fermeture du dialogue d&apos;export du journal</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.export.error.order" datatype="html">
+        <source>La date de fin précède la date de début.</source>
+        <target state="translated">تاريخ النهاية يسبق تاريخ البداية.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/export-dialog.component.ts</context>
+          <context context-type="linenumber">119</context>
+        </context-group>
+        <note priority="1" from="description">Erreur sous Au, fin avant le début (proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.export.error.year" datatype="html">
+        <source>Un an au plus par export : choisissez une date de fin plus proche.</source>
+        <target state="translated">سنة واحدة على الأكثر لكل تصدير: يُرجى اختيار تاريخ نهاية أقرب.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/export-dialog.component.ts</context>
+          <context context-type="linenumber">122</context>
+        </context-group>
+        <note priority="1" from="description">Erreur sous Au, période de plus d&apos;un an (fiche 37)</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.scope.month" datatype="html">
+        <source>Mois</source>
+        <target state="translated">شهر</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/payments-labels.ts</context>
+          <context context-type="linenumber">13</context>
+        </context-group>
+        <note priority="1" from="description">Étendue de la période du journal des paiements (fiche 37)</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.scope.quarter" datatype="html">
+        <source>Trimestre</source>
+        <target state="translated">ربع سنة</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/payments-labels.ts</context>
+          <context context-type="linenumber">14</context>
+        </context-group>
+        <note priority="1" from="description">Étendue de la période du journal des paiements (fiche 37)</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.scope.year" datatype="html">
+        <source>Année</source>
+        <target state="translated">سنة</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/payments-labels.ts</context>
+          <context context-type="linenumber">15</context>
+        </context-group>
+        <note priority="1" from="description">Étendue de la période du journal des paiements (fiche 37)</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.mode.all" datatype="html">
+        <source>Tous</source>
+        <target state="translated">الكل</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/payments-labels.ts</context>
+          <context context-type="linenumber">18</context>
+        </context-group>
+        <note priority="1" from="description">Filtre de mode du journal des paiements, tous les modes (fiche 37)</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.previous.month" datatype="html">
+        <source>Mois précédent</source>
+        <target state="translated">الشهر السابق</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/payments-labels.ts</context>
+          <context context-type="linenumber">23</context>
+        </context-group>
+        <note priority="1" from="description">Flèche de la période du journal des paiements (fiche 37)</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.next.month" datatype="html">
+        <source>Mois suivant</source>
+        <target state="translated">الشهر التالي</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/payments-labels.ts</context>
+          <context context-type="linenumber">24</context>
+        </context-group>
+        <note priority="1" from="description">Flèche de la période du journal des paiements (fiche 37)</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.previous.quarter" datatype="html">
+        <source>Trimestre précédent</source>
+        <target state="translated">الربع السابق</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/payments-labels.ts</context>
+          <context context-type="linenumber">27</context>
+        </context-group>
+        <note priority="1" from="description">Flèche de la période du journal des paiements (maquette 05)</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.next.quarter" datatype="html">
+        <source>Trimestre suivant</source>
+        <target state="translated">الربع التالي</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/payments-labels.ts</context>
+          <context context-type="linenumber">28</context>
+        </context-group>
+        <note priority="1" from="description">Flèche de la période du journal des paiements (maquette 05)</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.previous.year" datatype="html">
+        <source>Année précédente</source>
+        <target state="translated">السنة السابقة</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/payments-labels.ts</context>
+          <context context-type="linenumber">31</context>
+        </context-group>
+        <note priority="1" from="description">Flèche de la période du journal des paiements (maquette 05)</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.next.year" datatype="html">
+        <source>Année suivante</source>
+        <target state="translated">السنة التالية</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/payments-labels.ts</context>
+          <context context-type="linenumber">32</context>
+        </context-group>
+        <note priority="1" from="description">Flèche de la période du journal des paiements (maquette 05)</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.quarter.1" datatype="html">
+        <source>1ᵉʳ trimestre <x id="year" equiv-text="year"/></source>
+        <target state="translated">الربع الأول <x id="year" equiv-text="year"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/payments-labels.ts</context>
+          <context context-type="linenumber">45</context>
+        </context-group>
+        <note priority="1" from="description">Libellé du premier trimestre (journal des paiements)</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.quarter.2" datatype="html">
+        <source>2ᵉ trimestre <x id="year" equiv-text="year"/></source>
+        <target state="translated">الربع الثاني <x id="year" equiv-text="year"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/payments-labels.ts</context>
+          <context context-type="linenumber">47</context>
+        </context-group>
+        <note priority="1" from="description">Libellé du deuxième trimestre (journal des paiements)</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.quarter.3" datatype="html">
+        <source>3ᵉ trimestre <x id="year" equiv-text="year"/></source>
+        <target state="translated">الربع الثالث <x id="year" equiv-text="year"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/payments-labels.ts</context>
+          <context context-type="linenumber">49</context>
+        </context-group>
+        <note priority="1" from="description">Libellé du troisième trimestre (journal des paiements)</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.quarter.4" datatype="html">
+        <source>4ᵉ trimestre <x id="year" equiv-text="year"/></source>
+        <target state="translated">الربع الرابع <x id="year" equiv-text="year"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/payments-labels.ts</context>
+          <context context-type="linenumber">51</context>
+        </context-group>
+        <note priority="1" from="description">Libellé du quatrième trimestre (maquette 05, 4ᵉ trimestre 2026)</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.collectedIn" datatype="html">
+        <source>Encaissé en <x id="period" equiv-text="period"/></source>
+        <target state="translated">المحصَّل في <x id="period" equiv-text="period"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/payments-labels.ts</context>
+          <context context-type="linenumber">84</context>
+        </context-group>
+        <note priority="1" from="description">Titre du résumé du journal des paiements (fiche 37)</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.empty.transfer" datatype="html">
+        <source>Aucun paiement par virement sur cette période</source>
+        <target state="translated">لا توجد دفعات بتحويل بنكي في هذه الفترة</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/payments-labels.ts</context>
+          <context context-type="linenumber">91</context>
+        </context-group>
+        <note priority="1" from="description">Vide du journal sous filtre de mode, virement (proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.empty.cheque" datatype="html">
+        <source>Aucun paiement par chèque sur cette période</source>
+        <target state="translated">لا توجد دفعات بشيك في هذه الفترة</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/payments-labels.ts</context>
+          <context context-type="linenumber">93</context>
+        </context-group>
+        <note priority="1" from="description">Vide du journal sous filtre de mode, chèque (fiche 37)</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.empty.cash" datatype="html">
+        <source>Aucun paiement en espèces sur cette période</source>
+        <target state="translated">لا توجد دفعات نقدية في هذه الفترة</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/payments-labels.ts</context>
+          <context context-type="linenumber">95</context>
+        </context-group>
+        <note priority="1" from="description">Vide du journal sous filtre de mode, espèces (proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.empty.card" datatype="html">
+        <source>Aucun paiement par carte sur cette période</source>
+        <target state="translated">لا توجد دفعات ببطاقة في هذه الفترة</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/payments-labels.ts</context>
+          <context context-type="linenumber">97</context>
+        </context-group>
+        <note priority="1" from="description">Vide du journal sous filtre de mode, carte (proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.empty.other" datatype="html">
+        <source>Aucun paiement d&apos;un autre mode sur cette période</source>
+        <target state="translated">لا توجد دفعات بطريقة أخرى في هذه الفترة</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/payments-labels.ts</context>
+          <context context-type="linenumber">99</context>
+        </context-group>
+        <note priority="1" from="description">Vide du journal sous filtre de mode, autre mode (proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.error.title" datatype="html">
+        <source>Les paiements n&apos;ont pas pu être chargés</source>
+        <target state="translated">تعذّر تحميل المدفوعات</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/payments-labels.ts</context>
+          <context context-type="linenumber">104</context>
+        </context-group>
+        <note priority="1" from="description">Erreur du journal des paiements (proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.empty.period" datatype="html">
+        <source>Aucun paiement sur cette période</source>
+        <target state="translated">لا توجد دفعات في هذه الفترة</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/payments-labels.ts</context>
+          <context context-type="linenumber">105</context>
+        </context-group>
+        <note priority="1" from="description">Vide du journal des paiements (fiche 37)</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.empty.allModes" datatype="html">
+        <source>Tous les modes</source>
+        <target state="translated">كل طرق الدفع</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/payments-labels.ts</context>
+          <context context-type="linenumber">106</context>
+        </context-group>
+        <note priority="1" from="description">Action du vide sous filtre de mode (fiche 37)</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.export" datatype="html">
+        <source>Exporter le journal</source>
+        <target state="translated">تصدير السجل</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/payments-labels.ts</context>
+          <context context-type="linenumber">107</context>
+        </context-group>
+        <note priority="1" from="description">Bouton d&apos;export du journal des paiements (fiche 37)</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.exportFailed" datatype="html">
+        <source>Le journal n&apos;a pas pu être exporté.</source>
+        <target state="translated">تعذّر تصدير السجل.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/payments-labels.ts</context>
+          <context context-type="linenumber">108</context>
+        </context-group>
+        <note priority="1" from="description">Toast, export du journal impossible (fiche 37)</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.receiptFailed" datatype="html">
+        <source>Le reçu n&apos;a pas pu être téléchargé. Réessayez.</source>
+        <target state="translated">تعذّر تنزيل الإيصال. يُرجى المحاولة مجددًا.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/payments-labels.ts</context>
+          <context context-type="linenumber">109</context>
+        </context-group>
+        <note priority="1" from="description">Avertissement, reçu d&apos;un paiement non téléchargé (journal)</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.notCancellable" datatype="html">
+        <source>Ce paiement ne peut plus être annulé : un avoir a été émis sur cette facture.</source>
+        <target state="translated">لم يعد بالإمكان إلغاء هذه الدفعة: صدر إشعار دائن على هذه الفاتورة.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/payments-labels.ts</context>
+          <context context-type="linenumber">110</context>
+        </context-group>
+        <note priority="1" from="description">Avertissement du journal, paiement non annulable (409 PAYMENT_NOT_CANCELLABLE, proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.notFound" datatype="html">
+        <source>Ce paiement n&apos;existe plus. Le journal a été relu.</source>
+        <target state="translated">هذه الدفعة لم تعد موجودة. أُعيد تحميل السجل.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/payments-labels.ts</context>
+          <context context-type="linenumber">111</context>
+        </context-group>
+        <note priority="1" from="description">Avertissement du journal, paiement introuvable (404 PAYMENT_NOT_FOUND, proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.cancelFailed" datatype="html">
+        <source>Le paiement n&apos;a pas pu être annulé. Réessayez.</source>
+        <target state="translated">تعذّر إلغاء الدفعة. يُرجى المحاولة مجددًا.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/payments-labels.ts</context>
+          <context context-type="linenumber">112</context>
+        </context-group>
+        <note priority="1" from="description">Avertissement du journal, annulation refusée (proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.warning" datatype="html">
+        <source>Avertissement</source>
+        <target state="translated">تنبيه</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/payments-labels.ts</context>
+          <context context-type="linenumber">113</context>
+        </context-group>
+        <note priority="1" from="description">Mot du niveau avertissement (journal des paiements)</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.count" datatype="html">
+        <source>{VAR_PLURAL, plural, =0 {0 paiement} =1 {1 paiement} other {<x id="INTERPOLATION"/> paiements}}</source>
+        <target state="translated">{VAR_PLURAL, plural, =0 {لا دفعات} =1 {دفعة واحدة} other {عدد الدفعات: <x id="INTERPOLATION"/>}}</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/payments-summary.component.html</context>
+          <context context-type="linenumber">8,14</context>
+        </context-group>
+        <note priority="1" from="description">Résumé du journal : nombre de paiements (maquette 05)</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.refunds" datatype="html">
+        <source>{VAR_PLURAL, plural, =1 {1 remboursement déduit} other {<x id="INTERPOLATION"/> remboursements déduits}}</source>
+        <target state="translated">{VAR_PLURAL, plural, =1 {مخصوم منه استرداد واحد} other {عدد المبالغ المستردّة المخصومة: <x id="INTERPOLATION"/>}}</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/payments-summary.component.html</context>
+          <context context-type="linenumber">19,25</context>
+        </context-group>
+        <note priority="1" from="description">Résumé du journal : remboursements déduits (fiche 37)</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.byMode" datatype="html">
+        <source>Répartition par mode</source>
+        <target state="translated">التوزيع حسب طريقة الدفع</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/payments-summary.component.html</context>
+          <context context-type="linenumber">31,32</context>
+        </context-group>
+        <note priority="1" from="description">Nom de la liste de répartition par mode (proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.col.received" datatype="html">
+        <source> Reçu le </source>
+        <target state="translated"> تاريخ الاستلام </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/payments-table.component.html</context>
+          <context context-type="linenumber">9,14</context>
+        </context-group>
+        <note priority="1" from="description">Colonne du journal des paiements (fiche 37)</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.col.patient" datatype="html">
+        <source> Patient </source>
+        <target state="translated"> المريض </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/payments-table.component.html</context>
+          <context context-type="linenumber">16,20</context>
+        </context-group>
+        <note priority="1" from="description">Colonne du journal des paiements (fiche 37)</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.col.invoice" datatype="html">
+        <source> Facture </source>
+        <target state="translated"> الفاتورة </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/payments-table.component.html</context>
+          <context context-type="linenumber">22,24</context>
+        </context-group>
+        <note priority="1" from="description">Colonne du journal des paiements (fiche 37)</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.col.mode" datatype="html">
+        <source> Mode </source>
+        <target state="translated"> الطريقة </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/payments-table.component.html</context>
+          <context context-type="linenumber">25,29</context>
+        </context-group>
+        <note priority="1" from="description">Colonne du journal des paiements (fiche 37)</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.col.reference" datatype="html">
+        <source> Référence </source>
+        <target state="translated"> المرجع </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/payments-table.component.html</context>
+          <context context-type="linenumber">31,36</context>
+        </context-group>
+        <note priority="1" from="description">Colonne du journal des paiements (fiche 37)</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.col.amount" datatype="html">
+        <source> Montant </source>
+        <target state="translated"> المبلغ </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/payments-table.component.html</context>
+          <context context-type="linenumber">38,42</context>
+        </context-group>
+        <note priority="1" from="description">Colonne du journal des paiements (fiche 37)</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.col.actions" datatype="html">
+        <source>Actions</source>
+        <target state="translated">الإجراءات</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/payments-table.component.html</context>
+          <context context-type="linenumber">44,50</context>
+        </context-group>
+        <note priority="1" from="description">Colonne des actions du journal des paiements</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.refund" datatype="html">
+        <source>remboursement</source>
+        <target state="translated">استرداد</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/payments-table.component.html</context>
+          <context context-type="linenumber">73,76</context>
+        </context-group>
+        <note priority="1" from="description">Ligne du journal : remboursement d&apos;un avoir (fiche 37)</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.partial" datatype="html">
+        <source>partiel</source>
+        <target state="translated">جزئي</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/payments-table.component.html</context>
+          <context context-type="linenumber">81,85</context>
+        </context-group>
+        <note priority="1" from="description">Ligne du journal : paiement partiel (fiche 37)</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.cancelled" datatype="html">
+        <source>annulé</source>
+        <target state="translated">ملغى</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/payments-table.component.html</context>
+          <context context-type="linenumber">92,98</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/payments-table.component.html</context>
+          <context context-type="linenumber">211,216</context>
+        </context-group>
+        <note priority="1" from="description">Ligne du journal : paiement annulé (fiche 37, lu et
+                  écrit)</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.menu.open" datatype="html">
+        <source>Ouvrir la facture</source>
+        <target state="translated">فتح الفاتورة</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/payments-table.component.html</context>
+          <context context-type="linenumber">157,161</context>
+        </context-group>
+        <note priority="1" from="description">Entrée du menu d&apos;une ligne du journal (fiche 37)</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.menu.cancel" datatype="html">
+        <source>Annuler le paiement</source>
+        <target state="translated">إلغاء الدفعة</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/payments-table.component.html</context>
+          <context context-type="linenumber">169,173</context>
+        </context-group>
+        <note priority="1" from="description">Entrée du menu d&apos;une ligne du journal (fiche 37)</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.total" datatype="html">
+        <source> Total de la période </source>
+        <target state="translated"> إجمالي الفترة </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/payments-table.component.html</context>
+          <context context-type="linenumber">186,189</context>
+        </context-group>
+        <note priority="1" from="description">Pied du tableau du journal des paiements (fiche 37)</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.receipt" datatype="html">
+        <source>Télécharger le reçu</source>
+        <target state="translated">تنزيل الإيصال</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/payments-table.component.ts</context>
+          <context context-type="linenumber">69</context>
+        </context-group>
+        <note priority="1" from="description">Infobulle de l&apos;action de ligne « Télécharger le reçu » (fiche 37)</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.moreRow" datatype="html">
+        <source>Plus</source>
+        <target state="translated">المزيد</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/payments-table.component.ts</context>
+          <context context-type="linenumber">70</context>
+        </context-group>
+        <note priority="1" from="description">Infobulle du menu d&apos;une ligne du journal (maquette 05)</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.receiptLabel" datatype="html">
+        <source>Télécharger le reçu : <x id="number" equiv-text="row.payment.invoiceNumber"/>, <x id="date" equiv-text="row.date"/></source>
+        <target state="translated">تنزيل الإيصال: <x id="number" equiv-text="row.payment.invoiceNumber"/>، <x id="date" equiv-text="row.date"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/payments-table.component.ts</context>
+          <context context-type="linenumber">73</context>
+        </context-group>
+        <note priority="1" from="description">Nom accessible de « Télécharger le reçu » sur une ligne du journal</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.moreLabel" datatype="html">
+        <source>Plus d&apos;actions sur le paiement <x id="number" equiv-text="row.payment.invoiceNumber"/> du <x id="date" equiv-text="row.date"/></source>
+        <target state="translated">مزيد من الإجراءات على الدفعة <x id="number" equiv-text="row.payment.invoiceNumber"/> بتاريخ <x id="date" equiv-text="row.date"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/payments-table.component.ts</context>
+          <context context-type="linenumber">77</context>
+        </context-group>
+        <note priority="1" from="description">Nom accessible du menu d&apos;une ligne du journal</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.minus" datatype="html">
+        <source>moins <x id="amount" equiv-text="formatAmount(-shown, locale)"/></source>
+        <target state="translated">ناقص <x id="amount" equiv-text="formatAmount(-shown, locale)"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/payments-table.component.ts</context>
+          <context context-type="linenumber">96</context>
+        </context-group>
+        <note priority="1" from="description">Lecture d&apos;un remboursement dans le journal (montant négatif)</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.group.period" datatype="html">
+        <source>Période</source>
+        <target state="translated">الفترة</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/payments-toolbar.component.html</context>
+          <context context-type="linenumber">7,8</context>
+        </context-group>
+        <note priority="1" from="description">Étiquette du groupe de la période du journal (maquette 05)</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.group.scope" datatype="html">
+        <source>Étendue</source>
+        <target state="translated">النطاق</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/payments-toolbar.component.html</context>
+          <context context-type="linenumber">61,62</context>
+        </context-group>
+        <note priority="1" from="description">Étiquette du groupe de l&apos;étendue du journal (maquette 05)</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.group.mode" datatype="html">
+        <source>Mode de paiement</source>
+        <target state="translated">طريقة الدفع</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/payments-toolbar.component.html</context>
+          <context context-type="linenumber">79,81</context>
+        </context-group>
+        <note priority="1" from="description">Étiquette du groupe des modes du journal (maquette 05)</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.modeField" datatype="html">
+        <source>Mode de paiement</source>
+        <target state="translated">طريقة الدفع</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/payments-toolbar.component.html</context>
+          <context context-type="linenumber">99,102</context>
+        </context-group>
+        <note priority="1" from="description">Liste des modes du journal sous 600 px (maquette 05)</note>
+      </trans-unit>
+      <trans-unit id="billing.payments.more" datatype="html">
+        <source>Plus d&apos;actions</source>
+        <target state="translated">مزيد من الإجراءات</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/payments/payments-toolbar.component.ts</context>
+          <context context-type="linenumber">74</context>
+        </context-group>
+        <note priority="1" from="description">Menu de la page des paiements sous 600 px (maquette 05)</note>
+      </trans-unit>
     </body>
   </file>
 </xliff>

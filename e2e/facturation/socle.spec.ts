@@ -49,8 +49,10 @@ test('M15-14 : le carreau « Facture » ouvre /facturation et porte aria-current
     // jusqu'à leurs écrans.
     if (/^\/api\/me\/billing-(settings|services)$/.test(path)) return;
     if (/^\/api\/(invoices|billing\/summary)$/.test(path)) return;
-    // « À facturer » lit ses séances depuis M15-19 (fiche 34).
+    // « À facturer » lit ses séances depuis M15-19 (fiche 34), Paiements son journal depuis M15-20
+    // (fiche 37).
     if (/^\/api\/billing\/billable-sessions$/.test(path)) return;
+    if (/^\/api\/payments$/.test(path)) return;
     if (/^\/api\/(billing|invoices|payments|me\/billing)/.test(path)) billingCalls.push(path);
   });
   await signIn(page, account);
@@ -113,8 +115,8 @@ test('M15-14 : le carreau « Facture » ouvre /facturation et porte aria-current
     await expect(page).toHaveURL(url);
     await expect(page).toHaveTitle(title);
     await expect(h.tab(name)).toHaveAttribute('aria-current', 'page');
-    // Réglages (M15-15) affiche son formulaire, Factures (M15-16) et À facturer (M15-19) leur
-    // état vide ; Paiements, son état chargement.
+    // Réglages (M15-15) affiche son formulaire, Factures (M15-16), À facturer (M15-19) et
+    // Paiements (M15-20) leur état vide.
     const content =
       pageTag === 'pm-billing-settings-page'
         ? `${pageTag} form`
@@ -122,7 +124,7 @@ test('M15-14 : le carreau « Facture » ouvre /facturation et porte aria-current
           ? `${pageTag} .list pm-state [role="status"]`
           : pageTag === 'pm-billable-page'
             ? `${pageTag} .main pm-state .empty`
-            : `${pageTag} [aria-busy="true"]`;
+            : `${pageTag} .journal pm-state .empty`;
     await expect(page.locator(content)).toBeVisible();
     await expect(tile).toHaveAttribute('aria-current', 'page');
     // Sur Réglages, pas de « Nouvelle facture » (fiche 33).

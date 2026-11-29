@@ -1,0 +1,126 @@
+// Maquette facturation/05 `.panel.sum` : carte en deux parties, 300 px de total puis la
+// répartition ; barres `primary` sur `surface-sunken`, rayon pilule, 8 px de haut, parties du côté
+// de début (design/arabe.md : pas un graphique temporel). Propriétés logiques seulement.
+:host {
+  display: block;
+  margin-block-end: 16px;
+}
+
+.panel {
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  background: var(--surface-raised);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--text-primary) 5%, transparent);
+}
+
+.sum {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  color: var(--text-primary);
+  font: 400 14px/20px var(--font-ui);
+
+  &.solo {
+    display: block;
+
+    .kpi {
+      border-inline-end: 0;
+    }
+  }
+}
+
+.kpi {
+  padding: 14px 18px;
+  border-inline-end: 1px solid var(--border-subtle);
+
+  p,
+  h2 {
+    margin: 0;
+  }
+
+  .lbl {
+    color: var(--text-secondary);
+    font: 400 12px/16px var(--font-ui);
+  }
+
+  .val {
+    margin-block-start: 2px;
+    font: 600 24px/32px var(--font-ui);
+    font-variant-numeric: tabular-nums;
+    text-align: start;
+  }
+
+  .ctx {
+    margin-block-start: 2px;
+    color: var(--text-secondary);
+    font-size: 12px;
+    line-height: 16px;
+  }
+}
+
+.by {
+  padding: 14px 18px;
+}
+
+.bars {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.b {
+  display: grid;
+  grid-template-columns: 90px minmax(0, 1fr) 96px;
+  gap: 12px;
+  align-items: center;
+}
+
+.mode {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.noicon {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+}
+
+.track {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--surface-sunken);
+
+  i {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--primary);
+  }
+}
+
+.num {
+  text-align: end;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 600px) {
+  :host {
+    margin-block-end: 12px;
+  }
+
+  .sum {
+    display: block;
+  }
+
+  .kpi {
+    border-inline-end: 0;
+  }
+
+  .by {
+    display: none;
+  }
+}

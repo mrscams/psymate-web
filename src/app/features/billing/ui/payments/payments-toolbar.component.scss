@@ -1,0 +1,186 @@
+// Maquette facturation/05 `.quick` : trois groupes segmentés (période, étendue, mode) puis
+// « Exporter le journal » à contour, au bout de la ligne. Propriétés logiques seulement
+// (design/arabe.md).
+@use '../settings/fields';
+
+:host {
+  display: block;
+  margin-block-end: 14px;
+}
+
+.quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  color: var(--text-primary);
+  font: 400 14px/20px var(--font-ui);
+}
+
+.period-row {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+.ic {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+// Groupe segmenté (maquette `.seg`) : boutons de 26 px ; le bouton pressé en primary-tint.
+.seg {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  background: var(--surface-raised);
+
+  button,
+  .current {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 26px;
+    box-sizing: border-box;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--text-secondary);
+    font: 500 14px/1 var(--font-ui);
+    white-space: nowrap;
+  }
+
+  button {
+    cursor: pointer;
+
+    &:hover {
+      color: var(--text-primary);
+    }
+  }
+
+  button[aria-pressed='true'],
+  .current {
+    background: var(--primary-tint);
+    color: var(--primary-hover);
+    font-weight: 600;
+  }
+}
+
+// Bouton à contour (maquette `.btn.outline`), icône de téléchargement devant le libellé.
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 32px;
+  box-sizing: border-box;
+  padding: 0 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface-raised);
+  color: var(--text-primary);
+  font: 600 14px/1 var(--font-ui);
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--surface-sunken);
+  }
+}
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+
+  &:hover,
+  &[aria-expanded='true'] {
+    background: var(--surface-sunken);
+    color: var(--text-primary);
+  }
+
+  .ic {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.menu-ic {
+  width: 18px;
+  height: 18px;
+  margin-inline-end: 8px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: middle;
+}
+
+// Liste « Mode de paiement » (sous 600 px seulement), champ à contour de la maquette `.mf`.
+.mf select {
+  appearance: none;
+  cursor: pointer;
+}
+
+.narrow {
+  display: none;
+}
+
+// Sous 600 px (maquette 05, cadres mobiles) : période et étendue sur toute la largeur, modes dans
+// une liste, export dans le menu « Plus d'actions ».
+@media (max-width: 600px) {
+  .quick {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .wide {
+    display: none;
+  }
+
+  .narrow {
+    display: inline-grid;
+  }
+
+  .mf.narrow {
+    display: flex;
+    margin-block: 8px 0;
+  }
+
+  .period-row {
+    display: flex;
+  }
+
+  .seg {
+    display: flex;
+    flex: 1 1 auto;
+
+    .current,
+    &.scope button {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+  }
+}
