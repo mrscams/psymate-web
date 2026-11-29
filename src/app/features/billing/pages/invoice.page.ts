@@ -54,9 +54,6 @@ import { RETRY_LABEL, RETRY_MESSAGE } from '../ui/invoices/invoice-labels';
 import { saveFile } from '../ui/invoices/save-file';
 import { InvoiceSheetComponent } from '../ui/invoice-sheet/invoice-sheet.component';
 
-/** Titre d'onglet de la route (« Facture · PsyMate ») avant la lecture de la facture. */
-const PRODUCT = 'PsyMate';
-
 /**
  * Facture émise ou avoir (fiche 36, maquette facturation/04) : `/facturation/:numero`. Barre de la
  * facture, feuille (le rendu de l'API, en clair dans les trois thèmes) et rail (Règlement,
@@ -119,6 +116,18 @@ export class InvoicePage {
     return 'loading';
   });
 
+  /**
+   * Relecture en échec alors que la facture est affichée (après une écriture, ou « Réessayer ») :
+   * la page garde la dernière facture lue et le dit, avec « Réessayer » (planche 29 : le contenu
+   * précédent n'est jamais vidé).
+   */
+  protected readonly staleError = computed(() => {
+    const state = this.store.invoice();
+    return state.status === 'error' && state.data !== null && this.kind() === null;
+  });
+  protected readonly staleMessage = $localize`:Bandeau d'une facture affichée dont la relecture a échoué (proposé)@@billing.invoice.stale:La facture n'a pas pu être relue : elle peut ne plus être à jour.`;
+  protected readonly retryLabel = RETRY_LABEL;
+
   protected readonly missingTitle = $localize`:État introuvable d'une facture (fiche 36)@@billing.invoice.missing:Cette facture n'existe pas`;
   protected readonly errorTitle = $localize`:Erreur de lecture d'une facture (proposé)@@billing.invoice.error:La facture n'a pas pu être chargée`;
   protected readonly errorMessage = RETRY_MESSAGE;
@@ -146,7 +155,10 @@ export class InvoicePage {
     effect(() => {
       const invoice = this.invoice();
       if (!invoice?.number) return;
-      this.title.setTitle(`${documentTitle(invoice.number, displayStatus(invoice))} · ${PRODUCT}`);
+      const label = documentTitle(invoice.number, displayStatus(invoice));
+      this.title.setTitle(
+        $localize`:Titre d'onglet d'une facture émise lue (fiche 36, « Facture F-2026-0144, payée en partie · PsyMate »)@@billing.invoice.tabTitle:${label}:document: · PsyMate`,
+      );
     });
 
     // `?panneau=` : ouvre le panneau ou le dialogue demandé, une fois la facture lue.
@@ -169,6 +181,11 @@ export class InvoicePage {
         void this.show(panel, invoice);
       });
     });
+  }
+
+  /** « Réessayer » du bandeau de relecture. */
+  protected reload(): void {
+    void this.store.reload();
   }
 
   // --- Actions de la barre et du rail --------------------------------------------------------

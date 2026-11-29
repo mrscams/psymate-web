@@ -62,7 +62,8 @@ export class InvoiceRailComponent {
   readonly receipt = output<InvoicePayment>();
   readonly cancelPayment = output<InvoicePayment>();
 
-  private readonly primary = viewChild<ElementRef<HTMLElement>>('primary');
+  // read: ElementRef : la référence est posée sur un bouton Material (sinon l'instance MatButton).
+  private readonly primary = viewChild('primary', { read: ElementRef });
 
   protected readonly credit = computed(() => isCreditNote(this.invoice()));
   protected readonly canPay = computed(() => canRecordPayment(this.invoice()));
@@ -137,7 +138,7 @@ export class InvoiceRailComponent {
 
   /** Après une écriture : le focus revient à l'action pleine de *Règlement* (fiche 36). */
   focusPrimary(): boolean {
-    const element = this.primary()?.nativeElement;
+    const element = this.primary()?.nativeElement as HTMLElement | undefined;
     if (!element) return false;
     element.focus();
     return true;

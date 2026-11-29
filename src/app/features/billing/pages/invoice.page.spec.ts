@@ -263,6 +263,35 @@ describe('InvoicePage (/facturation/:numero, fiche 36)', () => {
     expect(invoiceApi.byNumber).toHaveBeenCalledTimes(2);
   });
 
+  it('relecture en échec après une écriture : la facture reste affichée, un bandeau le dit, « Réessayer » relit', async () => {
+    const byNumber = vi
+      .fn()
+      .mockResolvedValueOnce(partialFixture())
+      .mockRejectedValueOnce({ status: 0, code: 'NETWORK_ERROR' })
+      .mockResolvedValueOnce(partialFixture());
+    const { el, settle } = await render({ byNumber });
+    expect(el.querySelector('pm-status-banner')).toBeNull();
+    el.querySelector<HTMLButtonElement>('pm-invoice-rail li button')!.click();
+    await settle();
+    [...document.querySelectorAll<HTMLButtonElement>('[mat-menu-item]')]
+      .find((b) => squash(b.textContent) === 'Annuler le paiement')!
+      .click();
+    await settle();
+    expect(byNumber).toHaveBeenCalledTimes(2);
+    // La dernière facture lue reste à l'écran ; le bandeau dit qu'elle peut ne plus être à jour.
+    expect(el.querySelector('pm-invoice-sheet')).not.toBeNull();
+    const banner = el.querySelector('pm-status-banner')!;
+    expect(squash(banner.textContent)).toContain(
+      "La facture n'a pas pu être relue : elle peut ne plus être à jour.",
+    );
+    [...banner.querySelectorAll<HTMLButtonElement>('button')]
+      .find((b) => squash(b.textContent) === 'Réessayer')!
+      .click();
+    await settle();
+    expect(byNumber).toHaveBeenCalledTimes(3);
+    expect(el.querySelector('pm-status-banner')).toBeNull();
+  });
+
   it('facture annulée : ni « Envoyer » ni « Créer un avoir », tampon sur la feuille', async () => {
     const { el } = await render({
       url: '/facturation/F-2026-0138',

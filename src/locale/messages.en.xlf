@@ -34925,6 +34925,24 @@
         </context-group>
         <note priority="1" from="description">Message du dialogue d&apos;envoi, envoi impossible (503 EMAIL_NOT_SENT et autres, proposé)</note>
       </trans-unit>
+      <trans-unit id="billing.invoice.stale" datatype="html">
+        <source>La facture n&apos;a pas pu être relue : elle peut ne plus être à jour.</source>
+        <target state="translated">The invoice could not be reloaded: it may be out of date.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice.page.ts</context>
+          <context context-type="linenumber">128</context>
+        </context-group>
+        <note priority="1" from="description">Bandeau d&apos;une facture affichée dont la relecture a échoué (proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.tabTitle" datatype="html">
+        <source><x id="document" equiv-text="label"/> · PsyMate</source>
+        <target state="translated"><x id="document" equiv-text="label"/> · PsyMate</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice.page.ts</context>
+          <context context-type="linenumber">160</context>
+        </context-group>
+        <note priority="1" from="description">Titre d&apos;onglet d&apos;une facture émise lue (fiche 36, « Facture F-2026-0144, payée en partie · PsyMate »)</note>
+      </trans-unit>
     </body>
   </file>
 </xliff>

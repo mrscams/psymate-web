@@ -231,7 +231,7 @@ test('M15-18 fiche 36 critère 7 : avoir partiel sur une ligne : numéro AV-…,
   await expect.poll(async () => (await billableIds(request, patient)).length).toBe(2);
   const created = await draftFromSessions(request, patient, [first, second]);
   const invoice = await issue(request, created);
-  expect(await billableIds(request, patient)).toEqual([]);
+  await expect.poll(() => billableIds(request, patient)).toEqual([]);
   const before = await readByNumber(request, invoice.number!);
   const expected = await nextCreditNoteNumber(request);
   await signIn(page, account);
@@ -254,7 +254,13 @@ test('M15-18 fiche 36 critère 7 : avoir partiel sur une ligne : numéro AV-…,
     .toBe(1);
   const after = await readByNumber(request, invoice.number!);
   expect(after.creditNotes[0].number).toBe(expected);
-  expect(after.balanceDue).toBeLessThan(before.balanceDue);
+  // Le reste dû baisse exactement du montant de l'avoir (total négatif servi par l'API) ; aucun
+  // paiement : rien n'est à rembourser.
+  const note = await readByNumber(request, expected);
+  expect(note.total).toBeLessThan(0);
+  expect(after.credited).toBe(-note.total);
+  expect(after.balanceDue).toBe(before.balanceDue + note.total);
+  expect(note.refundDue).toBe(0);
   expect(after.status).not.toBe('void');
   await expect
     .poll(async () => squash(await view.balance.textContent()))
@@ -352,7 +358,7 @@ test('M15-18 fiche 36 critère 9 : « Envoyer » inscrit l’envoi dans l’hist
   await view.bar.getByRole('button', { name: 'Envoyer' }).click();
   await expect(view.send).toBeVisible();
   await expect(page).toHaveURL(new RegExp(`\\?panneau=envoi$`));
-  const to = view.send.getByRole('textbox', { name: 'À' });
+  const to = view.send.getByRole('textbox', { name: 'À', exact: true });
   await expect(to).toHaveValue(email);
   await expect(to).toBeFocused();
   await expect(view.send).toContainText(`${invoice.number}.pdf`);
@@ -374,7 +380,7 @@ test('M15-18 fiche 36 critère 9 : « Envoyer » inscrit l’envoi dans l’hist
   const posts = watchPosts(page, /\/api\/invoices\/[^/]+\/send$/);
   await openInvoice(page, silent.number!, '?panneau=envoi');
   await expect(view.send).toBeVisible();
-  await expect(view.send.getByRole('textbox', { name: 'À' })).toHaveValue('');
+  await expect(view.send.getByRole('textbox', { name: 'À', exact: true })).toHaveValue('');
   await view.send.getByRole('button', { name: 'Envoyer' }).click();
   await expect(view.send.getByText("Indiquez l'adresse e-mail du destinataire.")).toBeVisible();
   expect(posts).toHaveLength(0);

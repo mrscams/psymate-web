@@ -29,6 +29,16 @@
     (credited)="request('avoir')"
   />
 
+  @if (staleError()) {
+    <div class="inv-banner">
+      <pm-status-banner
+        level="warning"
+        [message]="staleMessage"
+        [actionLabel]="retryLabel"
+        (action)="reload()"
+      />
+    </div>
+  }
   @if (warning(); as message) {
     <div class="inv-banner">
       <pm-status-banner level="warning" [message]="message" />

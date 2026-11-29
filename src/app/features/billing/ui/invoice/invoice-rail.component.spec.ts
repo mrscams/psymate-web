@@ -59,6 +59,21 @@ describe('InvoiceRailComponent (fiche 36, rail)', () => {
     expect(buttons(settle)).toEqual(['Télécharger la facture acquittée']);
   });
 
+  it('focusPrimary() met le focus sur l’action pleine de Règlement (après un paiement)', () => {
+    const { fixture, card } = render(paidFixture());
+    // TestBed attache la racine au document : le bouton peut recevoir le focus.
+    expect(fixture.nativeElement.isConnected).toBe(true);
+    expect(fixture.componentInstance.focusPrimary()).toBe(true);
+    const button = card('Règlement')!.querySelector('button[mat-flat-button]');
+    expect(document.activeElement).toBe(button);
+    expect(squash(document.activeElement?.textContent)).toBe('Télécharger la facture acquittée');
+  });
+
+  it('focusPrimary() sans action pleine (facture annulée) : false', () => {
+    const { fixture } = render(voidFixture());
+    expect(fixture.componentInstance.focusPrimary()).toBe(false);
+  });
+
   it('annulée : la ligne de l’avoir (lien), pas de bouton', () => {
     const { card, kv, buttons } = render(voidFixture());
     const settle = card('Règlement');
