@@ -26,12 +26,17 @@ import { composeSummary } from '../data/next-time';
 import {
   CLOSE_DURATION_MAX,
   CLOSE_DURATION_MIN,
+  CloseBilling,
+  CloseBillingContext,
   CloseDraft,
   elapsedMinutes,
+  isBillableSession,
+  PaymentModeCode,
   proposedDuration,
 } from '../data/patient-shell.model';
 import { PatientShellStore } from '../data/patient-shell.store';
 import { NotedEntriesComponent } from '../ui/noted-entries.component';
+import { CloseBillingComponent } from '../ui/close-billing.component';
 import { closePanelSubtitle, sessionProblemText } from '../ui/shell-labels';
 
 /**
@@ -77,10 +82,15 @@ const PROMPTS = {
  * « Clôturer la séance » et « Clôturer et revenir à la liste ». Échap ou le voile gardent le
  * brouillon dans le store ; 422 → message sous le champ ; 409 → le panneau se ferme, l'en-tête est
  * relu. POST /api/sessions/{id}/close par le PatientShellStore, même corps qu'avant.
+ * M15-22 (fiche 38, Points d'entrée 2) : deux lignes à cases avant les boutons pour une séance
+ * ordinaire, « Ajouter à « À facturer » » (cochée si un tarif s'applique, absente sinon : une ligne
+ * d'aide mène aux réglages) et « Réglée en séance » (révèle le mode de paiement). Le store joue la
+ * facturation après la clôture réussie ; cases par défaut : la clôture reste un seul appel.
  */
 @Component({
   selector: 'pm-close-session-panel',
   imports: [
+    CloseBillingComponent,
     FieldErrorsComponent,
     NotedEntriesComponent,
     ReactiveFormsModule,
@@ -155,12 +165,35 @@ export class CloseSessionPanel {
   protected readonly notedErrorTitle = $localize`:Erreur du bloc noté en séance du panneau@@patientShell.close.notedError:Impossible de lire ce qui a été noté`;
   protected readonly emotionLabels = computed(() => this.store.context().data?.emotionLabels ?? {});
 
+  // ---- facturation (M15-22)
+  /** Une séance ordinaire seulement : l'accueil et un contact n'ont pas de case (G Q86). */
+  protected readonly billable = isBillableSession(this.session);
+  /**
+   * Trois états du bloc : chargement, erreur (Réessayer ; la clôture reste possible et la séance
+   * suit la règle du serveur, à facturer), vide = aucun tarif (ligne d'aide vers les réglages).
+   */
+  protected readonly billingState = computed<StateKind | null>(() =>
+    stateKind(this.store.closeBilling(), (context) => context.rate === null),
+  );
+  protected readonly billingContext = computed<CloseBillingContext | null>(
+    () => this.store.closeBilling().data,
+  );
+  protected readonly billingRetry: StateAction = {
+    label: $localize`:Bouton de l'état erreur@@state.error.retry:Réessayer`,
+    handler: () => void this.store.loadCloseBilling(true),
+  };
+  /** « Ajouter à « À facturer » » : cochée par défaut quand un tarif s'applique. */
+  protected readonly addToBillable = signal(true);
+  /** « Réglée en séance » : décochée par défaut. */
+  protected readonly paidNow = signal(false);
+  protected readonly paidMode = signal<PaymentModeCode | null>(null);
   /** « 50 habituels » : la durée prévue, quand elle diffère de la proposition. */
   protected readonly usualOffered = this.planned !== this.proposed;
 
   private closedWith: CloseSessionResult | null = null;
 
   constructor() {
+    if (this.billable) void this.store.loadCloseBilling();
     // Fermé sans clôturer (Échap, voile, croix, Annuler) : le brouillon reste au store.
     inject(DestroyRef).onDestroy(() => {
       if (this.closedWith || !this.session) return;
@@ -172,6 +205,13 @@ export class CloseSessionPanel {
         untouched ? null : { sessionId: this.session.id, durationMin, summary, nextTime },
       );
     });
+  }
+
+  /** Les choix de facturation, si les cases sont affichées (tarif lu) ; null sinon. */
+  private billingChoice(): CloseBilling | null {
+    if (!this.billable || this.billingState() !== null) return null;
+    const paid = this.addToBillable() && this.paidNow();
+    return { billable: this.addToBillable(), paidMode: paid ? this.paidMode() : null };
   }
 
   protected useUsual(): void {
@@ -239,10 +279,13 @@ export class CloseSessionPanel {
       return;
     }
     const { durationMin, summary } = this.form.getRawValue();
-    const ok = await this.store.closeSession({
-      durationMin: Number(durationMin),
-      summary: composeSummary(summary, this.lines()),
-    });
+    const ok = await this.store.closeSession(
+      {
+        durationMin: Number(durationMin),
+        summary: composeSummary(summary, this.lines()),
+      },
+      this.billingChoice(),
+    );
     if (ok) {
       this.closedWith = andList ? 'closed-list' : 'closed';
       this.ref.close(this.closedWith);

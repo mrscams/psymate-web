@@ -246,3 +246,86 @@ describe('PatientShellApi, onglet Séance (UX-S3)', () => {
     });
   });
 });
+
+describe('PatientShellApi, facturation à la clôture (M15-22)', () => {
+  afterEach(() => TestBed.inject(HttpTestingController).verify());
+
+  it('closeBilling : facturation du patient, prestations et réglages en parallèle ; tarif en centimes, prestation par défaut, modes', async () => {
+    const { api, http } = setup();
+    const pending = api.closeBilling('p-1');
+    http
+      .expectOne((r) => r.url === '/api/patients/p-1/billing' && r.method === 'GET')
+      .flush({ rate: 6500, rateSource: 'patient', balanceDue: 0 });
+    http
+      .expectOne((r) => r.url === '/api/me/billing-services' && r.method === 'GET')
+      .flush({
+        services: [
+          { id: 'b', label: 'Bilan', price: 9000, isDefault: false },
+          { id: 'a', label: ' Séance de psychothérapie ', price: 6000, isDefault: true },
+        ],
+      });
+    http
+      .expectOne((r) => r.url === '/api/me/billing-settings' && r.method === 'GET')
+      .flush({ payment: { acceptedModes: ['transfer', 'cash'] }, missing: [] });
+    await expect(pending).resolves.toEqual({
+      rate: 6500,
+      serviceLabel: 'Séance de psychothérapie',
+      modes: ['cash', 'transfer', 'other'],
+      settingsIncomplete: false,
+    });
+  });
+
+  it('closeBilling : rateSource none → aucun tarif, même si un montant traîne ; sans prestation → pas de libellé', async () => {
+    const { api, http } = setup();
+    const pending = api.closeBilling('p-1');
+    http.expectOne('/api/patients/p-1/billing').flush({ rate: 6000, rateSource: 'none' });
+    http.expectOne('/api/me/billing-services').flush({ services: [] });
+    http
+      .expectOne('/api/me/billing-settings')
+      .flush({ payment: {}, missing: ['siret', 'addressLines', 'service'] });
+    await expect(pending).resolves.toEqual({
+      rate: null,
+      serviceLabel: null,
+      modes: ['other'],
+      settingsIncomplete: true,
+    });
+  });
+
+  it('dismissBillable : POST …/billable-sessions/{id}/dismiss, sans corps', async () => {
+    const { api, http } = setup();
+    const pending = api.dismissBillable('s-1');
+    const req = http.expectOne('/api/billing/billable-sessions/s-1/dismiss');
+    expect(req.request.method).toBe('POST');
+    req.flush(null, { status: 204, statusText: 'No Content' });
+    await expect(pending).resolves.toBeUndefined();
+  });
+
+  it('createSessionInvoice puis issuePaid : brouillon de la seule séance, émission avec expectedNumber et alreadyPaid', async () => {
+    const { api, http } = setup();
+    const created = api.createSessionInvoice('p-1', 's-1');
+    const create = http.expectOne('/api/invoices');
+    expect(create.request.method).toBe('POST');
+    expect(create.request.body).toEqual({ patientId: 'p-1', sessionEntryIds: ['s-1'] });
+    create.flush({ id: 'inv-1', status: 'draft', nextNumberPreview: 'F-2026-0042' });
+    await expect(created).resolves.toEqual({ id: 'inv-1', nextNumber: 'F-2026-0042' });
+
+    const issued = api.issuePaid('inv-1', 'F-2026-0042', 'cheque', '2026-11-29');
+    const issue = http.expectOne('/api/invoices/inv-1/issue');
+    expect(issue.request.method).toBe('POST');
+    expect(issue.request.body).toEqual({
+      expectedNumber: 'F-2026-0042',
+      alreadyPaid: { mode: 'cheque', receivedOn: '2026-11-29' },
+    });
+    issue.flush({ id: 'inv-1', status: 'paid', number: 'F-2026-0042' });
+    await expect(issued).resolves.toBeUndefined();
+  });
+
+  it('deleteDraft : DELETE /api/invoices/{id}', async () => {
+    const { api, http } = setup();
+    const pending = api.deleteDraft('inv-1');
+    const req = http.expectOne('/api/invoices/inv-1');
+    expect(req.request.method).toBe('DELETE');
+    req.flush(null, { status: 204, statusText: 'No Content' });
+    await expect(pending).resolves.toBeUndefined();
+  });
+});

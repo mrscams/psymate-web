@@ -1,4 +1,14 @@
-import { elapsedMinutes, inGrace, overtimeMinutes, proposedDuration } from './patient-shell.model';
+import {
+  closeDefaultMode,
+  closeOfferedModes,
+  elapsedMinutes,
+  inGrace,
+  isBillableSession,
+  overtimeMinutes,
+  parisToday,
+  proposedDuration,
+} from './patient-shell.model';
+import { closedSession, intakeSession, openSession } from './patient-shell.fixtures';
 
 // Calculs purs de l'onglet Séance et du panneau de clôture (UX-S3, proposition 04b).
 
@@ -40,5 +50,40 @@ describe('inGrace', () => {
     expect(inGrace(start, at(75))).toBe(false);
     expect(inGrace(null, at(1))).toBe(false);
     expect(inGrace('n/a', at(1))).toBe(false);
+  });
+});
+
+describe('facturation à la clôture (M15-22)', () => {
+  it('modes proposés : ceux des réglages plus « Autre », dans l’ordre de la maquette ; inconnus ignorés', () => {
+    expect(closeOfferedModes(['transfer', 'cheque', 'cash'])).toEqual([
+      'cash',
+      'cheque',
+      'transfer',
+      'other',
+    ]);
+    expect(closeOfferedModes([])).toEqual(['other']);
+    expect(closeOfferedModes(['card', 'bitcoin'])).toEqual(['card', 'other']);
+  });
+
+  it('mode choisi d’emblée : Espèces s’il est accepté (maquette 06), sinon le premier accepté, sinon « Autre »', () => {
+    expect(closeDefaultMode(['cash', 'cheque', 'transfer', 'other'])).toBe('cash');
+    expect(closeDefaultMode(['cheque', 'transfer', 'other'])).toBe('cheque');
+    expect(closeDefaultMode(['card', 'other'])).toBe('card');
+    expect(closeDefaultMode(['other'])).toBe('other');
+  });
+
+  it('seule une séance ordinaire se facture : ni l’accueil ni un contact', () => {
+    expect(isBillableSession(openSession())).toBe(true);
+    expect(isBillableSession(closedSession())).toBe(true);
+    expect(isBillableSession(intakeSession())).toBe(false);
+    expect(isBillableSession(openSession({ kind: 'contact' }))).toBe(false);
+    expect(isBillableSession(null)).toBe(false);
+  });
+
+  it('jour de Paris : le 30 dès minuit à Paris, quelle que soit l’heure UTC', () => {
+    expect(parisToday(new Date('2026-11-29T22:59:00Z'))).toBe('2026-11-29');
+    expect(parisToday(new Date('2026-11-29T23:01:00Z'))).toBe('2026-11-30');
+    expect(parisToday(new Date('2026-07-01T21:30:00Z'))).toBe('2026-07-01');
+    expect(parisToday(new Date('2026-07-01T22:30:00Z'))).toBe('2026-07-02');
   });
 });

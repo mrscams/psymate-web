@@ -1,5 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 
 import { PreferencesStore } from '../../../core/preferences';
 import { SidePanelService } from '../../../shared/ui';
@@ -10,7 +11,7 @@ import {
   openSession,
   shellPatient,
 } from '../data/patient-shell.fixtures';
-import { NotedEntry } from '../data/patient-shell.model';
+import { CloseBillingContext, NotedEntry, ShellSession } from '../data/patient-shell.model';
 import { PatientShellStore } from '../data/patient-shell.store';
 import {
   CloseSessionPanel,
@@ -31,6 +32,24 @@ interface Options {
   close?: ReturnType<typeof vi.fn>;
   planned?: number;
   prefs?: number;
+  /** Facturation lue à l'ouverture (M15-22) ; une Error : lecture en échec ; 'never' : en cours. */
+  billing?: CloseBillingContext | Error | 'never';
+  session?: ShellSession;
+}
+
+const BILLING: CloseBillingContext = {
+  rate: 6000,
+  serviceLabel: 'Séance de psychothérapie',
+  modes: ['cash', 'cheque', 'transfer', 'other'],
+  settingsIncomplete: false,
+};
+
+function billingMock(billing: Options['billing']) {
+  if (billing instanceof Error) {
+    return vi.fn().mockRejectedValue({ status: 500, code: 'INTERNAL_ERROR' });
+  }
+  if (billing === 'never') return vi.fn().mockReturnValue(new Promise(() => undefined));
+  return vi.fn().mockResolvedValue(billing ?? BILLING);
 }
 
 async function setup(options: Options = {}) {
@@ -40,7 +59,7 @@ async function setup(options: Options = {}) {
     patient: vi
       .fn()
       .mockResolvedValue(shellPatient({ plannedDurationMin: options.planned ?? null })),
-    current: vi.fn().mockResolvedValue(openSession({ startedAt: START })),
+    current: vi.fn().mockResolvedValue(options.session ?? openSession({ startedAt: START })),
     firstSessionMonth: vi.fn().mockResolvedValue(null),
     hasEntries: vi.fn().mockResolvedValue(true),
     sessionEntries:
@@ -53,9 +72,15 @@ async function setup(options: Options = {}) {
     emotionLabels: vi.fn().mockResolvedValue({}),
     close:
       options.close ?? vi.fn().mockResolvedValue(closedSession({ id: 's-open', durationMin: 50 })),
+    closeBilling: billingMock(options.billing),
+    dismissBillable: vi.fn().mockResolvedValue(undefined),
+    createSessionInvoice: vi.fn().mockResolvedValue({ id: 'inv-1', nextNumber: 'F-2026-0042' }),
+    issuePaid: vi.fn().mockResolvedValue(undefined),
+    deleteDraft: vi.fn().mockResolvedValue(undefined),
   };
   TestBed.configureTestingModule({
     providers: [
+      provideRouter([]),
       PatientShellStore,
       { provide: PatientShellApi, useValue: api },
       { provide: PreferencesStore, useValue: { defaultDurationMin: signal(options.prefs ?? 60) } },
@@ -313,5 +338,214 @@ describe('CloseSessionPanel', () => {
     await tick();
     await tick();
     expect(text(panel().querySelector('.general-error'))).toBe('Panne.');
+  });
+
+  // ---- M15-22 : deux cases de facturation (fiche 38, Points d'entrée 2 ; maquette facturation/06)
+
+  function billing(): HTMLElement {
+    const el = panel().querySelector<HTMLElement>('.billing');
+    if (!el) throw new Error('aucun bloc de facturation');
+    return el;
+  }
+
+  function box(id: 'close-billable' | 'close-paid'): HTMLInputElement {
+    const el = panel().querySelector<HTMLInputElement>(`#${id}`);
+    if (!el) throw new Error(`case introuvable : ${id}`);
+    return el;
+  }
+
+  function described(el: HTMLElement): string {
+    return (el.getAttribute('aria-describedby') ?? '')
+      .split(' ')
+      .map((id) => text(document.getElementById(id)))
+      .join(' ');
+  }
+
+  async function opened(options: Options = {}) {
+    const ctx = await setup(options);
+    const ref = ctx.open();
+    await tick();
+    await tick();
+    return { ...ctx, ref };
+  }
+
+  it('cases par défaut : « Ajouter à « À facturer » » cochée (prestation · tarif de l’API), « Réglée en séance » décochée, aucun mode ; avant les boutons', async () => {
+    const { api } = await opened();
+    expect(api.closeBilling).toHaveBeenCalledWith('p-marie');
+    const group = billing();
+    expect(group.getAttribute('role')).toBe('group');
+    expect(group.getAttribute('aria-label')).toBe('Facturation');
+    const lines = [...group.querySelectorAll('.line')].map((l) => text(l));
+    expect(lines).toEqual([
+      'Ajouter à « À facturer »Séance de psychothérapie · 60,00 €',
+      'Réglée en séance Crée la facture acquittée tout de suite',
+    ]);
+    expect(box('close-billable').checked).toBe(true);
+    expect(box('close-paid').checked).toBe(false);
+    expect(group.querySelector('.modes')).toBeNull();
+    // Dans le formulaire, après « Prochaine fois » : les deux lignes sont juste avant le pied.
+    expect(panel().querySelector('form')!.lastElementChild).toBe(group.parentElement);
+    // Nom accessible par l'étiquette, conséquence en description (fiche 38, Accessibilité).
+    expect(text(panel().querySelector('label[for="close-paid"]'))).toBe('Réglée en séance');
+    expect(described(box('close-paid'))).toBe('Crée la facture acquittée tout de suite');
+    expect(described(box('close-billable'))).toBe('Séance de psychothérapie · 60,00 €');
+  });
+
+  it('cases par défaut : la clôture reste un seul appel', async () => {
+    const { api, ref } = await opened();
+    button('Clôturer la séance').click();
+    await tick();
+    await tick();
+    await expect(ref.closed).resolves.toBe('closed');
+    expect(api.close).toHaveBeenCalledTimes(1);
+    expect(api.dismissBillable).not.toHaveBeenCalled();
+    expect(api.createSessionInvoice).not.toHaveBeenCalled();
+    expect(api.issuePaid).not.toHaveBeenCalled();
+  });
+
+  it('« Ajouter à « À facturer » » décochée : la séance est écartée (dismiss) après la clôture, même corps de clôture', async () => {
+    const { api, ref } = await opened();
+    box('close-billable').click();
+    await tick();
+    expect(box('close-billable').checked).toBe(false);
+    button('Clôturer la séance').click();
+    await tick();
+    await tick();
+    await expect(ref.closed).resolves.toBe('closed');
+    expect(api.close).toHaveBeenCalledWith('s-open', { durationMin: 50, summary: undefined });
+    expect(api.dismissBillable).toHaveBeenCalledWith('s-open');
+    expect(api.createSessionInvoice).not.toHaveBeenCalled();
+  });
+
+  it('« Réglée en séance » cochée : le mode de paiement apparaît sans déplacer le focus (modes acceptés + Autre, le premier accepté choisi), la première case reste cochée', async () => {
+    await opened();
+    const paid = box('close-paid');
+    paid.focus();
+    paid.click();
+    await tick();
+    expect(document.activeElement).toBe(paid);
+    expect(box('close-billable').checked).toBe(true);
+    const group = billing().querySelector<HTMLElement>('.reveal [role="radiogroup"]');
+    expect(group).not.toBeNull();
+    expect(group!.getAttribute('aria-labelledby')).toBe('close-paid-mode-label');
+    expect(text(panel().querySelector('#close-paid-mode-label'))).toBe('Mode de paiement');
+    const picks = [...group!.querySelectorAll('label.pick')];
+    expect(picks.map((p) => text(p))).toEqual(['Espèces', 'Chèque', 'Virement', 'Autre']);
+    // Espèces choisi d'emblée quand il est accepté (maquette facturation/06).
+    expect(text(group!.querySelector('label.pick.on'))).toBe('Espèces');
+    expect(group!.querySelectorAll('pm-payment-mode-icon svg')).toHaveLength(3);
+  });
+
+  it('« Réglée en séance » et « Chèque » : après la clôture, facture de la séance créée puis émise acquittée par chèque', async () => {
+    const { api, ref } = await opened();
+    box('close-paid').click();
+    await tick();
+    const cheque = [...billing().querySelectorAll<HTMLLabelElement>('label.pick')].find(
+      (p) => text(p) === 'Chèque',
+    )!;
+    cheque.querySelector('input')!.click();
+    await tick();
+    expect(text(billing().querySelector('label.pick.on'))).toBe('Chèque');
+    button('Clôturer la séance').click();
+    await tick();
+    await tick();
+    await tick();
+    await expect(ref.closed).resolves.toBe('closed');
+    expect(api.close).toHaveBeenCalledTimes(1);
+    expect(api.createSessionInvoice).toHaveBeenCalledWith('p-marie', 's-open');
+    expect(api.issuePaid).toHaveBeenCalledWith(
+      'inv-1',
+      'F-2026-0042',
+      'cheque',
+      expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+    );
+    expect(api.dismissBillable).not.toHaveBeenCalled();
+  });
+
+  it('décocher « Ajouter à « À facturer » » décoche et désactive « Réglée en séance » ; le mode disparaît', async () => {
+    const { api, ref } = await opened();
+    box('close-paid').click();
+    await tick();
+    box('close-billable').click();
+    await tick();
+    expect(box('close-paid').checked).toBe(false);
+    expect(box('close-paid').disabled).toBe(true);
+    expect(billing().querySelector('.modes')).toBeNull();
+    button('Clôturer la séance').click();
+    await tick();
+    await tick();
+    await expect(ref.closed).resolves.toBe('closed');
+    expect(api.createSessionInvoice).not.toHaveBeenCalled();
+    expect(api.dismissBillable).toHaveBeenCalledWith('s-open');
+  });
+
+  it('sans prestation par défaut : le tarif seul en secondaire', async () => {
+    await opened({ billing: { ...BILLING, serviceLabel: null } });
+    expect(described(box('close-billable'))).toBe('60,00 €');
+  });
+
+  it('bloc de facturation, chargement : squelette, aucune case', async () => {
+    await opened({ billing: 'never' });
+    expect(billing().querySelector('pm-state')).not.toBeNull();
+    expect(billing().querySelector('input')).toBeNull();
+    expect(billing().querySelector('[aria-busy="true"], .skeleton, pm-skeleton')).not.toBeNull();
+  });
+
+  it('bloc de facturation : erreur avec Réessayer, puis vide (aucun tarif → aide vers les réglages, aucune case)', async () => {
+    const failing = await opened({ billing: new Error('500') });
+    expect(text(billing())).toContain('Impossible de lire le tarif de la séance');
+    expect(billing().querySelector('input')).toBeNull();
+    failing.api.closeBilling.mockResolvedValue({ ...BILLING, rate: null });
+    button('Réessayer').click();
+    await tick();
+    await tick();
+    expect(billing().querySelectorAll('input[type="checkbox"]')).toHaveLength(0);
+    expect(text(billing())).toBe(
+      'Aucun tarif pour cette séance : elle ira dans « À facturer » sans montant.Renseigner le tarif',
+    );
+    const link = billing().querySelector<HTMLAnchorElement>('a')!;
+    expect(link.getAttribute('href')).toBe('/facturation/reglages#prestations');
+  });
+
+  it('lecture en échec : la clôture reste possible, un seul appel (la séance suit la règle du serveur)', async () => {
+    const { api, ref } = await opened({ billing: new Error('500') });
+    button('Clôturer la séance').click();
+    await tick();
+    await tick();
+    await expect(ref.closed).resolves.toBe('closed');
+    expect(api.close).toHaveBeenCalledTimes(1);
+    expect(api.dismissBillable).not.toHaveBeenCalled();
+  });
+
+  it('un contact (pas une séance ordinaire) n’a pas de case : rien n’est lu', async () => {
+    const { api } = await opened({ session: openSession({ startedAt: START, kind: 'contact' }) });
+    expect(panel().querySelector('.billing')).toBeNull();
+    expect(api.closeBilling).not.toHaveBeenCalled();
+  });
+
+  it('réglages de facturation incomplets : « Réglée en séance » désactivée, une aide mène aux réglages ; « Ajouter à « À facturer » » reste', async () => {
+    const { api, ref } = await opened({ billing: { ...BILLING, settingsIncomplete: true } });
+    expect(box('close-billable').checked).toBe(true);
+    expect(box('close-billable').disabled).toBe(false);
+    expect(box('close-paid').disabled).toBe(true);
+    const help = billing().querySelector<HTMLElement>('.help.sub')!;
+    expect(text(help)).toBe(
+      'Réglages de facturation incomplets : la facture ne peut pas encore être émise.Compléter les réglages',
+    );
+    expect(help.querySelector('a')!.getAttribute('href')).toBe('/facturation/reglages');
+    expect(described(box('close-paid'))).toBe(
+      'Crée la facture acquittée tout de suite Réglages de facturation incomplets : la facture ne peut pas encore être émise.',
+    );
+    button('Clôturer la séance').click();
+    await tick();
+    await tick();
+    await expect(ref.closed).resolves.toBe('closed');
+    expect(api.createSessionInvoice).not.toHaveBeenCalled();
+  });
+
+  it('réglages complets : pas d’aide, « Réglée en séance » active', async () => {
+    await opened();
+    expect(billing().querySelector('.help.sub')).toBeNull();
+    expect(box('close-paid').disabled).toBe(false);
   });
 });

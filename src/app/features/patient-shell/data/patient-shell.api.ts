@@ -5,7 +5,14 @@ import {
   ChronologieService,
   EntreesService,
   EntryDto,
+  FacturationChiffresService,
+  FacturationFacturesService,
+  FacturationPrestationsService,
+  FacturationReglagesService,
+  FacturationSeancesAFacturerService,
+  InvoiceAlreadyPaidRequestModeEnum,
   LiensService,
+  PatientBillingDtoRateSourceEnum,
   OverviewDto,
   PatientDto,
   PatientsService,
@@ -21,10 +28,13 @@ import { catalogLabel, toAppLocale } from '../../../core/i18n';
 // Graphe du paquet initial : shared/ui par chemin direct, pas par le barrel (voir app.component.ts).
 import { ENTRY_TYPES, EntryType } from '../../../shared/ui/entry-icon/entry-icon.component';
 import {
+  CloseBillingContext,
+  closeOfferedModes,
   CloseSessionInput,
   ContactInput,
   FlagKind,
   NotedEntry,
+  PaymentModeCode,
   PreviousSession,
   SessionModality,
   SessionReminders,
@@ -41,12 +51,18 @@ const SESSION_PAGES = 3;
  * Service de données de features/patient-shell (handbook §2, couche 4) : le seul fichier de la
  * feature qui importe le client généré (Patients pour l'en-tête ; Séances ; Chronologie pour l'indice
  * de première entrée, le mois de la première séance et les entrées de la séance ouverte ; Entrées,
- * Liens, Vue d'ensemble et Vocabulaire pour l'onglet Séance, UX-S3). Traduit les DTO en modèles de
+ * Liens, Vue d'ensemble et Vocabulaire pour l'onglet Séance, UX-S3 ; Facturation pour les deux cases
+ * du panneau de clôture, M15-22, sans rien importer de features/billing). Traduit les DTO en modèles de
  * vue ; les erreurs arrivent déjà en ApiProblem (core/http).
  */
 @Injectable({ providedIn: 'root' })
 export class PatientShellApi {
   private readonly patients = inject(PatientsService);
+  private readonly billingFigures = inject(FacturationChiffresService);
+  private readonly invoices = inject(FacturationFacturesService);
+  private readonly billingServices = inject(FacturationPrestationsService);
+  private readonly billingSettings = inject(FacturationReglagesService);
+  private readonly billable = inject(FacturationSeancesAFacturerService);
   private readonly sessions = inject(SeancesService);
   private readonly timeline = inject(ChronologieService);
   private readonly entries = inject(EntreesService);
@@ -130,6 +146,80 @@ export class PatientShellApi {
       }),
     );
     return toSession(dto);
+  }
+
+  // ---------------------------------------------------------------- facturation à la clôture (M15-22)
+
+  /**
+   * Ce que le panneau de clôture montre de la facturation (fiche 38, Points d'entrée 2), trois
+   * lectures en parallèle : GET /api/patients/{id}/billing (tarif commun en centimes, null si
+   * rateSource vaut none), GET /api/me/billing-services (libellé de la prestation par défaut,
+   * celle que la ligne de facture reprend) et GET /api/me/billing-settings (modes acceptés, réglages incomplets).
+   * Aucun montant n'est calculé ici.
+   */
+  async closeBilling(patientId: string): Promise<CloseBillingContext> {
+    const [billing, services, settings] = await Promise.all([
+      firstValueFrom(this.billingFigures.patientBilling(patientId)),
+      firstValueFrom(this.billingServices.listServices()),
+      firstValueFrom(this.billingSettings.getBillingSettings()),
+    ]);
+    const hasRate =
+      billing.rateSource !== undefined &&
+      billing.rateSource !== PatientBillingDtoRateSourceEnum.None &&
+      typeof billing.rate === 'number';
+    const service = (services.services ?? []).find((s) => s.isDefault) ?? null;
+    return {
+      rate: hasRate ? billing.rate! : null,
+      serviceLabel: service?.label?.trim() || null,
+      modes: closeOfferedModes(settings.payment?.acceptedModes ?? []),
+      settingsIncomplete: (settings.missing ?? []).length > 0,
+    };
+  }
+
+  /**
+   * POST /api/billing/billable-sessions/{id}/dismiss → 204 : la séance ne sera pas facturée
+   * (« Ajouter à À facturer » décochée). Idempotent ; ligne créée à la demande si l'écoute de la
+   * clôture n'est pas encore passée.
+   */
+  async dismissBillable(sessionId: string): Promise<void> {
+    await firstValueFrom(this.billable.dismissBillableSession(sessionId));
+  }
+
+  /**
+   * POST /api/invoices { patientId, sessionEntryIds: [séance] } → 201 le brouillon : son id et le
+   * numéro qu'il recevra (nextNumberPreview, expectedNumber de l'émission ; null s'il manque).
+   */
+  async createSessionInvoice(
+    patientId: string,
+    sessionId: string,
+  ): Promise<{ id: string; nextNumber: string | null }> {
+    const dto = await firstValueFrom(
+      this.invoices.createInvoice({ patientId, sessionEntryIds: [sessionId] }),
+    );
+    return { id: dto.id ?? '', nextNumber: dto.nextNumberPreview || null };
+  }
+
+  /**
+   * POST /api/invoices/{id}/issue { expectedNumber, alreadyPaid: { mode, receivedOn } } → 200 :
+   * la facture est émise et un paiement de son total enregistré dans la même transaction.
+   */
+  async issuePaid(
+    invoiceId: string,
+    expectedNumber: string,
+    mode: PaymentModeCode,
+    receivedOn: string,
+  ): Promise<void> {
+    await firstValueFrom(
+      this.invoices.issueInvoice(invoiceId, {
+        expectedNumber,
+        alreadyPaid: { mode: mode as InvoiceAlreadyPaidRequestModeEnum, receivedOn },
+      }),
+    );
+  }
+
+  /** DELETE /api/invoices/{id} → 204 : brouillon supprimé, sa séance revient à facturer. */
+  async deleteDraft(invoiceId: string): Promise<void> {
+    await firstValueFrom(this.invoices.deleteInvoice(invoiceId));
   }
 
   // ---------------------------------------------------------------- onglet Séance (UX-S3)

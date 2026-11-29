@@ -1,0 +1,10 @@
+{
+  "at": "2026-11-29T07:39:56.093Z",
+  "task": "M15-22",
+  "agent": "frontend-feature-dev",
+  "status": "review",
+  "summary": "Clôture de séance : deux cases de facturation (Ajouter à À facturer, Réglée en séance) dans patient-shell ; dismiss, ou facture créée puis émise acquittée, après la clôture ; cases par défaut : un seul appel ; échec de facturation : toast avec lien vers À facturer. e2e non lancés en local.",
+  "pr": "https://github.com/mrscams/psymate-web/pull/157",
+  "branch": "claude/m15-22-cloture",
+  "checkout": "agent-a456528e51a158bb7"
+}

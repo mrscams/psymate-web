@@ -36874,6 +36874,178 @@
         </context-group>
         <note priority="1" from="description">Erreur sous Au, export refusé par le serveur sans détail (proposé)</note>
       </trans-unit>
+      <trans-unit id="patientShell.session.billingFailed" datatype="html">
+        <source>Séance clôturée, mais la facturation n&apos;a pas abouti.</source>
+        <target state="translated">أُنهيت الجلسة، لكن الفوترة لم تكتمل.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/patient-shell/pages/patient-shell.page.ts</context>
+          <context context-type="linenumber">387</context>
+        </context-group>
+        <note priority="1" from="description">Toast, facturation échouée après la clôture</note>
+      </trans-unit>
+      <trans-unit id="patientShell.session.billingFailedLink" datatype="html">
+        <source>Voir « À facturer »</source>
+        <target state="translated">عرض «بانتظار الفوترة»</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/patient-shell/pages/patient-shell.page.ts</context>
+          <context context-type="linenumber">389</context>
+        </context-group>
+        <note priority="1" from="description">Action du toast, facturation échouée</note>
+      </trans-unit>
+      <trans-unit id="patientShell.session.billingDraft" datatype="html">
+        <source>Séance clôturée, mais sa facture est restée en brouillon.</source>
+        <target state="translated">أُنهيت الجلسة، لكن فاتورتها بقيت مسودّة.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/patient-shell/pages/patient-shell.page.ts</context>
+          <context context-type="linenumber">395</context>
+        </context-group>
+        <note priority="1" from="description">Toast, facture restée en brouillon après la clôture</note>
+      </trans-unit>
+      <trans-unit id="patientShell.session.billingDraftLink" datatype="html">
+        <source>Voir les brouillons</source>
+        <target state="translated">عرض المسودّات</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/patient-shell/pages/patient-shell.page.ts</context>
+          <context context-type="linenumber">397</context>
+        </context-group>
+        <note priority="1" from="description">Action du toast, facture restée en brouillon</note>
+      </trans-unit>
+      <trans-unit id="patientShell.close.billing.noRate" datatype="html">
+        <source>Aucun tarif pour cette séance : elle ira dans « À facturer » sans montant.</source>
+        <target state="translated">لا سعر لهذه الجلسة: ستُضاف إلى «بانتظار الفوترة» بلا مبلغ.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/patient-shell/ui/close-billing.component.html</context>
+          <context context-type="linenumber">14,19</context>
+        </context-group>
+        <note priority="1" from="description">Aide du panneau de clôture, séance sans tarif</note>
+      </trans-unit>
+      <trans-unit id="patientShell.close.billing.setRate" datatype="html">
+        <source>Renseigner le tarif</source>
+        <target state="translated">تحديد السعر</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/patient-shell/ui/close-billing.component.html</context>
+          <context context-type="linenumber">21,28</context>
+        </context-group>
+        <note priority="1" from="description">Lien vers les réglages, séance sans tarif</note>
+      </trans-unit>
+      <trans-unit id="patientShell.close.billing.billable" datatype="html">
+        <source>Ajouter à « À facturer »</source>
+        <target state="translated">إضافة إلى «بانتظار الفوترة»</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/patient-shell/ui/close-billing.component.html</context>
+          <context context-type="linenumber">39,41</context>
+        </context-group>
+        <note priority="1" from="description">Case du panneau de clôture</note>
+      </trans-unit>
+      <trans-unit id="patientShell.close.billing.paid" datatype="html">
+        <source>Réglée en séance</source>
+        <target state="translated">سُدِّدت خلال الجلسة</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/patient-shell/ui/close-billing.component.html</context>
+          <context context-type="linenumber">63,67</context>
+        </context-group>
+        <note priority="1" from="description">Case du panneau de clôture</note>
+      </trans-unit>
+      <trans-unit id="patientShell.close.billing.paidHint" datatype="html">
+        <source> Crée la facture acquittée tout de suite </source>
+        <target state="translated"> تُنشئ فاتورة مسدَّدة فورًا </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/patient-shell/ui/close-billing.component.html</context>
+          <context context-type="linenumber">70,75</context>
+        </context-group>
+        <note priority="1" from="description">Conséquence de la case réglée en séance</note>
+      </trans-unit>
+      <trans-unit id="patientShell.close.billing.settingsIncomplete" datatype="html">
+        <source>Réglages de facturation incomplets : la facture ne peut pas encore être émise.</source>
+        <target state="translated">إعدادات الفوترة غير مكتملة: لا يمكن إصدار الفاتورة بعد.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/patient-shell/ui/close-billing.component.html</context>
+          <context context-type="linenumber">82,87</context>
+        </context-group>
+        <note priority="1" from="description">Aide du panneau de clôture, réglages
+              incomplets</note>
+      </trans-unit>
+      <trans-unit id="patientShell.close.billing.completeSettings" datatype="html">
+        <source>Compléter les réglages</source>
+        <target state="translated">إكمال الإعدادات</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/patient-shell/ui/close-billing.component.html</context>
+          <context context-type="linenumber">88,94</context>
+        </context-group>
+        <note priority="1" from="description">Lien vers les réglages incomplets</note>
+      </trans-unit>
+      <trans-unit id="patientShell.close.billing.mode" datatype="html">
+        <source> Mode de paiement </source>
+        <target state="translated"> طريقة الدفع </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/patient-shell/ui/close-billing.component.html</context>
+          <context context-type="linenumber">99,101</context>
+        </context-group>
+        <note priority="1" from="description">Groupe des modes, clôture de séance</note>
+      </trans-unit>
+      <trans-unit id="patientShell.close.billing.mode.cash" datatype="html">
+        <source>Espèces</source>
+        <target state="translated">نقدًا</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/patient-shell/ui/close-billing.component.ts</context>
+          <context context-type="linenumber">25</context>
+        </context-group>
+        <note priority="1" from="description">Mode de paiement espèces, clôture de séance</note>
+      </trans-unit>
+      <trans-unit id="patientShell.close.billing.mode.cheque" datatype="html">
+        <source>Chèque</source>
+        <target state="translated">شيك</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/patient-shell/ui/close-billing.component.ts</context>
+          <context context-type="linenumber">27</context>
+        </context-group>
+        <note priority="1" from="description">Mode de paiement chèque, clôture de séance</note>
+      </trans-unit>
+      <trans-unit id="patientShell.close.billing.mode.transfer" datatype="html">
+        <source>Virement</source>
+        <target state="translated">تحويل بنكي</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/patient-shell/ui/close-billing.component.ts</context>
+          <context context-type="linenumber">29</context>
+        </context-group>
+        <note priority="1" from="description">Mode de paiement virement, clôture de séance</note>
+      </trans-unit>
+      <trans-unit id="patientShell.close.billing.mode.card" datatype="html">
+        <source>Carte</source>
+        <target state="translated">بطاقة</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/patient-shell/ui/close-billing.component.ts</context>
+          <context context-type="linenumber">31</context>
+        </context-group>
+        <note priority="1" from="description">Mode de paiement carte, clôture de séance</note>
+      </trans-unit>
+      <trans-unit id="patientShell.close.billing.mode.other" datatype="html">
+        <source>Autre</source>
+        <target state="translated">أخرى</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/patient-shell/ui/close-billing.component.ts</context>
+          <context context-type="linenumber">33</context>
+        </context-group>
+        <note priority="1" from="description">Mode de paiement autre, clôture de séance</note>
+      </trans-unit>
+      <trans-unit id="patientShell.close.billing.group" datatype="html">
+        <source>Facturation</source>
+        <target state="translated">الفوترة</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/patient-shell/ui/close-billing.component.ts</context>
+          <context context-type="linenumber">64</context>
+        </context-group>
+        <note priority="1" from="description">Groupe des cases de facturation du panneau de clôture</note>
+      </trans-unit>
+      <trans-unit id="patientShell.close.billing.error" datatype="html">
+        <source>Impossible de lire le tarif de la séance</source>
+        <target state="translated">تعذّرت قراءة سعر الجلسة</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/patient-shell/ui/close-billing.component.ts</context>
+          <context context-type="linenumber">65</context>
+        </context-group>
+        <note priority="1" from="description">Erreur du bloc facturation du panneau de clôture</note>
+      </trans-unit>
     </body>
   </file>
 </xliff>

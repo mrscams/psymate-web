@@ -380,6 +380,26 @@ export class PatientShellPage {
           label: $localize`:Action du toast de clôture@@patientShell.session.closedEdit:Modifier`,
           handler: () => this.editClosed(closed.session.id),
         });
+        // M15-22 : la facturation demandée a échoué, la clôture reste faite. La séance est dans
+        // « À facturer » (lien vers l'onglet), ou restée dans un brouillon (lien vers les brouillons).
+        if (closed.billingFailed === 'billable') {
+          this.toast.warning(
+            $localize`:Toast, facturation échouée après la clôture@@patientShell.session.billingFailed:Séance clôturée, mais la facturation n'a pas abouti.`,
+            {
+              label: $localize`:Action du toast, facturation échouée@@patientShell.session.billingFailedLink:Voir « À facturer »`,
+              handler: () => void this.router.navigate(['/facturation', 'a-facturer']),
+            },
+          );
+        } else if (closed.billingFailed === 'draft') {
+          this.toast.warning(
+            $localize`:Toast, facture restée en brouillon après la clôture@@patientShell.session.billingDraft:Séance clôturée, mais sa facture est restée en brouillon.`,
+            {
+              label: $localize`:Action du toast, facture restée en brouillon@@patientShell.session.billingDraftLink:Voir les brouillons`,
+              handler: () =>
+                void this.router.navigate(['/facturation'], { queryParams: { statut: 'draft' } }),
+            },
+          );
+        }
       }
       if (result === 'closed-list') {
         await this.router.navigate(['/patients']);

@@ -153,6 +153,84 @@ export interface CloseDraft {
   nextTime: string[];
 }
 
+// ---------------------------------------------------------------- facturation à la clôture (M15-22)
+
+/** Modes de paiement du contrat (InvoiceAlreadyPaidRequest.mode). */
+export type PaymentModeCode = 'transfer' | 'cheque' | 'cash' | 'card' | 'other';
+
+/** Ordre des puces de mode (maquette facturation/06, comme le panneau de paiement de la fiche 36). */
+export const CLOSE_PAYMENT_MODES: readonly PaymentModeCode[] = [
+  'cash',
+  'cheque',
+  'transfer',
+  'card',
+  'other',
+];
+
+/**
+ * Ce que le panneau de clôture montre de la facturation (fiche 38, Points d'entrée 2), lu à
+ * l'ouverture : le tarif commun du patient (GET /api/patients/{id}/billing, centimes ; null si
+ * rateSource vaut none), le libellé de la prestation par défaut (GET /api/me/billing-services) et
+ * les modes proposés pour « Réglée en séance » (modes acceptés des réglages, plus « Autre »).
+ */
+export interface CloseBillingContext {
+  rate: number | null;
+  serviceLabel: string | null;
+  modes: PaymentModeCode[];
+  /**
+   * Réglages de facturation incomplets (`missing` de GET /api/me/billing-settings non vide :
+   * SIRET, adresse, prestation) : l'émission répondrait 422 BILLING_SETTINGS_INCOMPLETE, donc
+   * « Réglée en séance » est désactivée.
+   */
+  settingsIncomplete: boolean;
+}
+
+/**
+ * Choix du panneau, joué après une clôture réussie : `billable` faux → la séance est écartée
+ * (dismiss) ; `paidMode` → facture créée puis émise acquittée. Cases par défaut (cochée, non
+ * réglée) : aucun appel de plus.
+ */
+export interface CloseBilling {
+  billable: boolean;
+  paidMode: PaymentModeCode | null;
+}
+
+/** Modes proposés : ceux que les réglages acceptent, plus « Autre » (toujours accepté), dans l'ordre de la maquette. */
+export function closeOfferedModes(accepted: readonly string[]): PaymentModeCode[] {
+  return CLOSE_PAYMENT_MODES.filter((mode) => mode === 'other' || accepted.includes(mode));
+}
+
+/**
+ * Mode choisi d'emblée : Espèces s'il est accepté (maquette facturation/06 : le patient paie en
+ * sortant), sinon le premier mode accepté dans l'ordre affiché, sinon « Autre ».
+ */
+export function closeDefaultMode(offered: readonly PaymentModeCode[]): PaymentModeCode {
+  if (offered.includes('cash')) return 'cash';
+  return offered.find((mode) => mode !== 'other') ?? 'other';
+}
+
+/** Seule une séance ordinaire se facture (G Q86) : ni l'accueil ni un contact. */
+export function isBillableSession(session: ShellSession | null): boolean {
+  return session?.kind === 'session';
+}
+
+/**
+ * Jour civil à Paris (AAAA-MM-JJ) : date de réception du paiement de « Réglée en séance ». Le
+ * contrat refuse une date future au jour de Europe/Paris ; un navigateur en avance sur Paris
+ * (après minuit ailleurs) aurait sinon un 422. Format technique, pas d'affichage : aucune locale
+ * d'interface ici.
+ */
+export function parisToday(now: Date = new Date()): string {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Europe/Paris',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(now);
+  const part = (type: string) => parts.find((p) => p.type === type)?.value ?? '';
+  return `${part('year')}-${part('month')}-${part('day')}`;
+}
+
 /**
  * Fenêtre de grâce (G Q31, versioning.grace-period = 75 min) : une entrée notée il y a moins de
  * 75 minutes se corrige en place (« modifier ») ; au-delà, sa correction crée une version
