@@ -1,0 +1,124 @@
+// Barre flottante de sélection (maquette facturation/02, `.floatbar`) : collée au bas de la zone de
+// contenu, surface-raised, filet subtil, rayon 12, ombre 8. Sans sélection, seule sa région de
+// statut (vide) reste dans la page, hors de la vue. Propriétés logiques seulement.
+:host {
+  display: block;
+  position: sticky;
+  inset-block-end: 20px;
+  z-index: 5;
+}
+
+.floatbar {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-block-start: 16px;
+  padding-block: 10px;
+  padding-inline: 18px 14px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  background: var(--surface-raised);
+  box-shadow: 0 6px 18px var(--scrim);
+  color: var(--text-primary);
+  font: 400 14px/20px var(--font-ui);
+
+  &:not(.shown) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px 0;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    border: 0;
+  }
+}
+
+.counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  margin: 0;
+}
+
+.strong {
+  font-weight: 600;
+}
+
+.muted {
+  color: var(--text-secondary);
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: none;
+  font: 600 14px/1 var(--font-ui);
+  white-space: nowrap;
+  cursor: pointer;
+
+  &.ghost {
+    color: var(--primary);
+
+    &:hover {
+      background: var(--surface-sunken);
+    }
+  }
+
+  &.primary {
+    background: var(--primary);
+    color: var(--primary-on);
+
+    &:hover {
+      background: var(--primary-hover);
+    }
+  }
+
+  &[aria-disabled='true'] {
+    background: var(--surface-sunken);
+    color: var(--text-disabled);
+    cursor: default;
+  }
+}
+
+// Sous 600 px (maquette 02, `.m-bottom`) : barre du bas, au-dessus de « Nouvelle facture » ; les
+// nombres sur une ligne, les deux boutons sur la suivante.
+@media (max-width: 600px) {
+  :host {
+    inset-block-end: 76px;
+  }
+
+  .floatbar.shown {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 12px 14px;
+  }
+
+  .counts {
+    flex: 1 1 100%;
+    justify-content: space-between;
+  }
+
+  .spacer {
+    display: none;
+  }
+
+  .btn {
+    flex: 1 1 0;
+  }
+
+  .btn.ghost {
+    border-color: var(--border-strong);
+    background: var(--surface-raised);
+    color: var(--text-primary);
+  }
+}

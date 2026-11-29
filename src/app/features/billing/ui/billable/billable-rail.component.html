@@ -1,0 +1,141 @@
+<section class="panel created" aria-labelledby="pm-billable-created">
+  <div class="pad">
+    <h2
+      id="pm-billable-created"
+      i18n="Titre du rail « Ce qui sera créé » (maquette 02)@@billing.billable.rail.title"
+    >
+      Ce qui sera créé
+    </h2>
+    <p
+      class="s muted lede"
+      i18n="Phrase du rail « Ce qui sera créé » (maquette 02)@@billing.billable.rail.lede"
+    >
+      Une facture par patient, en brouillon. Vous les relisez avant de les émettre.
+    </p>
+    @if (patients().length > 0) {
+      <ul class="who-list">
+        @for (patient of patients(); track patient.id) {
+          <li>
+            <span class="av" aria-hidden="true">{{ patient.initials }}</span>
+            <span class="nm" dir="auto">{{ patient.name }}</span>
+            <span class="r">{{ patient.count }}</span>
+          </li>
+        }
+      </ul>
+      <hr class="hair" />
+      <p class="totals">{{ totals() }}</p>
+    } @else {
+      <hr class="hair" />
+      <p
+        class="muted"
+        i18n="
+          Rail « Ce qui sera créé » avant toute sélection (maquette 02)@@billing.billable.rail.empty"
+      >
+        Sélectionnez des séances pour préparer leurs factures.
+      </p>
+    }
+  </div>
+</section>
+
+<section class="panel dismissed" aria-labelledby="pm-billable-dismissed-title">
+  <div class="pad">
+    <h2
+      id="pm-billable-dismissed-title"
+      i18n="Titre du rail « Écartées » (maquette 02)@@billing.billable.dismissed.title"
+    >
+      Écartées
+    </h2>
+    <p class="s muted count">
+      {{ dismissedText() }}
+      @if (dismissedCount() > 0 || open()) {
+        &ngsp;<button
+          type="button"
+          class="linklike"
+          [attr.aria-expanded]="open()"
+          [attr.aria-controls]="open() ? listId : null"
+          (click)="toggleOpen.emit()"
+        >
+          @if (open()) {
+            <ng-container
+              i18n="
+                Replier la liste « Écartées » (maquette 02, libellé
+                neutre)@@billing.billable.dismissed.hide"
+              >Les masquer</ng-container
+            >
+          } @else {
+            <ng-container
+              i18n="Déplier la liste « Écartées » (maquette 02)@@billing.billable.dismissed.show"
+              >Les afficher</ng-container
+            >
+          }
+        </button>
+      }
+    </p>
+    @if (open()) {
+      <div [id]="listId">
+        @switch (kind()) {
+          @case ('loading') {
+            <pm-state kind="loading" skeleton="row" [lines]="2" compact />
+          }
+          @case ('error') {
+            <pm-state
+              kind="error"
+              [title]="errorTitle"
+              [message]="''"
+              [action]="retryAction"
+              compact
+            />
+          }
+          @case ('empty') {
+            <pm-state kind="empty" [title]="emptyTitle" compact />
+          }
+          @default {
+            <ul class="ecart">
+              @for (row of rows(); track row.session.sessionEntryId) {
+                <li>
+                  <span class="strong" dir="auto">{{ row.view.patientName }}</span>
+                  <span class="num">
+                    @if (row.view.amount; as amount) {
+                      <span dir="ltr">{{ amount }}</span>
+                    } @else {
+                      <span class="muted">{{ toFix }}</span>
+                    }
+                  </span>
+                  <span class="s muted line"
+                    ><span class="day"
+                      >{{ row.view.weekday }} <span dir="ltr">{{ row.view.digits }}</span></span
+                    >
+                    · <span dir="auto">{{ row.view.label }}</span>
+                    @if (row.view.sub) {
+                      · {{ row.view.sub }}
+                    }
+                  </span>
+                  <button
+                    type="button"
+                    class="btn ghost"
+                    [attr.aria-label]="restoreLabel(row)"
+                    [disabled]="busy()"
+                    (click)="restore.emit(row.session)"
+                  >
+                    <svg
+                      class="pm-flip-rtl"
+                      viewBox="0 0 24 24"
+                      aria-hidden="true"
+                      focusable="false"
+                    >
+                      <path d="M9 7 4.5 11.5 9 16" />
+                      <path d="M4.5 11.5H14a5.5 5.5 0 0 1 0 11h-2" />
+                    </svg>
+                    <span i18n="Bouton d'une séance écartée (maquette 02)@@billing.billable.restore"
+                      >Remettre à facturer</span
+                    >
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+        }
+      </div>
+    }
+  </div>
+</section>

@@ -6,6 +6,7 @@ import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
 import { ShortcutService } from '../../../core/shortcuts';
+import { BillableApi } from '../data/billable.api';
 import { BillingSettingsApi } from '../data/billing-settings.api';
 import { BillingSummaryApi } from '../data/billing-summary.api';
 import { summaryFixture } from '../data/invoices.fixtures';
@@ -40,6 +41,8 @@ async function render(url = '/facturation', summary: Partial<BillingSummaryApi> 
       { provide: InvoicesApi, useValue: { list: pending } },
       { provide: BillingSummaryApi, useValue: { summary: pending, patient: pending, ...summary } },
       { provide: InvoiceApi, useValue: { byNumber: pending } },
+      // « À facturer » (M15-19) lit ses séances par son service, tenu en attente.
+      { provide: BillableApi, useValue: { list: pending, dismissed: pending } },
     ],
   });
   const harness = await RouterTestingHarness.create();

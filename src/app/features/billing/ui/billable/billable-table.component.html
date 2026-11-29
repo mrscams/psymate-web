@@ -1,0 +1,132 @@
+<table class="table" [class.bydate]="showPatient()">
+  <colgroup>
+    <col class="c-check" />
+    @if (showPatient()) {
+      <col class="c-patient" />
+    }
+    <col class="c-date" />
+    <col />
+    <col class="c-amount" />
+    <col class="c-more" />
+  </colgroup>
+  <tbody>
+    @for (row of view(); track row.row.session.sessionEntryId) {
+      <tr [class.sel]="selected().has(row.row.session.sessionEntryId)">
+        <td class="check">
+          <input
+            type="checkbox"
+            [checked]="selected().has(row.row.session.sessionEntryId)"
+            [disabled]="!row.selectable || busy()"
+            [attr.aria-label]="row.checkLabel"
+            [attr.aria-describedby]="describedFor(row)"
+            (change)="onToggle(row, $event)"
+          />
+          @if (row.warningId) {
+            <span class="sr-only" [id]="row.warningId">{{ row.warning }}</span>
+          }
+        </td>
+        @if (showPatient()) {
+          <td class="who-cell">
+            <span class="who">
+              <span class="av" aria-hidden="true">{{ row.initials }}</span>
+              <span class="nm" dir="auto">{{ row.row.group.patient.displayName }}</span>
+            </span>
+          </td>
+        }
+        <td class="date">
+          <span class="day"
+            >{{ row.view.weekday }} <span dir="ltr">{{ row.view.digits }}</span></span
+          >
+        </td>
+        <td class="what">
+          <span dir="auto">{{ row.view.label }}</span>
+          @if (row.view.sub) {
+            &ngsp;<span class="sub"><span aria-hidden="true">· </span>{{ row.view.sub }}</span>
+          }
+        </td>
+        <td class="num" [class.muted]="row.view.amount === null">
+          @if (row.view.amount; as amount) {
+            <span dir="ltr">{{ amount }}</span>
+          } @else {
+            {{ toFix }}
+          }
+        </td>
+        <td class="more">
+          @if (!row.readOnly) {
+            <button
+              type="button"
+              class="icon-btn"
+              [attr.data-more]="row.row.session.sessionEntryId"
+              [attr.aria-label]="moreLabel(row)"
+              [attr.title]="moreTitle"
+              [disabled]="busy()"
+              [matMenuTriggerFor]="menu"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <circle cx="5" cy="12" r="1" />
+                <circle cx="12" cy="12" r="1" />
+                <circle cx="19" cy="12" r="1" />
+              </svg>
+            </button>
+            <mat-menu #menu="matMenu" xPosition="before">
+              <button
+                mat-menu-item
+                type="button"
+                (click)="changeRate.emit(row.row.session.sessionEntryId)"
+              >
+                <svg class="menu-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M4.5 19.5h4l10-10a2.1 2.1 0 0 0-4-4l-10 10v4z" />
+                </svg>
+                <span
+                  i18n="
+                    Entrée du menu d'une séance de « À facturer » (maquette
+                    02)@@billing.billable.menu.rate"
+                  >Changer le tarif de cette séance</span
+                >
+              </button>
+              <a mat-menu-item [routerLink]="row.timeline" [queryParams]="row.focus">
+                <svg
+                  class="menu-ic pm-flip-rtl"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path d="M13.5 4.5h6v6M19.5 4.5l-8 8M17.5 13.5v6h-13v-13h6" />
+                </svg>
+                <span
+                  i18n="
+                    Entrée du menu d'une séance de « À facturer » (maquette
+                    02)@@billing.billable.menu.open"
+                  >Ouvrir la séance dans le dossier</span
+                >
+              </a>
+              <hr class="menu-sep" />
+              <button mat-menu-item type="button" (click)="dismissed.emit(row.row)">
+                <svg class="menu-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <circle cx="12" cy="12" r="8" />
+                  <path d="m6.5 6.5 11 11" />
+                </svg>
+                <span
+                  i18n="
+                    Entrée du menu d'une séance de « À facturer » (maquette
+                    02)@@billing.billable.menu.dismiss"
+                  >Ne pas facturer</span
+                >
+              </button>
+            </mat-menu>
+            @if (rateFor() === row.row.session.sessionEntryId) {
+              <pm-billable-rate-dialog
+                [session]="row.row.session"
+                [patientName]="row.row.group.patient.displayName"
+                [rate]="row.row.group.rate"
+                [services]="services()"
+                [save]="saveFor(row.row.session.sessionEntryId)"
+                (closed)="onRateClosed(row.row.session.sessionEntryId, $event)"
+              />
+            }
+          }
+        </td>
+      </tr>
+    }
+  </tbody>
+</table>
