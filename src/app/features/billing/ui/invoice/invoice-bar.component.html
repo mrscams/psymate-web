@@ -1,0 +1,88 @@
+<div class="ed-head">
+  <a class="back" routerLink="/facturation" [attr.aria-label]="backLabel" [title]="backLabel">
+    <svg class="pm-flip-rtl" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M15 6l-6 6 6 6" />
+    </svg>
+  </a>
+  <h1>
+    <span class="sr-only">{{ a11yTitle() }}</span>
+    <span class="number" aria-hidden="true" dir="ltr">{{ invoice().number }}</span>
+  </h1>
+  <pm-invoice-status aria-hidden="true" [status]="status()" />
+  <span class="muted who">
+    @if (credit()) {
+      <ng-container
+        i18n="Sous-titre de la barre d'un avoir (maquette 04)@@billing.invoice.subtitleCredit"
+        ><bdi>{{ invoice().patient.displayName }}</bdi> · émis le {{ issued() }}</ng-container
+      >
+    } @else {
+      <ng-container
+        i18n="Sous-titre de la barre d'une facture émise (maquette 04)@@billing.invoice.subtitle"
+        ><bdi>{{ invoice().patient.displayName }}</bdi> · émise le {{ issued() }}</ng-container
+      >
+    }
+  </span>
+  <div class="right">
+    @if (sendable()) {
+      <button mat-stroked-button type="button" (click)="sent.emit()">
+        <svg class="btn-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <rect x="3.5" y="5.5" width="17" height="13" rx="2" />
+          <path d="m4 7 8 6 8-6" />
+        </svg>
+        <span i18n="Bouton envoyer une facture émise (maquette 04)@@billing.invoice.send"
+          >Envoyer</span
+        >
+      </button>
+    }
+    <button mat-stroked-button type="button" (click)="pdf.emit()">
+      <svg class="btn-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14" />
+      </svg>
+      <span i18n="Bouton télécharger le PDF d'une facture émise (maquette 04)@@billing.invoice.pdf"
+        >Télécharger le PDF</span
+      >
+    </button>
+    @if (!credit()) {
+      <button
+        type="button"
+        class="icon-btn"
+        [attr.aria-label]="moreLabel()"
+        [title]="moreLabel()"
+        [matMenuTriggerFor]="more"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <circle cx="5" cy="12" r="1" />
+          <circle cx="12" cy="12" r="1" />
+          <circle cx="19" cy="12" r="1" />
+        </svg>
+      </button>
+      <mat-menu #more="matMenu" xPosition="before">
+        <button mat-menu-item type="button" (click)="duplicated.emit()">
+          <svg class="menu-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <rect x="8.5" y="8.5" width="11" height="11" rx="2" />
+            <path d="M5 15.5V6a1.5 1.5 0 0 1 1.5-1.5H15" />
+          </svg>
+          <span i18n="Entrée du menu d'une facture@@billing.invoices.menu.duplicate"
+            >Dupliquer</span
+          >
+        </button>
+        @if (creditable()) {
+          <button mat-menu-item type="button" (click)="credited.emit()">
+            <svg
+              class="menu-ic pm-flip-rtl"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="M9 7 4.5 11.5 9 16" />
+              <path d="M4.5 11.5H14a5.5 5.5 0 0 1 0 11h-2" />
+            </svg>
+            <span i18n="Entrée du menu d'une facture@@billing.invoices.menu.credit"
+              >Créer un avoir</span
+            >
+          </button>
+        }
+      </mat-menu>
+    }
+  </div>
+</div>

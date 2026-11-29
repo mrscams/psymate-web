@@ -1,0 +1,97 @@
+// Dialogue « Créer un avoir » (maquette facturation/04, cadres 3 et 9) : cartes de portée à choix
+// unique (`.rcard`, bord primary et primary-tint une fois choisie), lignes à cocher, motif, encart
+// de conséquence. Le bouton « Émettre l'avoir » est plein, pas rouge.
+@use 'dialog';
+
+.rcards {
+  display: grid;
+  gap: 10px;
+}
+
+.rcard {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 2px 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface-raised);
+  cursor: pointer;
+
+  input {
+    grid-row: 1 / span 2;
+    width: 16px;
+    height: 16px;
+    margin: 2px 0 0;
+    accent-color: var(--primary);
+  }
+
+  b {
+    font-weight: 600;
+  }
+
+  .d {
+    grid-column: 2;
+    color: var(--text-secondary);
+    font-size: 12px;
+    line-height: 16px;
+  }
+
+  &.on {
+    border-color: var(--primary);
+    background: var(--primary-tint);
+  }
+}
+
+.rows {
+  margin: 0;
+  padding-block: 0;
+  padding-inline: 28px 0;
+  list-style: none;
+
+  li {
+    padding: 9px 0;
+    border-block-end: 1px solid var(--border-subtle);
+
+    &:first-child {
+      padding-top: 0;
+    }
+
+    &:last-child {
+      padding-bottom: 0;
+      border-block-end: 0;
+    }
+  }
+
+  .line {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+
+    input {
+      flex: none;
+      width: 16px;
+      height: 16px;
+      margin: 0;
+      accent-color: var(--primary);
+    }
+  }
+
+  .label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .r {
+    margin-inline-start: auto;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+}
+
+.mf select {
+  cursor: pointer;
+}

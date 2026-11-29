@@ -2,6 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
 import {
+  BillingPaymentDto,
   FacturationFacturesService,
   FacturationProfilDuPatientService,
   FacturationSeancesAFacturerService,
@@ -15,10 +16,12 @@ import {
 import {
   AlreadyPaid,
   BillableSessionOption,
+  CreditReasonCode,
   DraftPatch,
   DraftPatient,
   Invoice,
   InvoiceDueTerm,
+  InvoicePayment,
   LineInput,
   PatientChoice,
 } from './invoice-draft.model';
@@ -144,6 +147,20 @@ export class InvoiceDraftApi {
   }
 }
 
+/** Un paiement ou un remboursement servi (BillingPaymentDto), montant en centimes. */
+export function toPayment(payment: BillingPaymentDto): InvoicePayment {
+  return {
+    id: payment.id ?? '',
+    kind: payment.kind === 'refund' ? 'refund' : 'payment',
+    mode: payment.mode ?? 'other',
+    amount: payment.amount ?? 0,
+    receivedOn: payment.receivedOn ?? '',
+    reference: payment.reference ?? null,
+    note: payment.note ?? null,
+    cancelledAt: payment.cancelledAt ?? null,
+  };
+}
+
 export function toInvoice(dto: InvoiceDto): Invoice {
   const issuer = dto.issuer ?? {};
   return {
@@ -152,6 +169,7 @@ export function toInvoice(dto: InvoiceDto): Invoice {
     number: dto.number ?? null,
     status: (dto.status ?? 'draft') as InvoiceStatus,
     overdue: dto.overdue ?? false,
+    overdueDays: dto.overdueDays ?? null,
     patient: {
       id: dto.patient?.id ?? '',
       displayName: dto.patient?.displayName ?? '',
@@ -198,15 +216,27 @@ export function toInvoice(dto: InvoiceDto): Invoice {
     total: dto.total ?? 0,
     paid: dto.paid ?? 0,
     balanceDue: dto.balanceDue ?? 0,
+    credited: dto.credited ?? 0,
+    refundDue: dto.refundDue ?? 0,
     nextNumberPreview: dto.nextNumberPreview ?? null,
-    payments: (dto.payments ?? []).map((payment) => ({
-      id: payment.id ?? '',
-      kind: payment.kind === 'refund' ? 'refund' : 'payment',
-      mode: payment.mode ?? 'other',
-      amount: payment.amount ?? 0,
-      receivedOn: payment.receivedOn ?? '',
-      reference: payment.reference ?? null,
-      cancelledAt: payment.cancelledAt ?? null,
+    payments: (dto.payments ?? []).map(toPayment),
+    creditNotes: (dto.creditNotes ?? []).map((note) => ({
+      id: note.id ?? '',
+      number: note.number ?? '',
+      total: note.total ?? 0,
+      issueDate: note.issueDate ?? '',
+    })),
+    cancels: dto.cancels?.number
+      ? { id: dto.cancels.id ?? '', number: dto.cancels.number }
+      : dto.cancelsNumber
+        ? { id: '', number: dto.cancelsNumber }
+        : null,
+    reasonCode: (dto.reasonCode ?? null) as CreditReasonCode | null,
+    reasonText: dto.reasonText ?? null,
+    history: (dto.history ?? []).map((event) => ({
+      kind: event.kind ?? '',
+      at: event.at ?? '',
+      detail: { ...(event.detail ?? {}) },
     })),
     updatedAt: dto.updatedAt ?? null,
   };

@@ -1,0 +1,67 @@
+// Facture émise (maquette facturation/04) : barre de la facture d'un bord à l'autre, puis la feuille
+// (colonne principale, sur surface-sunken) et le rail de 340 px. Sous 900 px, le rail passe sous la
+// feuille, dans le même ordre (Règlement d'abord). La feuille garde sa largeur (rendu du PDF). En
+// arabe, le rail passe à gauche de la feuille (grille dans le sens de lecture). Propriétés logiques.
+:host {
+  display: block;
+  color: var(--text-primary);
+  font: 400 14px/20px var(--font-ui);
+}
+
+.inv-banner {
+  padding: 16px 24px 0;
+}
+
+.page {
+  padding: 20px 24px 40px;
+}
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 20px;
+  align-items: start;
+}
+
+.paper-wrap {
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+  padding: 24px;
+  background: var(--surface-sunken);
+  border-radius: 12px;
+
+  pm-invoice-sheet {
+    width: 100%;
+    max-width: 560px;
+  }
+
+  pm-state {
+    width: 100%;
+    max-width: 560px;
+  }
+}
+
+.side {
+  min-width: 0;
+}
+
+@media (max-width: 900px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .paper-wrap {
+    padding: 20px 16px;
+  }
+}
+
+@media (max-width: 600px) {
+  .page {
+    padding: 16px;
+  }
+
+  .inv-banner {
+    padding: 16px 16px 0;
+  }
+}

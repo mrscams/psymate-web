@@ -9,6 +9,7 @@ import { ShortcutService } from '../../../core/shortcuts';
 import { BillingSettingsApi } from '../data/billing-settings.api';
 import { BillingSummaryApi } from '../data/billing-summary.api';
 import { summaryFixture } from '../data/invoices.fixtures';
+import { InvoiceApi } from '../data/invoice.api';
 import { InvoicesApi } from '../data/invoices.api';
 import { BILLING_ROUTES } from '../index';
 
@@ -38,6 +39,7 @@ async function render(url = '/facturation', summary: Partial<BillingSummaryApi> 
       { provide: BillingSettingsApi, useValue: { load: pending, listServices: pending } },
       { provide: InvoicesApi, useValue: { list: pending } },
       { provide: BillingSummaryApi, useValue: { summary: pending, patient: pending, ...summary } },
+      { provide: InvoiceApi, useValue: { byNumber: pending } },
     ],
   });
   const harness = await RouterTestingHarness.create();
@@ -98,10 +100,19 @@ describe('BillingPage et BILLING_ROUTES (socle du module Facturation)', () => {
     expect(link?.querySelector('.badge')?.textContent?.trim()).toBe('7');
   });
 
-  it('une adresse inconnue du module revient à la liste (repli, en attendant M15-18)', async () => {
-    const { router, settle } = await render('/facturation/F-2026-0001?panneau=paiement');
+  it('une adresse inconnue du module, de plusieurs segments, revient à la liste (repli)', async () => {
+    const { router, settle } = await render('/facturation/F-2026-0001/inconnue');
     await settle();
-    expect(router.url.split('?')[0]).toBe('/facturation');
+    expect(router.url).toBe('/facturation');
+  });
+
+  it('/facturation/:numero (M15-18) : la facture émise, après les routes fixes, sans l’en-tête de module', async () => {
+    const { router, el, settle } = await render('/facturation/F-2026-0001?panneau=paiement');
+    await settle();
+    expect(router.url).toBe('/facturation/F-2026-0001?panneau=paiement');
+    expect(el.querySelector('pm-invoice-page')).not.toBeNull();
+    expect(el.querySelector('pm-billing-header')).toBeNull();
+    expect(document.title).toBe('Facture · PsyMate');
   });
 
   it('titres d’onglet du navigateur par page', async () => {

@@ -1,7 +1,7 @@
 import { APIRequestContext, APIResponse, expect, Page } from '@playwright/test';
 
 import { expectNoAxeViolations } from '../support/axe';
-import { API } from '../support/env';
+import { API, MAILPIT } from '../support/env';
 
 // Préparation des données de facturation par l'API réelle (contrat 0.17.0), avec la session du
 // compte jetable que porte le contexte `request` : jamais de mock du backend. Partagé par les
@@ -300,4 +300,91 @@ export function invoiceEditor(page: Page) {
     sheetTotal: root.locator('pm-invoice-sheet .p-tot .big .num'),
     button: (name: string) => root.getByRole('button', { name, exact: true }),
   };
+}
+
+// --- Facture émise (M15-18, fiche 36) -------------------------------------------------------------
+
+/** Patient avec une adresse e-mail dans sa fiche (champ « À » du dialogue d'envoi). */
+export async function createPatientWithEmail(
+  api: APIRequestContext,
+  displayName: string,
+  email: string,
+): Promise<string> {
+  return (
+    await ok<{ id: string }>(api.post(`${API}/api/patients`, { data: { displayName, email } }))
+  ).id;
+}
+
+export interface IssuedRead extends InvoiceRead {
+  kind: string;
+  paid: number;
+  credited: number;
+  refundDue: number;
+  payments: {
+    id: string;
+    kind: string;
+    mode: string;
+    amount: number;
+    cancelledAt: string | null;
+  }[];
+  creditNotes: { id: string; number: string; total: number }[];
+  history: { kind: string; detail: Record<string, unknown> }[];
+}
+
+/** GET /api/invoices/by-number/{number} : facture ou avoir émis. */
+export const readByNumber = (api: APIRequestContext, number: string) =>
+  ok<IssuedRead>(api.get(`${API}/api/invoices/by-number/${encodeURIComponent(number)}`));
+
+/** Prochain numéro d'avoir des réglages (expectedNumber du dialogue). */
+export async function nextCreditNoteNumber(api: APIRequestContext): Promise<string> {
+  const settings = await ok<{ numbering: { nextCreditNoteNumber: string } }>(
+    api.get(`${API}/api/me/billing-settings`),
+  );
+  return settings.numbering.nextCreditNoteNumber;
+}
+
+/** La page d'une facture émise (fiche 36) : ses blocs, visés dans leur composant. */
+export function invoicePage(page: Page) {
+  const root = page.locator('pm-invoice-page');
+  const rail = root.locator('pm-invoice-rail');
+  const card = (title: string) =>
+    rail
+      .locator('section')
+      .filter({ has: page.getByRole('heading', { name: title, exact: true }) });
+  return {
+    root,
+    bar: root.locator('pm-invoice-bar'),
+    heading: root.getByRole('heading', { level: 1 }),
+    sheet: root.locator('pm-invoice-sheet .paper'),
+    sheetTitle: root.locator('pm-invoice-sheet .p-title b'),
+    stamp: root.locator('pm-invoice-sheet .stamp'),
+    rail,
+    card,
+    balance: rail.locator('.balance-due'),
+    refundDue: rail.locator('.refund-due'),
+    payments: card('Paiements').locator('li'),
+    history: card('Historique').locator('ol > li'),
+    button: (name: string) => root.getByRole('button', { name, exact: true }),
+    panel: page.getByRole('dialog', { name: 'Enregistrer un paiement' }),
+    refundPanel: page.getByRole('dialog', { name: 'Enregistrer un remboursement' }),
+    credit: page.getByRole('dialog', { name: 'Créer un avoir' }),
+    send: page.getByRole('dialog', { name: 'Envoyer la facture' }),
+  };
+}
+
+/** Message reçu par `to` dans Mailpit (attend jusqu'à 15 s) : destinataires et pièces jointes. */
+export async function mailTo(
+  api: APIRequestContext,
+  to: string,
+): Promise<{ To: { Address: string }[]; Subject: string; Attachments: { FileName: string }[] }> {
+  for (let attempt = 0; attempt < 30; attempt++) {
+    const search = await api.get(`${MAILPIT}/api/v1/search`, { params: { query: `to:${to}` } });
+    const messages = ((await search.json()) as { messages?: { ID: string }[] }).messages ?? [];
+    if (messages.length > 0) {
+      const full = await api.get(`${MAILPIT}/api/v1/message/${messages[0].ID}`);
+      return full.json();
+    }
+    await new Promise((resolve) => setTimeout(resolve, 500));
+  }
+  throw new Error(`aucun e-mail pour ${to} dans Mailpit`);
 }

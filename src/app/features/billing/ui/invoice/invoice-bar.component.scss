@@ -1,0 +1,99 @@
+// Barre d'une facture émise (maquette facturation/04, `.ed-head`) : bande surface-raised d'un bord
+// à l'autre ; retour, numéro en police à chasse fixe, statut, patient et date, puis les actions à la
+// fin. Sous 900 px elle passe sur deux rangs, aucune action n'est retirée. Propriétés logiques
+// seulement ; la flèche de retour se retourne en arabe (.pm-flip-rtl).
+:host {
+  display: block;
+  color: var(--text-primary);
+  font: 400 14px/20px var(--font-ui);
+}
+
+.muted {
+  color: var(--text-secondary);
+}
+
+.ed-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  row-gap: 8px;
+  min-height: 56px;
+  padding: 12px 24px;
+  box-sizing: border-box;
+  background: var(--surface-raised);
+  border-block-end: 1px solid var(--border-subtle);
+
+  h1 {
+    margin: 0;
+    font: 600 20px/28px var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .right {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-inline-start: auto;
+  }
+}
+
+.back,
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--surface-sunken);
+    color: var(--text-primary);
+  }
+
+  svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+.btn-ic {
+  width: 16px;
+  height: 16px;
+  margin-inline-end: 6px;
+  vertical-align: -3px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.menu-ic {
+  width: 18px;
+  height: 18px;
+  margin-inline-end: 8px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (max-width: 760px) {
+  .ed-head {
+    padding-inline: 16px;
+  }
+}

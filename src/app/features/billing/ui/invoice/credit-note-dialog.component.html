@@ -1,0 +1,275 @@
+<header class="head">
+  <h2 mat-dialog-title i18n="Titre du dialogue d'avoir (fiche 36)@@billing.credit.title">
+    Créer un avoir
+  </h2>
+  <button type="button" class="close" [attr.aria-label]="closeLabel" (click)="cancel()">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M6 6l12 12M18 6 6 18" />
+    </svg>
+  </button>
+</header>
+<mat-dialog-content class="body" [formGroup]="form">
+  <p
+    class="muted"
+    i18n="Phrase d'explication du dialogue d'avoir (maquette 04)@@billing.credit.intro"
+  >
+    Un avoir annule tout ou partie de la facture
+    <span class="mono" dir="ltr">{{ invoice.number }}</span
+    >. La facture d'origine reste dans vos documents.
+  </p>
+
+  @if (changed()) {
+    <p
+      class="changed"
+      role="status"
+      i18n="
+        Phrase du dialogue d'avoir après 409 CREDIT_NOTE_NUMBER_CHANGED
+        (proposé)@@billing.credit.changed"
+    >
+      Un autre avoir vient d'être émis : celui-ci recevra le numéro suivant.
+    </p>
+  }
+
+  <!-- Portée : deux cartes à choix unique (groupe de boutons radio) -->
+  <div
+    class="rcards"
+    role="radiogroup"
+    aria-label="Portée de l'avoir"
+    i18n-aria-label="Nom du groupe des deux portées d'un avoir (proposé)@@billing.credit.scope"
+  >
+    <label class="rcard" [class.on]="scope() === 'full'">
+      <input type="radio" formControlName="scope" value="full" cdkFocusInitial />
+      <b i18n="Carte avoir total (fiche 36)@@billing.credit.full">Annuler toute la facture</b>
+      <span class="d">
+        @if (sessionCount > 0) {
+          <ng-container
+            i18n="Nombre de séances d'un avoir total (maquette 04)@@billing.credit.fullSessions"
+            >{sessionCount, plural, =1 {1 séance} other {{{ sessionCount }} séances}}</ng-container
+          >
+        } @else {
+          <ng-container
+            i18n="Nombre de lignes d'un avoir total (proposé)@@billing.credit.fullLines"
+            >{lines.length, plural, =1 {1 ligne} other {{{ lines.length }} lignes}}</ng-container
+          >
+        }
+        @if (fullTotal) {
+          · <span dir="ltr">{{ fullTotal }}</span>
+        }
+      </span>
+    </label>
+    <label class="rcard" [class.on]="scope() === 'lines'">
+      <input type="radio" formControlName="scope" value="lines" />
+      <b i18n="Carte avoir partiel (fiche 36)@@billing.credit.lines">Annuler certaines lignes</b>
+      <span
+        class="d"
+        i18n="Description de la carte avoir partiel (maquette 04)@@billing.credit.linesHint"
+        >Cochez les séances facturées à tort.</span
+      >
+    </label>
+  </div>
+
+  @if (scope() === 'lines') {
+    <div
+      role="group"
+      aria-label="Lignes à annuler"
+      i18n-aria-label="
+        Nom du groupe des lignes d'un avoir partiel (proposé)@@billing.credit.lineGroup"
+      [attr.aria-describedby]="invalid(form.controls.lineIds) ? id('lineIds') + '-error' : null"
+    >
+      <ul class="rows">
+        @for (row of lines; track row.line.id) {
+          <li>
+            <label class="line">
+              <input
+                type="checkbox"
+                [checked]="isChecked(row.line.id)"
+                (change)="toggle(row.line.id, $event)"
+              />
+              <span class="mono s" dir="ltr">{{ row.date }}</span>
+              <span class="label">{{ row.line.label }}</span>
+              <span class="r" dir="ltr">{{ row.amount }}</span>
+            </label>
+          </li>
+        }
+      </ul>
+      @if (invalid(form.controls.lineIds)) {
+        <p class="errmsg" [id]="id('lineIds') + '-error'">{{ messageOf(form.controls.lineIds) }}</p>
+      }
+    </div>
+  }
+
+  <!-- Motif -->
+  <div>
+    <div class="mf" data-focus-ring="container">
+      <label
+        [for]="id('reasonCode')"
+        i18n="Champ motif du dialogue d'avoir (maquette 04)@@billing.credit.reason"
+        >Motif (figure sur l'avoir)</label
+      >
+      <select [id]="id('reasonCode')" formControlName="reasonCode">
+        @for (code of reasons; track code) {
+          <option [value]="code">{{ reasonLabels[code] }}</option>
+        }
+      </select>
+    </div>
+  </div>
+  @if (other()) {
+    <div>
+      <div
+        class="mf area"
+        data-focus-ring="container"
+        [class.err]="invalid(form.controls.reasonText)"
+      >
+        <label
+          [for]="id('reasonText')"
+          i18n="Champ motif libre d'un avoir, motif Autre (proposé)@@billing.credit.reasonText"
+          >Précisez le motif</label
+        >
+        <textarea
+          [id]="id('reasonText')"
+          rows="2"
+          formControlName="reasonText"
+          dir="auto"
+          required
+          [attr.maxlength]="limits.reasonText"
+          [attr.aria-invalid]="invalid(form.controls.reasonText)"
+          [attr.aria-describedby]="id('reasonText') + '-error'"
+        ></textarea>
+      </div>
+      @if (invalid(form.controls.reasonText)) {
+        <p class="errmsg" [id]="id('reasonText') + '-error'">
+          {{ messageOf(form.controls.reasonText) }}
+        </p>
+      }
+    </div>
+  }
+
+  <!-- Encart de conséquence, relié au bouton de pied -->
+  @if (consequence(); as c) {
+    <div class="banner" [class.warn]="c.refund !== null" [id]="id('consequence')">
+      @if (c.refund !== null) {
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M12 3.5 2.5 20h19L12 3.5z" />
+          <path d="M12 10v4.5" />
+          <circle cx="12" cy="17.3" r=".5" />
+        </svg>
+      } @else {
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <circle cx="12" cy="12" r="8.5" />
+          <path d="M12 11v5" />
+          <circle cx="12" cy="8" r=".5" />
+        </svg>
+      }
+      <p class="consequence">
+        @if (c.amount; as amount) {
+          @if (c.voids) {
+            <ng-container
+              i18n="
+                Encart d'un avoir total avec son montant (maquette 04)@@billing.credit.c.fullAmount"
+              >L'avoir <span class="mono" dir="ltr">{{ number() }}</span> de
+              <b dir="ltr">{{ amount }}</b> sera émis et la facture sera annulée.</ng-container
+            >
+          } @else {
+            <ng-container
+              i18n="
+                Encart d'un avoir partiel d'une ligne avec son montant (maquette
+                04)@@billing.credit.c.lineAmount"
+              >L'avoir <span class="mono" dir="ltr">{{ number() }}</span> de
+              <b dir="ltr">{{ amount }}</b> sera émis.</ng-container
+            >
+          }
+        } @else if (c.voids) {
+          <ng-container
+            i18n="
+              Encart d'un avoir total sur une facture déjà créditée en partie
+              (proposé)@@billing.credit.c.fullRest"
+            >L'avoir <span class="mono" dir="ltr">{{ number() }}</span> sera émis pour les lignes
+            restantes et la facture sera annulée.</ng-container
+          >
+        } @else {
+          <ng-container
+            i18n="
+              Encart d'un avoir partiel de plusieurs lignes, sans montant
+              (proposé)@@billing.credit.c.lines"
+            >L'avoir <span class="mono" dir="ltr">{{ number() }}</span> sera émis pour
+            {c.count, plural, =1 {1 ligne} other {{{ c.count }} lignes}}.</ng-container
+          >
+        }
+        @if (c.balanceStays) {
+          &ngsp;<ng-container
+            i18n="
+              Encart d'un avoir, reste dû inchangé à zéro (maquette
+              04)@@billing.credit.c.balanceStays"
+            >Le reste dû restera de <span dir="ltr">{{ zero }}</span
+            >.</ng-container
+          >
+        } @else if (c.balanceFrom; as from) {
+          &ngsp;<ng-container
+            i18n="Encart d'un avoir total, reste dû (maquette 04)@@billing.credit.c.balanceFull"
+            >Le reste dû passera de <span dir="ltr">{{ from }}</span> à
+            <span dir="ltr">{{ zero }}</span
+            >.</ng-container
+          >
+        } @else {
+          &ngsp;<ng-container
+            i18n="
+              Encart d'un avoir partiel, reste dû (proposé, sans
+              calcul)@@billing.credit.c.balanceLines"
+            >Le reste dû baissera du montant de l'avoir.</ng-container
+          >
+        }
+        @if (c.sessions.length > 0) {
+          &ngsp;
+          <ng-container
+            i18n="
+              Encart d'un avoir, séances qui reviennent dans À facturer (maquette
+              04)@@billing.credit.c.sessions"
+            >{c.sessions.length, plural,
+              =1 {La séance du {{ sessionDates() }} reviendra dans « À facturer ».}
+              other {Les séances du {{ sessionDates() }} reviendront dans « À facturer ».}
+            }</ng-container
+          >
+        }
+        @if (c.refund; as refund) {
+          &ngsp;
+          @if (refund === 'unknown') {
+            <b
+              i18n="
+                Encart d'un avoir à rembourser, montant non servi
+                (proposé)@@billing.credit.c.refundUnknown"
+              >Le montant de l'avoir sera à rembourser.</b
+            >
+          } @else {
+            <b i18n="Encart d'un avoir à rembourser (maquette 04)@@billing.credit.c.refund"
+              ><span dir="ltr">{{ refund }}</span> sont à rembourser.</b
+            >
+          }
+        }
+      </p>
+    </div>
+  }
+
+  @if (error(); as message) {
+    <p class="error" role="alert" dir="auto">{{ message }}</p>
+  }
+</mat-dialog-content>
+<mat-dialog-actions class="actions">
+  <button
+    mat-stroked-button
+    type="button"
+    (click)="cancel()"
+    i18n="Bouton annuler du dialogue d'avoir@@billing.credit.cancel"
+  >
+    Annuler
+  </button>
+  <button
+    mat-flat-button
+    type="button"
+    [disabled]="busy()"
+    [attr.aria-describedby]="consequence() ? id('consequence') : null"
+    (click)="confirm()"
+    i18n="Bouton du dialogue d'avoir (fiche 36)@@billing.credit.confirm"
+  >
+    Émettre l'avoir
+  </button>
+</mat-dialog-actions>
