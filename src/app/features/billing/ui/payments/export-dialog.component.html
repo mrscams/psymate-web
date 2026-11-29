@@ -1,0 +1,155 @@
+<header class="head">
+  <h2 mat-dialog-title>{{ title }}</h2>
+  <button type="button" class="close" [attr.aria-label]="closeLabel" (click)="cancel()">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M6 6l12 12M18 6 6 18" />
+    </svg>
+  </button>
+</header>
+<mat-dialog-content class="body" [formGroup]="form">
+  <div class="fgrid dates">
+    <!-- Du -->
+    <div>
+      <div class="dfield">
+        <label
+          [for]="fromId"
+          i18n="Champ Du du dialogue d'export (fiche 37)@@billing.payments.export.from"
+          >Du</label
+        >
+        <pm-date-field
+          formControlName="from"
+          [inputId]="fromId"
+          [errorId]="fromId + '-error'"
+          [invalid]="fromInvalid()"
+        />
+      </div>
+      @if (fromInvalid()) {
+        <p class="errmsg" [id]="fromId + '-error'">{{ fromMessage() }}</p>
+      }
+    </div>
+    <!-- Au -->
+    <div>
+      <div class="dfield">
+        <label
+          [for]="id('to')"
+          i18n="Champ Au du dialogue d'export (fiche 37)@@billing.payments.export.to"
+          >Au</label
+        >
+        <pm-date-field
+          formControlName="to"
+          [inputId]="id('to')"
+          [errorId]="id('to') + '-error'"
+          [invalid]="toInvalid()"
+          [min]="form.controls.from.value"
+          [max]="maxTo()"
+        />
+      </div>
+      @if (toInvalid()) {
+        <p class="errmsg" [id]="id('to') + '-error'">{{ toMessage() }}</p>
+      }
+    </div>
+  </div>
+
+  <!-- Format -->
+  <div>
+    <div
+      class="flabel"
+      [id]="id('format') + '-label'"
+      i18n="Choix du format du dialogue d'export (fiche 37)@@billing.payments.export.format"
+    >
+      Format
+    </div>
+    <div class="picks" role="group" [attr.aria-labelledby]="id('format') + '-label'">
+      <button
+        type="button"
+        class="pick"
+        [attr.aria-pressed]="format() === 'csv'"
+        (click)="chooseFormat('csv')"
+        i18n="Format d'export du journal (fiche 37)@@billing.payments.export.csv"
+      >
+        Tableur (CSV)
+      </button>
+      <button
+        type="button"
+        class="pick"
+        [attr.aria-pressed]="format() === 'pdf'"
+        (click)="chooseFormat('pdf')"
+        i18n="Format d'export du journal (fiche 37)@@billing.payments.export.pdf"
+      >
+        PDF
+      </button>
+    </div>
+  </div>
+
+  <!-- Identité des patients : deux cartes à choix unique (groupe de boutons radio) -->
+  <div>
+    <div
+      class="flabel"
+      [id]="id('identity') + '-label'"
+      i18n="Choix de l'identité du dialogue d'export (fiche 37)@@billing.payments.export.identity"
+    >
+      Identité des patients
+    </div>
+    <div class="rcards" role="radiogroup" [attr.aria-labelledby]="id('identity') + '-label'">
+      <label class="rcard" [class.on]="identity() === 'document_number'">
+        <input
+          type="radio"
+          formControlName="identity"
+          value="document_number"
+          [attr.aria-labelledby]="id('identity') + '-numberTitle'"
+          [attr.aria-describedby]="id('identity') + '-number'"
+        />
+        <b
+          [id]="id('identity') + '-numberTitle'"
+          i18n="
+            Carte d'identité de l'export, numéro seul (fiche 37)@@billing.payments.export.number"
+          >Numéro de facture seulement</b
+        >
+        <span
+          class="d"
+          [id]="id('identity') + '-number'"
+          i18n="Description de la carte numéro seul (fiche 37)@@billing.payments.export.numberHint"
+          >Aucun nom dans le fichier. Le numéro renvoie à la facture, que vous conservez.</span
+        >
+      </label>
+      <label class="rcard" [class.on]="identity() === 'full_name'">
+        <input
+          type="radio"
+          formControlName="identity"
+          value="full_name"
+          [attr.aria-labelledby]="id('identity') + '-nameTitle'"
+          [attr.aria-describedby]="id('identity') + '-name'"
+        />
+        <b
+          [id]="id('identity') + '-nameTitle'"
+          i18n="Carte d'identité de l'export, nom complet (fiche 37)@@billing.payments.export.name"
+          >Nom complet</b
+        >
+        <span
+          class="d"
+          [id]="id('identity') + '-name'"
+          i18n="Description de la carte nom complet (fiche 37)@@billing.payments.export.nameHint"
+          >À réserver à un destinataire tenu au secret.</span
+        >
+      </label>
+    </div>
+  </div>
+</mat-dialog-content>
+<mat-dialog-actions class="actions">
+  <button
+    mat-stroked-button
+    type="button"
+    (click)="cancel()"
+    i18n="Bouton annuler du dialogue d'export@@billing.payments.export.cancel"
+  >
+    Annuler
+  </button>
+  <button mat-flat-button type="button" (click)="confirm()">
+    <svg class="btn-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 19.5h14" />
+    </svg>
+    <span i18n="Bouton du dialogue d'export du journal (fiche 37)@@billing.payments.export.confirm"
+      >Exporter</span
+    >
+  </button>
+</mat-dialog-actions>

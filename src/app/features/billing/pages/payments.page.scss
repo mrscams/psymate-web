@@ -1,0 +1,136 @@
+// Onglet Paiements (maquette facturation/05) : les marges viennent du cadre du module (.content de
+// BillingPage) ; ici la barre d'outils, le résumé et la carte du tableau. Sous 600 px, le total en
+// tête (fiche 37, Structure 6). Propriétés logiques seulement (design/arabe.md).
+:host {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  color: var(--text-primary);
+}
+
+.journal {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.panel {
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  background: var(--surface-raised);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--text-primary) 5%, transparent);
+}
+
+.summary-state {
+  margin-block-end: 16px;
+}
+
+// Pied (maquette `.foot`) : 10 × 14 px, 12 px secondaire ; « Précédent · Suivant » au bout.
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  align-items: center;
+  padding: 10px 14px;
+  border-block-start: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font: 400 12px/16px var(--font-ui);
+}
+
+.pager {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-inline-start: auto;
+}
+
+.pg {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--primary);
+  font: 500 14px/1 var(--font-ui);
+  cursor: pointer;
+
+  &:disabled {
+    color: var(--text-disabled);
+    cursor: default;
+  }
+
+  &:not(:disabled):hover {
+    background: var(--surface-sunken);
+  }
+}
+
+// Erreur de rechargement, le journal restant affiché dessous.
+.banner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  padding: 10px 14px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  background: var(--warning-bg);
+  color: var(--warning);
+  font: 500 14px/20px var(--font-ui);
+
+  .btn {
+    margin-inline-start: auto;
+  }
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface-raised);
+  color: var(--text-primary);
+  font: 600 13px/1 var(--font-ui);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--surface-sunken);
+  }
+}
+
+// Avertissement d'une action de ligne : icône et mot du niveau (planche 29).
+.warning {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--warning-bg);
+  color: var(--warning);
+  font: 400 14px/20px var(--font-ui);
+}
+
+.warning-icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (max-width: 600px) {
+  .summary {
+    order: -1;
+  }
+}

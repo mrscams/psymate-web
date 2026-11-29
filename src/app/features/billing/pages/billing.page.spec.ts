@@ -12,6 +12,7 @@ import { BillingSummaryApi } from '../data/billing-summary.api';
 import { summaryFixture } from '../data/invoices.fixtures';
 import { InvoiceApi } from '../data/invoice.api';
 import { InvoicesApi } from '../data/invoices.api';
+import { PaymentsApi } from '../data/payments.api';
 import { BILLING_ROUTES } from '../index';
 
 @Component({ selector: 'pm-blank', template: '' })
@@ -43,6 +44,8 @@ async function render(url = '/facturation', summary: Partial<BillingSummaryApi> 
       { provide: InvoiceApi, useValue: { byNumber: pending } },
       // « À facturer » (M15-19) lit ses séances par son service, tenu en attente.
       { provide: BillableApi, useValue: { list: pending, dismissed: pending } },
+      // Le journal des paiements (M15-20) lit sa page par son service, tenu en attente.
+      { provide: PaymentsApi, useValue: { list: pending } },
     ],
   });
   const harness = await RouterTestingHarness.create();

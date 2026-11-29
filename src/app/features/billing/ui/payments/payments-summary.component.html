@@ -1,0 +1,51 @@
+<section class="panel sum" [class.solo]="rows().length === 0" aria-labelledby="pm-payments-sum">
+  <div class="kpi">
+    <h2 id="pm-payments-sum" class="lbl">{{ title() }}</h2>
+    <p class="val" dir="ltr">{{ amount() }}</p>
+    <p class="ctx">
+      <ng-container
+        i18n="Résumé du journal : nombre de paiements (maquette 05)@@billing.payments.count"
+        >{totals().paymentCount, plural,
+          =0 {0 paiement}
+          =1 {1 paiement}
+          other {{{ totals().paymentCount }} paiements}
+        }</ng-container
+      >
+      @if (totals().refundCount > 0) {
+        <span aria-hidden="true"> · </span>
+        <span class="sr-only">, </span>
+        <ng-container
+          i18n="Résumé du journal : remboursements déduits (fiche 37)@@billing.payments.refunds"
+          >{totals().refundCount, plural,
+            =1 {1 remboursement déduit}
+            other {{{ totals().refundCount }} remboursements déduits}
+          }</ng-container
+        >
+      }
+    </p>
+  </div>
+  @if (rows().length > 0) {
+    <div class="by">
+      <ul
+        class="bars"
+        aria-label="Répartition par mode"
+        i18n-aria-label="Nom de la liste de répartition par mode (proposé)@@billing.payments.byMode"
+      >
+        @for (row of rows(); track row.mode) {
+          <li class="b">
+            <span class="mode">
+              @if (row.mode === 'other') {
+                <span class="noicon" aria-hidden="true"></span>
+              } @else {
+                <pm-mode-icon [mode]="row.mode" />
+              }
+              {{ row.name }}<span class="sr-only">, </span>
+            </span>
+            <span class="track" aria-hidden="true"><i [style.inline-size.%]="row.width"></i></span>
+            <span class="num" dir="ltr">{{ row.amount }}</span>
+          </li>
+        }
+      </ul>
+    </div>
+  }
+</section>

@@ -1,0 +1,10 @@
+{
+  "at": "2026-11-29T07:10:16.946Z",
+  "task": "M15-20",
+  "agent": "frontend-feature-dev",
+  "status": "review",
+  "summary": "Journal des encaissements (/facturation/paiements) : période, étendue et mode dans l'URL, résumé et pied de totals, annulation avec relecture, export CSV/PDF sans nom par défaut ; e2e non lancés en local, CI seule preuve",
+  "pr": "https://github.com/mrscams/psymate-web/pull/156",
+  "branch": "claude/m15-20-paiements-3",
+  "checkout": "agent-a32c3c0a5ff4c58a7"
+}
