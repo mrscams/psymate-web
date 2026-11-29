@@ -186,7 +186,15 @@ export class AppComponent {
     { initialValue: this.router.navigated },
   );
 
-  protected readonly layout = computed(() => this.navigation().layout);
+  /**
+   * Habillage affiché. Un administrateur ne reçoit jamais celui du praticien (barre de recherche,
+   * rail Patients · Agenda · Facture, bandeau du dossier) : sur sa page de compte, la seule route
+   * hors /admin qui lui reste, c'est la barre d'administration (G Q84).
+   */
+  protected readonly layout = computed<AppLayout>(() => {
+    const layout = this.navigation().layout;
+    return layout === 'practitioner' && this.session.isAdmin() ? 'admin' : layout;
+  });
   protected readonly contentWidth = computed(() => this.navigation().contentWidth);
   /** Formulaires publics à 480 px, sauf route `data.wide` ou `data.contentWidth: 'wide'`. */
   protected readonly narrow = computed(

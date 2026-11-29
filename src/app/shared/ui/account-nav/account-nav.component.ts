@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 
-import { VerificationStatus } from '../../../core/auth';
+import { Role, VerificationStatus } from '../../../core/auth';
 import { ACCOUNT_PATHS } from '../app-bar/app-bar.component';
 
 interface AccountEntry {
@@ -79,8 +79,19 @@ export class AccountNavComponent {
   readonly subtitle = input<string>();
   readonly published = input(false);
   readonly verificationStatus = input<VerificationStatus | null>(null);
+  /**
+   * Rôle du compte : un administrateur n'a que « Compte et sécurité », les autres entrées sont
+   * celles d'un praticien (G Q84).
+   */
+  readonly role = input<Role>('practitioner');
 
-  protected readonly entries = computed<AccountEntry[]>(() => [
+  protected readonly entries = computed<AccountEntry[]>(() =>
+    this.role() === 'admin'
+      ? this.allEntries().filter((entry) => entry.path === ACCOUNT_PATHS.security)
+      : this.allEntries(),
+  );
+
+  private readonly allEntries = computed<AccountEntry[]>(() => [
     {
       path: ACCOUNT_PATHS.profile,
       label: $localize`:Entrée de Mon compte@@accountNav.profile:Profil public`,

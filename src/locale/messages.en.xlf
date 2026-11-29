@@ -205,7 +205,7 @@
         <target state="translated">Professional file · PsyMate</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/account.routes.ts</context>
-          <context context-type="linenumber">11</context>
+          <context context-type="linenumber">19</context>
         </context-group>
         <note priority="1" from="description">Titre d&apos;onglet du dossier professionnel</note>
       </trans-unit>
@@ -2334,7 +2334,7 @@
         <target state="translated">Public profile</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shared/ui/account-nav/account-nav.component.ts</context>
-          <context context-type="linenumber">86</context>
+          <context context-type="linenumber">97</context>
         </context-group>
         <note priority="1" from="description">Entrée de Mon compte</note>
       </trans-unit>
@@ -2343,7 +2343,7 @@
         <target state="translated">published</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shared/ui/account-nav/account-nav.component.ts</context>
-          <context context-type="linenumber">89</context>
+          <context context-type="linenumber">100</context>
         </context-group>
         <note priority="1" from="description">Pastille du profil public publié</note>
       </trans-unit>
@@ -2352,7 +2352,7 @@
         <target state="translated">Preferences</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shared/ui/account-nav/account-nav.component.ts</context>
-          <context context-type="linenumber">96</context>
+          <context context-type="linenumber">107</context>
         </context-group>
         <note priority="1" from="description">Entrée de Mon compte</note>
       </trans-unit>
@@ -2361,7 +2361,7 @@
         <target state="translated">Custom emotions</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shared/ui/account-nav/account-nav.component.ts</context>
-          <context context-type="linenumber">100</context>
+          <context context-type="linenumber">111</context>
         </context-group>
         <note priority="1" from="description">Entrée de Mon compte</note>
       </trans-unit>
@@ -2370,7 +2370,7 @@
         <target state="translated">Professional file</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shared/ui/account-nav/account-nav.component.ts</context>
-          <context context-type="linenumber">104</context>
+          <context context-type="linenumber">115</context>
         </context-group>
         <note priority="1" from="description">Entrée de Mon compte</note>
       </trans-unit>
@@ -2379,7 +2379,11 @@
         <target state="translated">Account and security</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shared/ui/account-nav/account-nav.component.ts</context>
-          <context context-type="linenumber">109</context>
+          <context context-type="linenumber">120</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/ui/admin-bar/admin-bar.component.html</context>
+          <context context-type="linenumber">53,55</context>
         </context-group>
         <note priority="1" from="description">Entrée de Mon compte</note>
       </trans-unit>
@@ -2388,7 +2392,7 @@
         <target state="translated">Data and export</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shared/ui/account-nav/account-nav.component.ts</context>
-          <context context-type="linenumber">113</context>
+          <context context-type="linenumber">124</context>
         </context-group>
         <note priority="1" from="description">Entrée de Mon compte</note>
       </trans-unit>
@@ -2499,7 +2503,7 @@
         <target state="translated">Sign out</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shared/ui/admin-bar/admin-bar.component.html</context>
-          <context context-type="linenumber">59,63</context>
+          <context context-type="linenumber">62,66</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shared/ui/app-bar/app-bar.component.html</context>
@@ -2512,7 +2516,7 @@
         <target state="translated">No patient data is accessible from the administration.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shared/ui/admin-bar/admin-bar.component.html</context>
-          <context context-type="linenumber">65,68</context>
+          <context context-type="linenumber">68,71</context>
         </context-group>
         <note priority="1" from="description">Rappel sous la barre d&apos;administration</note>
       </trans-unit>
@@ -3065,7 +3069,7 @@
         <target state="translated">Preferences · PsyMate</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/account.routes.ts</context>
-          <context context-type="linenumber">10</context>
+          <context context-type="linenumber">12</context>
         </context-group>
         <note priority="1" from="description">Titre d&apos;onglet des préférences</note>
       </trans-unit>
@@ -7821,7 +7825,7 @@
         <target state="translated">Account and security · PsyMate</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/account.routes.ts</context>
-          <context context-type="linenumber">24</context>
+          <context context-type="linenumber">34</context>
         </context-group>
         <note priority="1" from="description">Titre d&apos;onglet de Compte et sécurité</note>
       </trans-unit>
@@ -7830,7 +7834,7 @@
         <target state="translated">Account and security</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/pages/security.page.html</context>
-          <context context-type="linenumber">10,11</context>
+          <context context-type="linenumber">11,12</context>
         </context-group>
         <note priority="1" from="description">Titre de la page Compte et sécurité</note>
       </trans-unit>
@@ -7839,7 +7843,7 @@
         <target state="translated">Credentials, two-factor authentication and connected devices. Every sensitive operation is recorded in your security log.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/pages/security.page.html</context>
-          <context context-type="linenumber">12,17</context>
+          <context context-type="linenumber">13,18</context>
         </context-group>
         <note priority="1" from="description">Introduction de la page</note>
       </trans-unit>
@@ -7848,7 +7852,7 @@
         <target state="translated">Sign-in email</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/pages/security.page.html</context>
-          <context context-type="linenumber">20,23</context>
+          <context context-type="linenumber">21,24</context>
         </context-group>
         <note priority="1" from="description">Carte E-mail de connexion</note>
       </trans-unit>
@@ -7857,7 +7861,7 @@
         <target state="translated">Current address</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/pages/security.page.html</context>
-          <context context-type="linenumber">25,27</context>
+          <context context-type="linenumber">26,28</context>
         </context-group>
         <note priority="1" from="description">Libellé adresse actuelle</note>
       </trans-unit>
@@ -7866,7 +7870,7 @@
         <target state="translated">Used to sign in and for notifications.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/pages/security.page.html</context>
-          <context context-type="linenumber">28,32</context>
+          <context context-type="linenumber">29,33</context>
         </context-group>
         <note priority="1" from="description">Aide adresse actuelle</note>
       </trans-unit>
@@ -7875,7 +7879,7 @@
         <target state="translated">Confirmed</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/pages/security.page.html</context>
-          <context context-type="linenumber">37,41</context>
+          <context context-type="linenumber">38,42</context>
         </context-group>
         <note priority="1" from="description">Adresse confirmée</note>
       </trans-unit>
@@ -7884,7 +7888,7 @@
         <target state="translated">Change</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/pages/security.page.html</context>
-          <context context-type="linenumber">48,51</context>
+          <context context-type="linenumber">49,52</context>
         </context-group>
         <note priority="1" from="description">Modifier l&apos;e-mail</note>
       </trans-unit>
@@ -7893,7 +7897,7 @@
         <target state="translated">Password</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/pages/security.page.html</context>
-          <context context-type="linenumber">58,61</context>
+          <context context-type="linenumber">59,62</context>
         </context-group>
         <note priority="1" from="description">Carte Mot de passe</note>
       </trans-unit>
@@ -7902,7 +7906,7 @@
         <target state="translated">Password</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/pages/security.page.html</context>
-          <context context-type="linenumber">63,65</context>
+          <context context-type="linenumber">64,66</context>
         </context-group>
         <note priority="1" from="description">Libellé mot de passe</note>
       </trans-unit>
@@ -7911,7 +7915,7 @@
         <target state="translated">At least 12 characters, upper and lower case, not a common password, nor your name or email.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/pages/security.page.html</context>
-          <context context-type="linenumber">66,70</context>
+          <context context-type="linenumber">67,71</context>
         </context-group>
         <note priority="1" from="description">Aide mot de passe</note>
       </trans-unit>
@@ -7920,7 +7924,7 @@
         <target state="translated">Password saved, never shown.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/pages/security.page.html</context>
-          <context context-type="linenumber">75,80</context>
+          <context context-type="linenumber">76,81</context>
         </context-group>
         <note priority="1" from="description">Mot de passe masqué, lecteur d&apos;écran</note>
       </trans-unit>
@@ -7929,7 +7933,7 @@
         <target state="translated">Change</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/pages/security.page.html</context>
-          <context context-type="linenumber">85,90</context>
+          <context context-type="linenumber">86,91</context>
         </context-group>
         <note priority="1" from="description">Modifier le mot de passe</note>
       </trans-unit>
@@ -7938,7 +7942,7 @@
         <target state="translated">Changing it requires your current password and, if active, a two-factor code, then signs out all your devices.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/pages/security.page.html</context>
-          <context context-type="linenumber">93,99</context>
+          <context context-type="linenumber">94,100</context>
         </context-group>
         <note priority="1" from="description">Rappel : le changement déconnecte tous les appareils</note>
       </trans-unit>
@@ -7947,7 +7951,7 @@
         <target state="translated">Two-factor authentication</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/pages/security.page.html</context>
-          <context context-type="linenumber">101,105</context>
+          <context context-type="linenumber">102,106</context>
         </context-group>
         <note priority="1" from="description">Carte Double authentification</note>
       </trans-unit>
@@ -7956,7 +7960,7 @@
         <target state="translated">Status</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/pages/security.page.html</context>
-          <context context-type="linenumber">105,106</context>
+          <context context-type="linenumber">106,107</context>
         </context-group>
         <note priority="1" from="description">Libellé état 2FA</note>
       </trans-unit>
@@ -7965,7 +7969,7 @@
         <target state="translated">A 6-digit code is required at every sign-in.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/pages/security.page.html</context>
-          <context context-type="linenumber">107,110</context>
+          <context context-type="linenumber">108,111</context>
         </context-group>
         <note priority="1" from="description">Aide état 2FA</note>
       </trans-unit>
@@ -7974,7 +7978,7 @@
         <target state="translated">Enabled</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/pages/security.page.html</context>
-          <context context-type="linenumber">113,115</context>
+          <context context-type="linenumber">114,116</context>
         </context-group>
         <note priority="1" from="description">2FA activée</note>
       </trans-unit>
@@ -7983,7 +7987,7 @@
         <target state="translated">Authenticator app</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/pages/security.page.html</context>
-          <context context-type="linenumber">116,120</context>
+          <context context-type="linenumber">117,121</context>
         </context-group>
         <note priority="1" from="description">Méthode de 2FA</note>
       </trans-unit>
@@ -7992,7 +7996,7 @@
         <target state="translated">Not enabled</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/pages/security.page.html</context>
-          <context context-type="linenumber">122,124</context>
+          <context context-type="linenumber">123,125</context>
         </context-group>
         <note priority="1" from="description">2FA non activée</note>
       </trans-unit>
@@ -8001,7 +8005,7 @@
         <target state="translated">Recommended for any account holding clinical data.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/pages/security.page.html</context>
-          <context context-type="linenumber">125,129</context>
+          <context context-type="linenumber">126,130</context>
         </context-group>
         <note priority="1" from="description">Recommandation 2FA</note>
       </trans-unit>
@@ -8010,7 +8014,7 @@
         <target state="translated">Disable</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/pages/security.page.html</context>
-          <context context-type="linenumber">139,142</context>
+          <context context-type="linenumber">140,143</context>
         </context-group>
         <note priority="1" from="description">Désactiver la 2FA</note>
       </trans-unit>
@@ -8019,7 +8023,7 @@
         <target state="translated">Enable</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/pages/security.page.html</context>
-          <context context-type="linenumber">149,152</context>
+          <context context-type="linenumber">150,153</context>
         </context-group>
         <note priority="1" from="description">Activer la 2FA</note>
       </trans-unit>
@@ -8028,7 +8032,7 @@
         <target state="translated">Recovery codes</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/pages/security.page.html</context>
-          <context context-type="linenumber">158,160</context>
+          <context context-type="linenumber">159,161</context>
         </context-group>
         <note priority="1" from="description">Libellé codes de secours</note>
       </trans-unit>
@@ -8037,7 +8041,7 @@
         <target state="translated">10 single-use codes, in case you lose your phone.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/pages/security.page.html</context>
-          <context context-type="linenumber">161,164</context>
+          <context context-type="linenumber">162,165</context>
         </context-group>
         <note priority="1" from="description">Aide codes de secours</note>
       </trans-unit>
@@ -8046,7 +8050,7 @@
         <target state="translated">Regenerate the codes</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/pages/security.page.html</context>
-          <context context-type="linenumber">172,176</context>
+          <context context-type="linenumber">173,177</context>
         </context-group>
         <note priority="1" from="description">Régénérer les codes de secours</note>
       </trans-unit>
@@ -8055,7 +8059,7 @@
         <target state="translated">Regenerating invalidates the old codes and shows 10 new ones, only once. Two-factor authentication is mandatory for an administrator: it cannot be disabled.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/pages/security.page.html</context>
-          <context context-type="linenumber">181,186</context>
+          <context context-type="linenumber">182,187</context>
         </context-group>
         <note priority="1" from="description">Rappel régénérer, compte admin</note>
       </trans-unit>
@@ -8064,7 +8068,7 @@
         <target state="translated">Regenerating invalidates the old codes and shows 10 new ones, only once. Disabling requires your password and a code; the recovery codes are then removed.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/pages/security.page.html</context>
-          <context context-type="linenumber">187,193</context>
+          <context context-type="linenumber">188,194</context>
         </context-group>
         <note priority="1" from="description">Rappel régénérer et désactiver</note>
       </trans-unit>
@@ -8073,7 +8077,7 @@
         <target state="translated">Active sessions</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/pages/security.page.html</context>
-          <context context-type="linenumber">200,203</context>
+          <context context-type="linenumber">201,204</context>
         </context-group>
         <note priority="1" from="description">Carte Sessions actives</note>
       </trans-unit>
@@ -8082,7 +8086,7 @@
         <target state="translated">Sign out the other devices</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/pages/security.page.html</context>
-          <context context-type="linenumber">213,217</context>
+          <context context-type="linenumber">214,218</context>
         </context-group>
         <note priority="1" from="description">Déconnecter les autres appareils</note>
       </trans-unit>
@@ -8091,7 +8095,7 @@
         <target state="translated">Active sessions</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/pages/security.page.html</context>
-          <context context-type="linenumber">228,229</context>
+          <context context-type="linenumber">229,230</context>
         </context-group>
         <note priority="1" from="description">Étiquette de la liste des sessions</note>
       </trans-unit>
@@ -8100,7 +8104,7 @@
         <target state="translated">A session lasts 12 h of inactivity, or 30 days with “stay signed in”. “Sign out the other devices” keeps this device and records the operation.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/pages/security.page.html</context>
-          <context context-type="linenumber">288,293</context>
+          <context context-type="linenumber">289,294</context>
         </context-group>
         <note priority="1" from="description">Durées de session (G Q6)</note>
       </trans-unit>
@@ -8109,7 +8113,7 @@
         <target state="translated">Previous sign-in</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/pages/security.page.html</context>
-          <context context-type="linenumber">296,299</context>
+          <context context-type="linenumber">297,300</context>
         </context-group>
         <note priority="1" from="description">Carte Connexion précédente</note>
       </trans-unit>
@@ -8118,7 +8122,7 @@
         <target state="translated">No sign-in before this one is recorded.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/pages/security.page.html</context>
-          <context context-type="linenumber">315,321</context>
+          <context context-type="linenumber">316,322</context>
         </context-group>
         <note priority="1" from="description">Aucune connexion précédente</note>
       </trans-unit>
@@ -8127,7 +8131,7 @@
         <target state="translated">Sign out</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/pages/security.page.ts</context>
-          <context context-type="linenumber">88</context>
+          <context context-type="linenumber">89</context>
         </context-group>
         <note priority="1" from="description">Révoquer une session</note>
       </trans-unit>
@@ -8136,7 +8140,7 @@
         <target state="translated">Try again</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/pages/security.page.ts</context>
-          <context context-type="linenumber">91</context>
+          <context context-type="linenumber">92</context>
         </context-group>
         <note priority="1" from="description">Réessayer le chargement des sessions</note>
       </trans-unit>
@@ -8145,7 +8149,7 @@
         <target state="translated">No other device was signed in.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/pages/security.page.ts</context>
-          <context context-type="linenumber">100</context>
+          <context context-type="linenumber">101</context>
         </context-group>
         <note priority="1" from="description">Aucune autre session révoquée</note>
       </trans-unit>
@@ -8154,7 +8158,7 @@
         <target state="translated">1 device signed out.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/pages/security.page.ts</context>
-          <context context-type="linenumber">103</context>
+          <context context-type="linenumber">104</context>
         </context-group>
         <note priority="1" from="description">Une session révoquée</note>
       </trans-unit>
@@ -8163,7 +8167,7 @@
         <target state="translated"><x id="count" equiv-text="count"/> devices signed out.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/pages/security.page.ts</context>
-          <context context-type="linenumber">104</context>
+          <context context-type="linenumber">105</context>
         </context-group>
         <note priority="1" from="description">Plusieurs sessions révoquées</note>
       </trans-unit>
@@ -8172,7 +8176,7 @@
         <target state="translated">Unidentified device</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/pages/security.page.ts</context>
-          <context context-type="linenumber">137</context>
+          <context context-type="linenumber">138</context>
         </context-group>
         <note priority="1" from="description">Appareil inconnu d&apos;une session</note>
       </trans-unit>
@@ -8181,7 +8185,7 @@
         <target state="translated">Regenerate the recovery codes?</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/pages/security.page.ts</context>
-          <context context-type="linenumber">148</context>
+          <context context-type="linenumber">149</context>
         </context-group>
         <note priority="1" from="description">Confirmation avant régénération</note>
       </trans-unit>
@@ -8190,7 +8194,7 @@
         <target state="translated">The 10 old codes will stop working. The 10 new ones will be shown only once.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/pages/security.page.ts</context>
-          <context context-type="linenumber">149</context>
+          <context context-type="linenumber">150</context>
         </context-group>
         <note priority="1" from="description">Explication de la confirmation</note>
       </trans-unit>
@@ -8199,7 +8203,7 @@
         <target state="translated">Regenerate</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/pages/security.page.ts</context>
-          <context context-type="linenumber">150</context>
+          <context context-type="linenumber">151</context>
         </context-group>
         <note priority="1" from="description">Bouton de la confirmation</note>
       </trans-unit>
@@ -8208,7 +8212,7 @@
         <target state="translated">New recovery codes saved.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/pages/security.page.ts</context>
-          <context context-type="linenumber">156</context>
+          <context context-type="linenumber">157</context>
         </context-group>
         <note priority="1" from="description">Toast après régénération</note>
       </trans-unit>
@@ -8217,7 +8221,7 @@
         <target state="translated">Two-factor authentication disabled.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/pages/security.page.ts</context>
-          <context context-type="linenumber">165</context>
+          <context context-type="linenumber">166</context>
         </context-group>
         <note priority="1" from="description">Toast après désactivation</note>
       </trans-unit>
@@ -8226,7 +8230,7 @@
         <target state="translated">Password changed. Sign in again with the new password.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/pages/security.page.ts</context>
-          <context context-type="linenumber">179</context>
+          <context context-type="linenumber">180</context>
         </context-group>
         <note priority="1" from="description">Toast après changement de mot de passe</note>
       </trans-unit>
@@ -8235,7 +8239,7 @@
         <target state="translated">A confirmation link has been sent to <x id="email" equiv-text="sentTo"/>. The current address remains valid until it is opened (24 h).</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/pages/security.page.ts</context>
-          <context context-type="linenumber">193</context>
+          <context context-type="linenumber">194</context>
         </context-group>
         <note priority="1" from="description">Après un 202 du changement d&apos;e-mail</note>
       </trans-unit>
@@ -8244,7 +8248,7 @@
         <target state="translated">Sign out the other devices?</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/pages/security.page.ts</context>
-          <context context-type="linenumber">204</context>
+          <context context-type="linenumber">205</context>
         </context-group>
         <note priority="1" from="description">Confirmation avant déconnexion des autres appareils</note>
       </trans-unit>
@@ -8253,7 +8257,7 @@
         <target state="translated">This device stays signed in. The others will have to sign in again; the operation is recorded server-side.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/pages/security.page.ts</context>
-          <context context-type="linenumber">205</context>
+          <context context-type="linenumber">206</context>
         </context-group>
         <note priority="1" from="description">Explication de la confirmation</note>
       </trans-unit>
@@ -8262,7 +8266,7 @@
         <target state="translated">Sign out</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/pages/security.page.ts</context>
-          <context context-type="linenumber">206</context>
+          <context context-type="linenumber">207</context>
         </context-group>
         <note priority="1" from="description">Bouton de la confirmation</note>
       </trans-unit>
@@ -8271,7 +8275,7 @@
         <target state="translated">Two-factor authentication enabled.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/pages/security.page.ts</context>
-          <context context-type="linenumber">228</context>
+          <context context-type="linenumber">229</context>
         </context-group>
         <note priority="1" from="description">Toast après activation de la 2FA</note>
       </trans-unit>
@@ -8280,7 +8284,7 @@
         <target state="translated">Two-factor authentication is enabled, but your recovery codes were not confirmed: regenerate them to get new ones.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/pages/security.page.ts</context>
-          <context context-type="linenumber">232</context>
+          <context context-type="linenumber">233</context>
         </context-group>
         <note priority="1" from="description">Panneau fermé avant la confirmation des codes</note>
       </trans-unit>
@@ -8289,7 +8293,7 @@
         <target state="translated">This session no longer exists: it expired or was already closed.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/pages/security.page.ts</context>
-          <context context-type="linenumber">247</context>
+          <context context-type="linenumber">248</context>
         </context-group>
         <note priority="1" from="description">Session déjà fermée</note>
       </trans-unit>
@@ -8298,7 +8302,7 @@
         <target state="translated">This is your current session: use sign out.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/pages/security.page.ts</context>
-          <context context-type="linenumber">249</context>
+          <context context-type="linenumber">250</context>
         </context-group>
         <note priority="1" from="description">Révocation de la session courante refusée</note>
       </trans-unit>
@@ -10981,7 +10985,7 @@
         <target state="translated">Public profile · PsyMate</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/account.routes.ts</context>
-          <context context-type="linenumber">20</context>
+          <context context-type="linenumber">29</context>
         </context-group>
         <note priority="1" from="description">Titre d&apos;onglet du profil public</note>
       </trans-unit>
@@ -16355,7 +16359,7 @@
         <target state="translated">Custom emotions · PsyMate</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/account.routes.ts</context>
-          <context context-type="linenumber">32</context>
+          <context context-type="linenumber">43</context>
         </context-group>
         <note priority="1" from="description">Titre d&apos;onglet des émotions personnalisées</note>
       </trans-unit>
@@ -16364,7 +16368,7 @@
         <target state="translated">Tags · PsyMate</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/account.routes.ts</context>
-          <context context-type="linenumber">37</context>
+          <context context-type="linenumber">49</context>
         </context-group>
         <note priority="1" from="description">Titre d&apos;onglet des tags</note>
       </trans-unit>
@@ -22903,7 +22907,7 @@
         <target state="translated">Data and export · PsyMate</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/account.routes.ts</context>
-          <context context-type="linenumber">50</context>
+          <context context-type="linenumber">64</context>
         </context-group>
         <note priority="1" from="description">Titre d&apos;onglet de Données et export</note>
       </trans-unit>
@@ -25784,7 +25788,7 @@
         <target state="translated">Your sessions could not be loaded</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/pages/security.page.ts</context>
-          <context context-type="linenumber">90</context>
+          <context context-type="linenumber">91</context>
         </context-group>
         <note priority="1" from="description">Titre de l&apos;état erreur des sessions</note>
       </trans-unit>
@@ -25793,7 +25797,7 @@
         <target state="translated">Your previous sign-in could not be loaded</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/pages/security.page.ts</context>
-          <context context-type="linenumber">91</context>
+          <context context-type="linenumber">92</context>
         </context-group>
         <note priority="1" from="description">Titre de l&apos;état erreur de la connexion précédente</note>
       </trans-unit>
@@ -27520,11 +27524,11 @@
         <target state="translated">{VAR_PLURAL, plural, =1 {the other session} other {the <x id="INTERPOLATION"/> other sessions}}</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/pages/security.page.html</context>
-          <context context-type="linenumber">260,262</context>
+          <context context-type="linenumber">261,263</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/pages/security.page.html</context>
-          <context context-type="linenumber">268,270</context>
+          <context context-type="linenumber">269,271</context>
         </context-group>
       </trans-unit>
       <trans-unit id="8686457947694665380" datatype="html">
@@ -27532,7 +27536,7 @@
         <target state="translated">{VAR_PLURAL, plural, =1 {1 session} other {<x id="INTERPOLATION"/> sessions}}</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/pages/security.page.html</context>
-          <context context-type="linenumber">288,290</context>
+          <context context-type="linenumber">289,291</context>
         </context-group>
       </trans-unit>
       <trans-unit id="account.data.patient.chooseFirst" datatype="html">
@@ -27577,7 +27581,7 @@
         <target state="translated">current session</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/pages/security.page.html</context>
-          <context context-type="linenumber">349,352</context>
+          <context context-type="linenumber">350,353</context>
         </context-group>
         <note priority="1" from="description">Session courante</note>
       </trans-unit>
@@ -27586,7 +27590,7 @@
         <target state="translated">expires <x id="INTERPOLATION" equiv-text="{{ formatDate(s.expiresAt) }}"/></target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/pages/security.page.html</context>
-          <context context-type="linenumber">372,373</context>
+          <context context-type="linenumber">373,374</context>
         </context-group>
         <note priority="1" from="description">Expiration de la session</note>
       </trans-unit>
@@ -27601,7 +27605,7 @@
                       }" xid="7755167482662868766"/> · last active <x id="INTERPOLATION_1" equiv-text="{{ ago(group.lastAccessAt) }}"/></target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/pages/security.page.html</context>
-          <context context-type="linenumber">288,293</context>
+          <context context-type="linenumber">289,294</context>
         </context-group>
         <note priority="1" from="description">Résumé d&apos;un appareil</note>
       </trans-unit>
@@ -27610,7 +27614,7 @@
         <target state="translated">Hide details</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/pages/security.page.html</context>
-          <context context-type="linenumber">305,308</context>
+          <context context-type="linenumber">306,309</context>
         </context-group>
         <note priority="1" from="description">Masquer le détail d&apos;un appareil</note>
       </trans-unit>
@@ -27619,7 +27623,7 @@
         <target state="translated">Show details</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/pages/security.page.html</context>
-          <context context-type="linenumber">310,313</context>
+          <context context-type="linenumber">311,314</context>
         </context-group>
         <note priority="1" from="description">Voir le détail d&apos;un appareil</note>
       </trans-unit>
@@ -27634,7 +27638,7 @@
                 }" xid="6250628017317285049"/></target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/pages/security.page.html</context>
-          <context context-type="linenumber">260,265</context>
+          <context context-type="linenumber">261,266</context>
         </context-group>
         <note priority="1" from="description">Replier les sessions plus anciennes</note>
       </trans-unit>
@@ -27643,7 +27647,7 @@
         <target state="translated">Last active <x id="INTERPOLATION" equiv-text="{{ ago(s.lastAccessAt) }}"/></target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/pages/security.page.html</context>
-          <context context-type="linenumber">369,370</context>
+          <context context-type="linenumber">370,371</context>
         </context-group>
         <note priority="1" from="description">Dernier appel de la session</note>
       </trans-unit>
@@ -27652,7 +27656,7 @@
         <target state="translated">Other sessions, by device</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/pages/security.page.html</context>
-          <context context-type="linenumber">279,281</context>
+          <context context-type="linenumber">280,282</context>
         </context-group>
         <note priority="1" from="description">Étiquette des sessions plus anciennes</note>
       </trans-unit>
@@ -27661,7 +27665,7 @@
         <target state="translated">Opened <x id="INTERPOLATION" equiv-text="{{ formatDate(s.createdAt) }}"/></target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/pages/security.page.html</context>
-          <context context-type="linenumber">360,361</context>
+          <context context-type="linenumber">361,362</context>
         </context-group>
         <note priority="1" from="description">Ouverture de la session</note>
       </trans-unit>
@@ -27676,7 +27680,7 @@
                 }" xid="6250628017317285049"/></target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/pages/security.page.html</context>
-          <context context-type="linenumber">268,273</context>
+          <context context-type="linenumber">269,274</context>
         </context-group>
         <note priority="1" from="description">Déplier les sessions plus anciennes</note>
       </trans-unit>
@@ -27685,7 +27689,7 @@
         <target state="translated">This device</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/pages/security.page.html</context>
-          <context context-type="linenumber">344,347</context>
+          <context context-type="linenumber">345,348</context>
         </context-group>
         <note priority="1" from="description">Titre de la session courante</note>
       </trans-unit>

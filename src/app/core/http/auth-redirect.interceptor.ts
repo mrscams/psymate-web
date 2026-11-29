@@ -15,6 +15,8 @@ const STATE_REDIRECTS: Readonly<Record<string, string>> = {
   PASSWORD_CHANGE_REQUIRED: AUTH_PATHS.firstLogin,
   TWO_FACTOR_REQUIRED: AUTH_PATHS.firstLogin,
   ADMIN_ROLE_REQUIRED: AUTH_PATHS.home,
+  // Contrat 0.17.3 (G Q84) : route de praticien demandée par un administrateur.
+  PRACTITIONER_ROLE_REQUIRED: AUTH_PATHS.admin,
 };
 
 /**

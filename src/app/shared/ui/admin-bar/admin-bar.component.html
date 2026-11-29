@@ -50,6 +50,9 @@
       >
     </button>
     <mat-menu #adminMenu="matMenu" xPosition="before">
+      <a mat-menu-item [routerLink]="securityPath" i18n="Entrée de Mon compte@@accountNav.security"
+        >Compte et sécurité</a
+      >
       <button
         mat-menu-item
         type="button"

@@ -60,6 +60,14 @@ describe('AdminBarComponent', () => {
     fixture.componentInstance.logout.subscribe(logout);
     avatar?.click();
     await fixture.whenStable();
+    // G Q84 : la seule page de compte d'un administrateur, avant la déconnexion.
+    const items = [...document.querySelectorAll('.mat-mdc-menu-panel [mat-menu-item]')].map(
+      (item) => [item.getAttribute('href'), item.textContent?.trim()],
+    );
+    expect(items).toEqual([
+      ['/mon-compte/securite', 'Compte et sécurité'],
+      [null, 'Déconnexion'],
+    ]);
     document.querySelector<HTMLButtonElement>('.mat-mdc-menu-panel button.logout')?.click();
     expect(logout).toHaveBeenCalledOnce();
   });

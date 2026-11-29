@@ -12,10 +12,13 @@ export const ADMIN_PATHS = {
   vocabulary: '/admin/vocabulaire',
 } as const;
 
+/** /mon-compte/securite, la page de compte que l'administrateur partage avec le praticien. */
+export const ADMIN_SECURITY_PATH = '/mon-compte/securite';
+
 /**
  * Barre d'administration (fiche 00 §5) : fond sombre, étiquette ADMIN, onglets Validation (n) ·
  * Praticiens · Journal · Vocabulaire, rappel « Aucune donnée patient n'est accessible depuis
- * l'administration », avatar ambre avec Déconnexion. Composant bête : la feature admin passe le
+ * l'administration », avatar ambre avec Compte et sécurité (G Q84) et Déconnexion. Composant bête : la feature admin passe le
  * compteur et l'administrateur.
  */
 @Component({
@@ -32,5 +35,7 @@ export class AdminBarComponent {
   readonly logout = output<void>();
 
   protected readonly paths = ADMIN_PATHS;
+  /** Seule page de compte d'un administrateur : mot de passe, 2FA, sessions (G Q84). */
+  protected readonly securityPath = ADMIN_SECURITY_PATH;
   protected readonly initials = computed(() => initials(this.user()?.displayName ?? ''));
 }
