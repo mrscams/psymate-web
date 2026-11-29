@@ -134,6 +134,9 @@
 
 .lines {
   width: 100%;
+  // Largeurs fixes : la largeur intrinsèque des champs (police plus large sous Linux) ne fait pas
+  // déborder le tableau sous l'aperçu.
+  table-layout: fixed;
   border-collapse: collapse;
 
   th {

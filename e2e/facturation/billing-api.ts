@@ -287,7 +287,8 @@ export function invoiceEditor(page: Page) {
     patient: root.getByRole('combobox', { name: 'Patient' }),
     lines: root.locator('tr.line'),
     price: (n: number) => root.getByRole('textbox', { name: `Prix unitaire, ligne ${n}` }),
-    label: (n: number) => root.getByRole('textbox', { name: `Désignation, ligne ${n}` }),
+    // Le champ porte une liste de prestations (datalist) : son rôle est « combobox ».
+    label: (n: number) => root.getByRole('combobox', { name: `Désignation, ligne ${n}` }),
     amount: (n: number) =>
       root
         .locator('tr.line')
