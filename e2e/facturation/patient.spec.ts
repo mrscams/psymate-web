@@ -96,6 +96,11 @@ test('M15-16 fiche 38 : puce « Patient : … », carte du patient, tableau sans
   await axeBothThemes(page);
   await page.locator('body').press('n');
   await expect(page).toHaveURL(new RegExp(`/fr/facturation/nouvelle\\?patient=${lou}$`));
+  // L'éditeur (M15-17) préremplit le patient sans rien créer : l'URL reste celle-ci.
+  await expect(
+    page.locator('pm-invoice-editor-page').getByRole('combobox', { name: 'Patient' }),
+  ).toHaveValue('Lou F.');
+  await expect(page).toHaveURL(new RegExp(`/fr/facturation/nouvelle\\?patient=${lou}$`));
 });
 
 test('M15-16 fiche 38 : la croix de la puce rend la liste entière et le bandeau ; l’URL n’a plus ?patient= ; les autres filtres restent', async ({
@@ -224,5 +229,10 @@ test('M15-16 fiche 38 : liste vide d’un patient, « Aucune facture pour ce pat
   await expect(empty).toContainText('Aucune facture pour ce patient');
   await axeBothThemes(page);
   await empty.getByRole('button', { name: 'Nouvelle facture' }).click();
+  await expect(page).toHaveURL(new RegExp(`/fr/facturation/nouvelle\\?patient=${cam}$`));
+  // L'éditeur (M15-17) préremplit le patient sans rien créer : l'URL reste celle-ci.
+  await expect(
+    page.locator('pm-invoice-editor-page').getByRole('combobox', { name: 'Patient' }),
+  ).toHaveValue('Camille B.');
   await expect(page).toHaveURL(new RegExp(`/fr/facturation/nouvelle\\?patient=${cam}$`));
 });

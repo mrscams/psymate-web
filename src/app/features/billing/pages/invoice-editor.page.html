@@ -1,0 +1,717 @@
+<pm-invoice-editor-bar
+  [hasDraft]="draft() !== null"
+  [failed]="store.saveStatus() === 'failed'"
+  [savedLabel]="saveLabel()"
+  (removed)="remove()"
+  (pdf)="downloadPdf()"
+  (issued)="issue($event)"
+  (retried)="retrySave()"
+/>
+
+@if (missingText(); as message) {
+  <div class="ed-banner">
+    <pm-status-banner
+      level="warning"
+      [message]="message"
+      [actionLabel]="completeSettings"
+      actionLink="/facturation/reglages"
+    />
+  </div>
+}
+
+<div class="page">
+  @if (loadKind(); as kind) {
+    @switch (kind) {
+      @case ('loading') {
+        <pm-state kind="loading" skeleton="block" [lines]="4" />
+      }
+      @case ('empty') {
+        <pm-state kind="empty" [title]="notFoundTitle" [action]="backToList" />
+      }
+      @default {
+        <pm-state kind="error" [title]="errorTitle" [message]="errorMessage" [action]="retry" />
+      }
+    }
+  } @else {
+    <div class="ed" [formGroup]="form">
+      <div class="panel">
+        <!-- Patient et destinataire -->
+        <section class="sect" aria-labelledby="pm-ed-patient">
+          <h2
+            id="pm-ed-patient"
+            i18n="Rubrique patient de l'éditeur (maquette 03)@@billing.editor.section.patient"
+          >
+            Patient
+          </h2>
+          <pm-billing-patient-field
+            inputId="pm-ed-patient-field"
+            [label]="patientLabel"
+            [chosen]="chosenPatient()"
+            [invalid]="patientError() !== null"
+            [errorId]="patientError() ? 'pm-ed-patient-error' : null"
+            [disabled]="store.creating()"
+            (picked)="pickPatient($event)"
+          />
+          @if (patientError(); as message) {
+            <p class="errmsg" id="pm-ed-patient-error">{{ message }}</p>
+          }
+          @if (draft(); as current) {
+            <p class="hint">
+              <span i18n="Adresse de facturation du patient (maquette 03)@@billing.editor.address"
+                >Adresse de facturation :</span
+              >
+              {{ ' ' }}
+              @if (billingAddress()) {
+                <bdi>{{ billingAddress() }}</bdi>
+              } @else {
+                <span
+                  i18n="
+                    Adresse de facturation non renseignée (proposé)@@billing.editor.address.none"
+                  >non renseignée</span
+                >
+              }
+              ·
+              <a
+                class="inline-link"
+                [routerLink]="['/patients', current.patient.id, 'fiche']"
+                i18n="Lien vers la fiche patient (maquette 03)@@billing.editor.address.edit"
+                >Modifier dans la fiche</a
+              >
+            </p>
+            <mat-slide-toggle
+              class="switch"
+              formControlName="recipientOther"
+              (change)="toggleRecipient($event.checked)"
+            >
+              <span
+                i18n="Interrupteur destinataire tiers (fiche 35)@@billing.editor.recipient.toggle"
+                >Adresser la facture à une autre personne</span
+              >
+              {{ ' ' }}
+              <span
+                class="muted"
+                i18n="
+                  Précision de l'interrupteur destinataire tiers (fiche
+                  35)@@billing.editor.recipient.toggleHint"
+                >(parent, employeur, organisme)</span
+              >
+            </mat-slide-toggle>
+            @if (recipientOther()) {
+              <div class="reveal" formGroupName="recipient">
+                <div>
+                  <div
+                    class="mf"
+                    data-focus-ring="container"
+                    [class.err]="invalid(form.controls.recipient.controls.name)"
+                  >
+                    <label
+                      [for]="id('recipient.name')"
+                      i18n="Champ nom du destinataire (maquette 03)@@billing.editor.recipient.name"
+                      >Nom du destinataire</label
+                    >
+                    <input
+                      [id]="id('recipient.name')"
+                      type="text"
+                      formControlName="name"
+                      dir="auto"
+                      autocomplete="off"
+                      [maxlength]="limits.recipientName"
+                      [attr.aria-invalid]="invalid(form.controls.recipient.controls.name)"
+                      [attr.aria-describedby]="id('recipient.name') + '-error'"
+                      (input)="onRecipientInput()"
+                      (blur)="commitRecipient()"
+                    />
+                  </div>
+                  @if (invalid(form.controls.recipient.controls.name)) {
+                    <p class="errmsg" [id]="id('recipient.name') + '-error'">
+                      {{ message(form.controls.recipient.controls.name) }}
+                    </p>
+                  }
+                </div>
+                <div>
+                  <div
+                    class="mf area"
+                    data-focus-ring="container"
+                    [class.err]="invalid(form.controls.recipient.controls.addressLines)"
+                  >
+                    <label
+                      [for]="id('recipient.addressLines')"
+                      i18n="
+                        Champ adresse du destinataire (maquette
+                        03)@@billing.editor.recipient.address"
+                      >Adresse du destinataire</label
+                    >
+                    <textarea
+                      [id]="id('recipient.addressLines')"
+                      rows="2"
+                      formControlName="addressLines"
+                      dir="auto"
+                      [maxlength]="limits.recipientAddress"
+                      [attr.aria-invalid]="invalid(form.controls.recipient.controls.addressLines)"
+                      (input)="onRecipientInput()"
+                      (blur)="commitRecipient()"
+                    ></textarea>
+                  </div>
+                </div>
+              </div>
+            }
+          }
+        </section>
+
+        <!-- Prestations -->
+        <section class="sect" aria-labelledby="pm-ed-lines">
+          <h2 id="pm-ed-lines">
+            <span
+              i18n="Rubrique prestations de l'éditeur (maquette 03)@@billing.editor.section.lines"
+              >Prestations</span
+            >
+            @if (lineCountLabel(); as count) {
+              <span class="muted small">{{ count }}</span>
+            }
+          </h2>
+          <table class="lines" formArrayName="lines">
+            <thead>
+              <tr>
+                <th
+                  scope="col"
+                  class="c-date"
+                  i18n="Colonne date des lignes (maquette 03)@@billing.editor.col.date"
+                >
+                  Date
+                </th>
+                <th
+                  scope="col"
+                  i18n="Colonne désignation des lignes (maquette 03)@@billing.editor.col.label"
+                >
+                  Désignation
+                </th>
+                <th
+                  scope="col"
+                  class="c-qty"
+                  i18n="Colonne quantité des lignes (maquette 03)@@billing.editor.col.quantity"
+                >
+                  Qté
+                </th>
+                <th
+                  scope="col"
+                  class="c-price"
+                  i18n="
+                    Colonne prix unitaire des lignes (maquette 03)@@billing.editor.col.unitPrice"
+                >
+                  Prix unitaire
+                </th>
+                <th
+                  scope="col"
+                  class="c-amount num"
+                  i18n="Colonne montant des lignes (maquette 03)@@billing.editor.col.amount"
+                >
+                  Montant
+                </th>
+                <th scope="col" class="c-remove">
+                  <span
+                    class="sr-only"
+                    i18n="Colonne des boutons retirer (lecteur d'écran)@@billing.editor.col.remove"
+                    >Retirer</span
+                  >
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (line of lines.controls; track line; let index = $index) {
+                <tr class="line" [formGroupName]="index">
+                  <td>
+                    @if (line.controls.sessionEntryId.value) {
+                      <div class="mf s ro" dir="ltr">
+                        <span class="mono">{{
+                          line.controls.occurredOn.value
+                            ? shortDay(line.controls.occurredOn.value)
+                            : '—'
+                        }}</span>
+                      </div>
+                    } @else {
+                      <div
+                        class="mf s"
+                        data-focus-ring="container"
+                        [class.err]="invalid(line.controls.dateText)"
+                      >
+                        <input
+                          [id]="lineFieldId(index, 'occurredOn')"
+                          class="mono"
+                          type="text"
+                          inputmode="numeric"
+                          dir="ltr"
+                          placeholder="—"
+                          formControlName="dateText"
+                          autocomplete="off"
+                          [attr.aria-label]="lineName('date', index)"
+                          [attr.aria-invalid]="invalid(line.controls.dateText)"
+                          [attr.aria-describedby]="'pm-ed-line-' + index + '-error'"
+                          (blur)="onDateBlur(index)"
+                        />
+                      </div>
+                    }
+                  </td>
+                  <td>
+                    <div
+                      class="mf s"
+                      data-focus-ring="container"
+                      [class.err]="invalid(line.controls.label)"
+                    >
+                      <input
+                        [id]="lineFieldId(index, 'label')"
+                        type="text"
+                        formControlName="label"
+                        dir="auto"
+                        autocomplete="off"
+                        [attr.list]="serviceListId"
+                        [maxlength]="limits.label"
+                        [attr.aria-label]="lineName('label', index)"
+                        [attr.aria-invalid]="invalid(line.controls.label)"
+                        [attr.aria-describedby]="'pm-ed-line-' + index + '-error'"
+                        (input)="onLabelInput()"
+                        (change)="onLabelChange(index)"
+                        (blur)="commitLines()"
+                      />
+                      <svg
+                        class="suffix chevron"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                        focusable="false"
+                      >
+                        <path d="m6 9 6 6 6-6" />
+                      </svg>
+                    </div>
+                  </td>
+                  <td>
+                    <div
+                      class="mf s"
+                      data-focus-ring="container"
+                      [class.err]="invalid(line.controls.quantity)"
+                    >
+                      <input
+                        [id]="lineFieldId(index, 'quantity')"
+                        type="text"
+                        inputmode="numeric"
+                        dir="ltr"
+                        formControlName="quantity"
+                        autocomplete="off"
+                        [attr.aria-label]="lineName('quantity', index)"
+                        [attr.aria-invalid]="invalid(line.controls.quantity)"
+                        [attr.aria-describedby]="'pm-ed-line-' + index + '-error'"
+                        (blur)="commitLines()"
+                      />
+                    </div>
+                  </td>
+                  <td>
+                    <div
+                      class="mf s"
+                      data-focus-ring="container"
+                      [class.err]="invalid(line.controls.unitPrice)"
+                    >
+                      <input
+                        [id]="lineFieldId(index, 'unitPrice')"
+                        type="text"
+                        inputmode="decimal"
+                        dir="ltr"
+                        formControlName="unitPrice"
+                        autocomplete="off"
+                        [attr.aria-label]="lineName('unitPrice', index)"
+                        [attr.aria-invalid]="invalid(line.controls.unitPrice)"
+                        [attr.aria-describedby]="'pm-ed-line-' + index + '-error'"
+                        (blur)="commitLines()"
+                      />
+                      <span class="suffix" aria-hidden="true">€</span>
+                    </div>
+                  </td>
+                  <td class="num amount" dir="ltr">{{ amountAt(index) }}</td>
+                  <td>
+                    <button
+                      type="button"
+                      class="icon-btn"
+                      [attr.aria-label]="lineName('remove', index)"
+                      [title]="lineName('remove', index)"
+                      (click)="removeLine(index)"
+                    >
+                      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M6 6l12 12M18 6 6 18" />
+                      </svg>
+                    </button>
+                  </td>
+                </tr>
+                @if (lineMessages(index); as messages) {
+                  @if (messages.length > 0) {
+                    <tr class="line-error">
+                      <td colspan="6">
+                        <p class="errmsg" [id]="'pm-ed-line-' + index + '-error'">
+                          @for (message of messages; track message) {
+                            <span>{{ message }}</span>
+                          }
+                          @if (invoicedLine() === index) {
+                            <button
+                              type="button"
+                              class="link-btn"
+                              (click)="removeLine(index)"
+                              i18n="
+                                Action d'une ligne de séance déjà facturée (fiche
+                                35)@@billing.editor.line.removeInvoiced"
+                            >
+                              Retirer la ligne
+                            </button>
+                          }
+                        </p>
+                      </td>
+                    </tr>
+                  }
+                }
+              }
+              @if (total(); as total) {
+                <tr class="tot">
+                  <td
+                    colspan="4"
+                    i18n="Ligne total des prestations (maquette 03)@@billing.editor.total"
+                  >
+                    Total
+                  </td>
+                  <td class="num" colspan="2" dir="ltr">
+                    <span class="total-value">{{ total }}</span>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+          <datalist [id]="serviceListId">
+            @for (service of services(); track service.id) {
+              <option [value]="service.label"></option>
+            }
+          </datalist>
+          @if (linesError(); as message) {
+            <p class="errmsg" role="alert">{{ message }}</p>
+          }
+          <div class="add">
+            <button
+              id="pm-add-session"
+              type="button"
+              class="add-link"
+              [attr.aria-disabled]="chosenPatient() ? null : 'true'"
+              [attr.aria-expanded]="chosenPatient() ? sessionsOpen() : null"
+              (click)="openSessions()"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+              <span i18n="Lien ajouter une séance (maquette 03)@@billing.editor.addSession"
+                >Ajouter une séance</span
+              >
+            </button>
+            <button type="button" class="add-link" (click)="addFree()">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+              <span i18n="Lien ajouter une ligne libre (maquette 03)@@billing.editor.addFree"
+                >Ligne libre</span
+              >
+            </button>
+            <button type="button" class="add-link" (click)="addDiscount()">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+              <span i18n="Lien ajouter une remise (maquette 03)@@billing.editor.addDiscount"
+                >Remise</span
+              >
+            </button>
+            @if (sessionsOpen() && chosenPatient(); as patient) {
+              <pm-billing-session-list
+                [patientName]="patient.displayName"
+                [sessions]="store.billable()"
+                [excluded]="presentSessions()"
+                (picked)="pickSession($event)"
+                (closed)="closeSessions()"
+                (retried)="retrySessions()"
+              />
+            }
+          </div>
+          @if (sessionHint(); as hint) {
+            <p class="hint">{{ hint }}</p>
+          }
+          @if (discountHint()) {
+            <p
+              class="hint"
+              i18n="Aide d'une ligne de remise (maquette 03)@@billing.editor.hint.discount"
+            >
+              Remise : un montant déduit du total, saisi comme un prix unitaire négatif.
+            </p>
+          }
+        </section>
+
+        <!-- Date et règlement -->
+        <section class="sect" aria-labelledby="pm-ed-dates">
+          <h2
+            id="pm-ed-dates"
+            i18n="
+              Rubrique date et règlement de l'éditeur (maquette 03)@@billing.editor.section.dates"
+          >
+            Date et règlement
+          </h2>
+          <div class="fgrid">
+            <div>
+              <div class="dfield">
+                <label
+                  [for]="id('issueDate')"
+                  i18n="Champ date de la facture (maquette 03)@@billing.editor.issueDate"
+                  >Date de la facture</label
+                >
+                <pm-date-field
+                  formControlName="issueDate"
+                  [inputId]="id('issueDate')"
+                  [errorId]="id('issueDate') + '-error'"
+                  [invalid]="invalid(form.controls.issueDate)"
+                />
+              </div>
+              @if (invalid(form.controls.issueDate)) {
+                <p class="errmsg" [id]="id('issueDate') + '-error'">
+                  {{ message(form.controls.issueDate) }}
+                </p>
+              }
+            </div>
+            <div>
+              <div class="mf" data-focus-ring="container">
+                <label
+                  [for]="id('dueTerm')"
+                  i18n="Champ échéance de la facture (maquette 03)@@billing.editor.dueTerm"
+                  >Échéance</label
+                >
+                <select [id]="id('dueTerm')" formControlName="dueTerm">
+                  @for (term of dueTerms; track term) {
+                    <option [value]="term">{{ dueTermLabels[term] }}</option>
+                  }
+                </select>
+              </div>
+            </div>
+            @if (dueTerm() === 'date') {
+              <div>
+                <div class="dfield">
+                  <label
+                    [for]="id('dueOn')"
+                    i18n="Champ date d'échéance choisie (proposé)@@billing.editor.dueOn"
+                    >Date d'échéance</label
+                  >
+                  <pm-date-field
+                    formControlName="dueOn"
+                    [inputId]="id('dueOn')"
+                    [errorId]="id('dueOn') + '-error'"
+                    [invalid]="invalid(form.controls.dueOn)"
+                  />
+                </div>
+                @if (invalid(form.controls.dueOn)) {
+                  <p class="errmsg" [id]="id('dueOn') + '-error'">
+                    {{ message(form.controls.dueOn) }}
+                  </p>
+                }
+              </div>
+            }
+          </div>
+          <div formGroupName="alreadyPaid">
+            <label class="check paid">
+              <input type="checkbox" formControlName="enabled" />
+              <span i18n="Case déjà réglée (fiche 35)@@billing.editor.paid">Déjà réglée</span>
+              <span
+                class="muted"
+                i18n="Précision de la case déjà réglée (fiche 35)@@billing.editor.paid.hint"
+                >· le patient a payé en séance</span
+              >
+            </label>
+            @if (alreadyPaid()) {
+              <div class="reveal">
+                <div class="fgrid three">
+                  <div>
+                    <div
+                      class="mf"
+                      data-focus-ring="container"
+                      [class.err]="invalid(form.controls.alreadyPaid.controls.mode)"
+                    >
+                      <label
+                        [for]="id('alreadyPaid.mode')"
+                        i18n="
+                          Champ mode de paiement de déjà réglée (maquette
+                          03)@@billing.editor.paid.mode"
+                        >Mode de paiement</label
+                      >
+                      <select
+                        [id]="id('alreadyPaid.mode')"
+                        formControlName="mode"
+                        [attr.aria-describedby]="id('alreadyPaid.mode') + '-error'"
+                      >
+                        @for (mode of paidModes(); track mode) {
+                          <option [value]="mode">{{ modeLabels[mode] }}</option>
+                        }
+                      </select>
+                    </div>
+                    @if (invalid(form.controls.alreadyPaid.controls.mode)) {
+                      <p class="errmsg" [id]="id('alreadyPaid.mode') + '-error'">
+                        {{ message(form.controls.alreadyPaid.controls.mode) }}
+                      </p>
+                    }
+                  </div>
+                  <div>
+                    <div class="dfield">
+                      <label
+                        [for]="id('alreadyPaid.receivedOn')"
+                        i18n="
+                          Champ reçu le de déjà réglée (maquette 03)@@billing.editor.paid.receivedOn"
+                        >Reçu le</label
+                      >
+                      <pm-date-field
+                        formControlName="receivedOn"
+                        [inputId]="id('alreadyPaid.receivedOn')"
+                        [errorId]="id('alreadyPaid.receivedOn') + '-error'"
+                        [invalid]="invalid(form.controls.alreadyPaid.controls.receivedOn)"
+                      />
+                    </div>
+                    @if (invalid(form.controls.alreadyPaid.controls.receivedOn)) {
+                      <p class="errmsg" [id]="id('alreadyPaid.receivedOn') + '-error'">
+                        {{ message(form.controls.alreadyPaid.controls.receivedOn) }}
+                      </p>
+                    }
+                  </div>
+                  <div>
+                    <div
+                      class="mf"
+                      data-focus-ring="container"
+                      [class.err]="invalid(form.controls.alreadyPaid.controls.reference)"
+                    >
+                      <label
+                        [for]="id('alreadyPaid.reference')"
+                        i18n="
+                          Champ référence de déjà réglée (maquette 03,
+                          proposé)@@billing.editor.paid.reference"
+                        >Référence (facultatif)</label
+                      >
+                      <input
+                        [id]="id('alreadyPaid.reference')"
+                        type="text"
+                        formControlName="reference"
+                        dir="auto"
+                        autocomplete="off"
+                        [maxlength]="limits.reference"
+                        [attr.aria-describedby]="id('alreadyPaid.reference') + '-error'"
+                      />
+                    </div>
+                    @if (invalid(form.controls.alreadyPaid.controls.reference)) {
+                      <p class="errmsg" [id]="id('alreadyPaid.reference') + '-error'">
+                        {{ message(form.controls.alreadyPaid.controls.reference) }}
+                      </p>
+                    }
+                  </div>
+                </div>
+              </div>
+              <p
+                class="hint"
+                i18n="Aide de la case déjà réglée cochée (maquette 03)@@billing.editor.paid.on"
+              >
+                La facture sera émise acquittée.
+              </p>
+            } @else {
+              <p
+                class="hint"
+                i18n="Aide de la case déjà réglée (maquette 03)@@billing.editor.paid.off"
+              >
+                Cochée : mode et date du paiement s'ajoutent ici, et la facture est émise acquittée.
+              </p>
+            }
+          </div>
+        </section>
+
+        <!-- Mention -->
+        <section class="sect" aria-labelledby="pm-ed-note">
+          <h2 id="pm-ed-note">
+            <span i18n="Rubrique mention de l'éditeur (maquette 03)@@billing.editor.section.note"
+              >Mention au bas de la facture</span
+            >
+            <span
+              class="muted small"
+              i18n="
+                Précision facultatif de la mention (maquette
+                03)@@billing.editor.section.noteOptional"
+              >facultatif</span
+            >
+          </h2>
+          <div
+            class="mf area"
+            data-focus-ring="container"
+            [class.err]="invalid(form.controls.footerNote)"
+          >
+            <textarea
+              [id]="id('footerNote')"
+              rows="3"
+              formControlName="footerNote"
+              dir="auto"
+              [maxlength]="limits.footerNote"
+              [attr.aria-labelledby]="'pm-ed-note'"
+              [attr.aria-invalid]="invalid(form.controls.footerNote)"
+              [attr.aria-describedby]="id('footerNote') + '-error'"
+              placeholder="Par exemple : facture établie pour remboursement par votre mutuelle."
+              i18n-placeholder="
+                Exemple de mention au bas de la facture (maquette
+                03)@@billing.editor.note.placeholder"
+              (input)="onFooterInput()"
+              (blur)="commitFooter()"
+            ></textarea>
+          </div>
+          @if (invalid(form.controls.footerNote)) {
+            <p class="errmsg" [id]="id('footerNote') + '-error'">
+              {{ message(form.controls.footerNote) }}
+            </p>
+          }
+          <div class="banner neutral">
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <rect x="5" y="11" width="14" height="9" rx="2" />
+              <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+            </svg>
+            <p i18n="Encart de l'éditeur, rien de clinique (fiche 35)@@billing.editor.noClinical">
+              Rien de clinique n'est repris sur la facture : seules la date et la désignation de la
+              prestation y figurent.
+            </p>
+          </div>
+        </section>
+      </div>
+
+      <div class="aside">
+        <div class="panel fold">
+          <svg class="fold-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M7 3.5h7l4 4v13H7z" />
+            <path d="M14 3.5v4h4M10 12h5M10 15.5h5" />
+          </svg>
+          <span class="muted">{{ captionText }}</span>
+          <button
+            mat-stroked-button
+            type="button"
+            aria-controls="pm-ed-preview"
+            [attr.aria-expanded]="previewOpen()"
+            (click)="togglePreview()"
+            i18n="
+              Bouton qui déplie l'aperçu sous 900 px (maquette 03)@@billing.editor.preview.toggle"
+          >
+            Voir l'aperçu
+          </button>
+        </div>
+        <section
+          id="pm-ed-preview"
+          class="preview"
+          role="region"
+          [class.open]="previewOpen()"
+          [attr.aria-label]="previewLabel"
+        >
+          <div class="paper-wrap">
+            <pm-invoice-sheet
+              [invoice]="draft()"
+              [issuer]="blankIssuer()"
+              [issueDate]="blankDate()"
+              [dueTerm]="dueTerm()"
+            />
+          </div>
+          <p class="caption">{{ captionText }}</p>
+        </section>
+      </div>
+    </div>
+  }
+</div>

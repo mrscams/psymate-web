@@ -26,6 +26,15 @@ Préparer une facture sans risque, puis l'émettre en un geste nommé et confirm
   - Émission, ordre des contrôles du serveur : forme du corps ; `409 INVOICE_ISSUED` ; `422 BILLING_SETTINGS_INCOMPLETE` (`errors[]` : `siret`, `addressLines`, `service`, code `REQUIRED`) ; `422 EMPTY_INVOICE` (aucune ligne, ou sous-total nul ou négatif) ; `422 RATE_REQUIRED` avec `sessionEntryId` (ligne de séance à prix nul ou négatif : la ligne est signalée) ; puis, ensemble sous `VALIDATION_FAILED` : `issueDate` `OUT_OF_RANGE` (date future) ou `INVALID_VALUE` (antérieure à la dernière facture émise de la même suite), `recipient.name` `REQUIRED`, `alreadyPaid.mode` `MODE_NOT_ACCEPTED` (code de champ, « Autre » toujours accepté), `alreadyPaid.receivedOn` `OUT_OF_RANGE` (future) ; enfin `409 INVOICE_NUMBER_CHANGED` avec `nextNumber`, qui dit que tout le reste est bon. `500 PDF_UNAVAILABLE` : rien n'est émis (message d'erreur générique, « Réessayer »).
   - `nextNumberPreview` est dans la suite de l'année de la date d'émission prévue. PDF du brouillon : fichier `facture-brouillon.pdf`. L'aperçu de la feuille en régime assujetti montre HT, TVA et TTC ; `issuer.vatMention` y vaut `null` (pas de mention).
 
+- **Écarts constatés par M15-17 (le contrat fait foi)** :
+  - le PDF de l'API n'imprime pas « Pour : … » (le patient n'y paraît que comme destinataire, L5.6) ; l'aperçu HTML le montre, comme la maquette (`recipient.patientName`) ;
+  - le numéro professionnel est imprimé « N° professionnel {numéro} », comme le PDF de l'API et l'aperçu des réglages (fiche 39) : `identity` ne dit pas s'il s'agit d'un numéro ADELI ou RPPS (la maquette écrit « N° ADELI ») ;
+  - l'IBAN n'est jamais servi par l'API (seul `bankDetailsShown`) : l'aperçu ne l'imprime pas, le PDF si ;
+  - `recipient: null` dans un `PATCH` est documenté (destinataire par défaut) mais `UpdateInvoiceRequest.recipient` n'est pas typé nullable au contrat : le web l'envoie tel quel ;
+  - une ligne de séance ajoutée par `PATCH` (« Ajouter une séance ») doit porter sa désignation et son prix : le web écrit la désignation comme le serveur à la création, « {prestation retenue} du JJ/MM/AAAA » (sinon « Séance du JJ/MM/AAAA »), en français, et prend le tarif retenu de `billable-sessions` ;
+  - une remise est une ligne libre (ni `sessionEntryId` ni `serviceId`) à prix unitaire négatif ; aucune autre marque au contrat ;
+  - après une émission, la navigation vers `/facturation/:numero` retombe sur la liste (repli du module) jusqu'à la fiche 36 (M15-18).
+
 ## Structure
 1. **Barre de l'éditeur** (bande `surface-raised`) : bouton retour vers la liste, titre « Nouvelle facture », statut *Brouillon*, « Enregistré à 14:32 » ; à droite « Supprimer le brouillon » (contour, texte `danger`), « Aperçu PDF » (contour), « Émettre la facture » (plein).
 2. **Colonne de saisie** (carte de 610 px, quatre rubriques séparées par un filet) :

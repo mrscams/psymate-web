@@ -1,0 +1,46 @@
+<div
+  class="addlist"
+  role="dialog"
+  tabindex="-1"
+  [attr.aria-label]="dialogLabel()"
+  (keydown)="onKey($event)"
+>
+  <header>
+    <b>{{ title }}</b>
+    <span
+      ><bdi>{{ patientName() }}</bdi>
+      @if (kind() === null) {
+        · {{ count() }}
+      }
+    </span>
+  </header>
+  @switch (kind()) {
+    @case ('loading') {
+      <pm-state kind="loading" skeleton="row" [lines]="2" compact />
+    }
+    @case ('error') {
+      <pm-state kind="error" [title]="errorTitle" [message]="''" [action]="retry" compact />
+    }
+    @case ('empty') {
+      <pm-state kind="empty" [title]="emptyTitle" compact />
+    }
+    @default {
+      <ul>
+        @for (session of items(); track session.sessionEntryId) {
+          <li>
+            <button type="button" class="pick" (click)="picked.emit(session)">
+              <span class="mono s" dir="ltr">{{ day(session) }}</span>
+              <span class="what"
+                ><span dir="auto">{{ label(session) }}</span>
+                @if (sub(session); as sub) {
+                  <span class="sub">{{ sub }}</span>
+                }
+              </span>
+              <span class="num" dir="ltr">{{ amount(session) }}</span>
+            </button>
+          </li>
+        }
+      </ul>
+    }
+  }
+</div>

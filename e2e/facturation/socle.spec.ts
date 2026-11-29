@@ -156,7 +156,10 @@ test('M15-14 : N et « Nouvelle facture » ouvrent /facturation/nouvelle ; N est
   await expect(page).toHaveTitle('Nouvelle facture · PsyMate');
   // L'éditeur a sa propre barre : pas d'en-tête de module.
   await expect(page.locator('pm-billing-header')).toHaveCount(0);
-  await expect(page.locator('pm-new-invoice-page [aria-busy="true"]')).toBeVisible();
+  // Éditeur vide (M15-17) : le champ Patient attend un choix.
+  await expect(
+    page.locator('pm-invoice-editor-page').getByRole('combobox', { name: 'Patient' }),
+  ).toBeVisible();
   await expectNoAxeViolations(page);
 
   // Retour vers la liste, puis le bouton « Nouvelle facture ».

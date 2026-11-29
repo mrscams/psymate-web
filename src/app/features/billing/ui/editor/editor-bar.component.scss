@@ -1,0 +1,116 @@
+// Barre de l'éditeur (maquette facturation/03, `.ed-head`) : bande surface-raised d'un bord à
+// l'autre ; retour, titre, statut, état d'enregistrement, puis les trois actions à la fin. Sous
+// 900 px elle passe sur deux rangs, les actions gardent leur ordre. Propriétés logiques seulement.
+:host {
+  display: block;
+  color: var(--text-primary);
+  font: 400 14px/20px var(--font-ui);
+}
+
+.muted {
+  color: var(--text-secondary);
+}
+
+// « Supprimer le brouillon » (fiche 35, Tokens) : contour neutre, texte danger.
+.remove {
+  --mat-button-outlined-label-text-color: var(--danger);
+}
+
+.ed-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  row-gap: 10px;
+  min-height: 56px;
+  padding: 12px 24px;
+  box-sizing: border-box;
+  background: var(--surface-raised);
+  border-block-end: 1px solid var(--border-subtle);
+
+  h1 {
+    margin: 0;
+    font: 600 20px/28px var(--font-ui);
+    letter-spacing: -0.01em;
+  }
+
+  .right {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-inline-start: auto;
+  }
+}
+
+.back {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  color: var(--text-secondary);
+
+  &:hover {
+    background: var(--surface-sunken);
+    color: var(--text-primary);
+  }
+
+  svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+.saved {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.saved-err {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--danger);
+  font-weight: 600;
+
+  svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+.retry {
+  min-height: 28px;
+}
+
+.btn-ic {
+  width: 16px;
+  height: 16px;
+  margin-inline-end: 6px;
+  vertical-align: -3px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (max-width: 760px) {
+  .ed-head {
+    padding-inline: 16px;
+  }
+}
