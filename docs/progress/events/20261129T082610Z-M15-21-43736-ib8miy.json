@@ -1,0 +1,10 @@
+{
+  "at": "2026-11-29T08:26:10.262Z",
+  "task": "M15-21",
+  "agent": "claude",
+  "status": "merged",
+  "summary": "Fiche patient : tarif, adresse de facturation, lien vers les factures, relue sans bloquant, fusionnée, CI verte.",
+  "pr": "https://github.com/mrscams/psymate-web/pull/155",
+  "branch": "m15-suivi-final",
+  "checkout": "m15-suivi"
+}

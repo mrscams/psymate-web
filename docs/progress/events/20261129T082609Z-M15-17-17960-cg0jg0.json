@@ -1,0 +1,10 @@
+{
+  "at": "2026-11-29T08:26:09.130Z",
+  "task": "M15-17",
+  "agent": "claude",
+  "status": "merged",
+  "summary": "Nouvelle facture : éditeur et émission, fusionnée, CI verte.",
+  "pr": "https://github.com/mrscams/psymate-web/pull/152",
+  "branch": "m15-suivi-final",
+  "checkout": "m15-suivi"
+}

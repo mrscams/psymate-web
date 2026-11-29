@@ -1,0 +1,10 @@
+{
+  "at": "2026-11-29T08:26:10.547Z",
+  "task": "M15-22",
+  "agent": "claude",
+  "status": "merged",
+  "summary": "Clôture de séance : deux cases de facturation, relue sans bloquant, fusionnée, CI verte. Jalon M15 terminé côté web.",
+  "pr": "https://github.com/mrscams/psymate-web/pull/157",
+  "branch": "m15-suivi-final",
+  "checkout": "m15-suivi"
+}
