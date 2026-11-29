@@ -216,3 +216,88 @@ export function invoiceList(page: Page) {
     footer: page.locator('pm-invoices-page .foot .shown'),
   };
 }
+
+// --- Éditeur d'une facture (M15-17, fiche 35) ----------------------------------------------------
+
+/**
+ * Séance close du patient (démarrée puis clôturée maintenant), avec un compte rendu : la feuille de
+ * facture ne doit jamais le montrer. Rend l'identifiant de la séance (entrée de type session).
+ */
+export async function closedSession(
+  api: APIRequestContext,
+  patientId: string,
+  summary: string,
+): Promise<string> {
+  const started = await ok<{ id: string }>(
+    api.post(`${API}/api/patients/${patientId}/sessions/start`, {
+      data: { modality: 'in_person' },
+    }),
+  );
+  await ok(
+    api.post(`${API}/api/sessions/${started.id}/close`, { data: { durationMin: 50, summary } }),
+  );
+  return started.id;
+}
+
+export interface InvoiceLineRead {
+  occurredOn: string | null;
+  label: string;
+  quantity: number;
+  unitPrice: number;
+  amount: number;
+  sessionEntryId: string | null;
+  serviceId: string | null;
+}
+
+export interface InvoiceRead extends Invoice {
+  issueDate: string;
+  subtotal: number;
+  lines: InvoiceLineRead[];
+  payments: { mode: string; amount: number; cancelledAt: string | null }[];
+  recipient: { name: string; addressLines: string | null; patientName: string | null };
+}
+
+export const readInvoice = (api: APIRequestContext, id: string) =>
+  ok<InvoiceRead>(api.get(`${API}/api/invoices/${id}`));
+
+/** Brouillon d'un patient avec ses séances (comme « Facturer » depuis « À facturer », fiche 34). */
+export async function draftFromSessions(
+  api: APIRequestContext,
+  patientId: string,
+  sessionEntryIds: string[],
+): Promise<InvoiceRead> {
+  return ok<InvoiceRead>(api.post(`${API}/api/invoices`, { data: { patientId, sessionEntryIds } }));
+}
+
+/** Séances à facturer (état pending) d'un patient. */
+export async function billableIds(api: APIRequestContext, patientId: string): Promise<string[]> {
+  const dto = await ok<{ groups: { sessions: { sessionEntryId: string }[] }[] }>(
+    api.get(`${API}/api/billing/billable-sessions?patientId=${patientId}`),
+  );
+  return dto.groups.flatMap((group) => group.sessions.map((session) => session.sessionEntryId));
+}
+
+/** L'éditeur (fiche 35) : ses champs, visés dans leur composant (la barre a sa propre recherche). */
+export function invoiceEditor(page: Page) {
+  const root = page.locator('pm-invoice-editor-page');
+  return {
+    root,
+    bar: root.locator('pm-invoice-editor-bar'),
+    saved: root.locator('pm-invoice-editor-bar [role="status"]'),
+    patient: root.getByRole('combobox', { name: 'Patient' }),
+    lines: root.locator('tr.line'),
+    price: (n: number) => root.getByRole('textbox', { name: `Prix unitaire, ligne ${n}` }),
+    // Le champ porte une liste de prestations (datalist) : son rôle est « combobox ».
+    label: (n: number) => root.getByRole('combobox', { name: `Désignation, ligne ${n}` }),
+    amount: (n: number) =>
+      root
+        .locator('tr.line')
+        .nth(n - 1)
+        .locator('.amount'),
+    remove: (n: number) => root.getByRole('button', { name: `Retirer la ligne ${n}`, exact: true }),
+    total: root.locator('.total-value'),
+    sheet: root.locator('pm-invoice-sheet .paper'),
+    sheetTotal: root.locator('pm-invoice-sheet .p-tot .big .num'),
+    button: (name: string) => root.getByRole('button', { name, exact: true }),
+  };
+}

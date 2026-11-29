@@ -1,0 +1,116 @@
+// Dialogue « Émettre la facture ? » (maquette facturation/03, `.dialog` : rayon 8, ombre du
+// dialogue Material ; croix en haut à la fin ; encart d'avertissement warning-bg, icône warning,
+// texte neutre ; pied « Annuler · Émettre »).
+:host {
+  display: block;
+  position: relative;
+  color: var(--text-primary);
+}
+
+h2 {
+  padding-inline-end: 60px;
+}
+
+.close {
+  position: absolute;
+  top: 16px;
+  inset-inline-end: 16px;
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--surface-sunken);
+    color: var(--text-primary);
+  }
+
+  svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+  }
+}
+
+.body {
+  display: grid;
+  gap: 16px;
+  padding-top: 8px !important;
+
+  p {
+    margin: 0;
+  }
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.strong {
+  font-weight: 600;
+}
+
+.changed {
+  color: var(--text-secondary);
+}
+
+.banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 8px;
+
+  &.warn {
+    background: var(--warning-bg);
+    color: var(--text-primary);
+  }
+
+  .ic {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin-top: 2px;
+    color: var(--warning);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+
+  input {
+    margin: 0;
+    accent-color: var(--primary);
+  }
+}
+
+.error {
+  color: var(--danger);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 8px 24px 24px;
+}

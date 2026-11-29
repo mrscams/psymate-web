@@ -1,0 +1,73 @@
+<header class="head">
+  <h2
+    mat-dialog-title
+    i18n="Titre du dialogue d'émission d'une facture (maquette 03)@@billing.editor.issue.title"
+  >
+    Émettre la facture ?
+  </h2>
+  <button type="button" class="close" [attr.aria-label]="closeLabel" (click)="cancel()">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M6 6l12 12M18 6 6 18" />
+    </svg>
+  </button>
+</header>
+<mat-dialog-content class="body">
+  @if (changed()) {
+    <p
+      class="changed"
+      role="status"
+      i18n="
+        Phrase du dialogue d'émission après 409 INVOICE_NUMBER_CHANGED@@billing.editor.issue.changed"
+    >
+      Une autre facture vient d'être émise : celle-ci recevra le numéro suivant.
+    </p>
+  }
+  <p
+    class="sentence"
+    i18n="Phrase du dialogue d'émission (maquette 03)@@billing.editor.issue.sentence"
+  >
+    Elle recevra le numéro <span class="mono strong issue-number" dir="ltr">{{ number() }}</span
+    >, à la date du {{ data.date }}, pour <b dir="ltr">{{ data.total }}</b> au nom de
+    <bdi>{{ data.recipient }}</bdi
+    >.
+  </p>
+  <div class="banner warn">
+    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <rect x="5" y="11" width="14" height="9" rx="2" />
+      <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+    </svg>
+    <p i18n="Avertissement du dialogue d'émission (fiche 35)@@billing.editor.issue.warning">
+      Une facture émise ne peut plus être modifiée ni supprimée. Pour la corriger, vous créerez un
+      avoir.
+    </p>
+  </div>
+  @if (data.email) {
+    <label class="check">
+      <input type="checkbox" [checked]="send()" (change)="toggleSend($event)" />
+      <span>{{ sendLabel() }}</span>
+    </label>
+  }
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+</mat-dialog-content>
+<mat-dialog-actions class="actions">
+  <button
+    mat-stroked-button
+    type="button"
+    cdkFocusInitial
+    (click)="cancel()"
+    i18n="Bouton annuler du dialogue d'émission@@billing.editor.issue.cancel"
+  >
+    Annuler
+  </button>
+  <button
+    mat-flat-button
+    type="button"
+    [disabled]="busy()"
+    (click)="confirm()"
+    i18n="Bouton émettre du dialogue d'émission@@billing.editor.issue.confirm"
+  >
+    Émettre
+  </button>
+</mat-dialog-actions>

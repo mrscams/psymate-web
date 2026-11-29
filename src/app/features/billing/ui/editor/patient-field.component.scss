@@ -1,0 +1,70 @@
+// Champ Patient (maquette facturation/03, `.mf` avec `.who-card` : pastille d'initiales et nom,
+// chevron à la fin) ; liste des patients sous le champ, option active en teinte (comme l'agenda).
+@use '../settings/fields';
+
+:host {
+  display: block;
+}
+
+.mf {
+  gap: 12px;
+}
+
+.av {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--surface-sunken);
+  color: var(--text-secondary);
+  font: 600 11px/1 var(--font-ui);
+}
+
+.chevron {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.off {
+  background: var(--surface-ground);
+}
+
+.options {
+  position: absolute;
+  z-index: 3;
+  top: calc(100% + 4px);
+  inset-inline: 0;
+  max-height: 240px;
+  margin: 0;
+  padding: 4px;
+  overflow-y: auto;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  background: var(--surface-raised);
+  box-shadow: 0 6px 18px var(--scrim);
+  list-style: none;
+
+  li {
+    padding: 8px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+
+    &.active,
+    &:hover {
+      background: var(--primary-tint);
+    }
+
+    &.empty {
+      color: var(--text-secondary);
+      cursor: default;
+      background: none;
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "at": "2026-11-29T01:43:49.766Z",
+  "task": "M15-17",
+  "agent": "frontend-feature-dev",
+  "status": "review",
+  "summary": "Facturation : nouvelle facture (éditeur d'un brouillon, émission)",
+  "notes": "?patient= préremplit sans POST ; un seul PATCH à la fois ; feuille ui/invoice-sheet sur --paper-* ; après émission, retour sur la liste jusqu'à M15-18",
+  "next": "M15-18 facture émise",
+  "pr": "https://github.com/mrscams/psymate-web/pull/152",
+  "branch": "claude/m15-17-editeur",
+  "checkout": "m15-13-facturation-fiches-maquettes-651414"
+}

@@ -98,7 +98,7 @@ describe('BillingPage et BILLING_ROUTES (socle du module Facturation)', () => {
     expect(link?.querySelector('.badge')?.textContent?.trim()).toBe('7');
   });
 
-  it('une adresse inconnue du module revient à la liste (repli, en attendant M15-17 et M15-18)', async () => {
+  it('une adresse inconnue du module revient à la liste (repli, en attendant M15-18)', async () => {
     const { router, settle } = await render('/facturation/F-2026-0001?panneau=paiement');
     await settle();
     expect(router.url.split('?')[0]).toBe('/facturation');
@@ -120,13 +120,14 @@ describe('BillingPage et BILLING_ROUTES (socle du module Facturation)', () => {
     await settle();
     expect(router.url).toBe('/facturation/nouvelle');
     expect(el.querySelector('pm-billing-header')).toBeNull();
-    expect(el.querySelector('pm-new-invoice-page h1')?.textContent?.trim()).toBe(
+    expect(el.querySelector('pm-invoice-editor-page h1')?.textContent?.trim()).toBe(
       'Nouvelle facture',
     );
-    expect(el.querySelector('pm-new-invoice-page a.back')?.getAttribute('href')).toBe(
+    expect(el.querySelector('pm-invoice-editor-page a.back')?.getAttribute('href')).toBe(
       '/facturation',
     );
-    expect(el.querySelector('pm-new-invoice-page pm-state [aria-busy="true"]')).not.toBeNull();
+    // Éditeur vide (M15-17) : rien n'est lu ni écrit avant le choix du patient.
+    expect(el.querySelector('pm-invoice-editor-page [role="combobox"]')).not.toBeNull();
   });
 
   it('N est inactif dans un champ', async () => {

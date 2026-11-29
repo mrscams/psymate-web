@@ -1,0 +1,405 @@
+// Éditeur d'une facture (maquette facturation/03) : barre de l'éditeur (bande surface-raised d'un
+// bord à l'autre), puis une carte de saisie de 610 px et l'aperçu collant à côté. Sous 900 px :
+// l'aperçu passe sous la saisie, replié derrière « Voir l'aperçu ». Propriétés logiques seulement ;
+// la flèche de retour se retourne en arabe (.pm-flip-rtl).
+@use '../ui/settings/fields';
+
+:host {
+  display: block;
+  color: var(--text-primary);
+  font: 400 14px/20px var(--font-ui);
+}
+
+.muted {
+  color: var(--text-secondary);
+}
+
+.small {
+  font: 400 12px/16px var(--font-ui);
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.num {
+  text-align: end;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.ed-banner {
+  padding: 16px 24px 0;
+}
+
+// --- Page -----------------------------------------------------------------------------------
+
+.page {
+  padding: 20px 24px 40px;
+}
+
+.ed {
+  display: grid;
+  grid-template-columns: 610px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.panel {
+  min-width: 0;
+  background: var(--surface-raised);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+}
+
+.sect {
+  position: relative;
+  padding: 18px 20px;
+  border-block-end: 1px solid var(--border-subtle);
+
+  &:last-child {
+    border-block-end: 0;
+  }
+
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 14px;
+    font: 600 16px/22px var(--font-ui);
+  }
+}
+
+.errmsg {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin: 4px 0 0;
+  color: var(--danger);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.hint {
+  max-width: 64ch;
+}
+
+.inline-link {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.switch {
+  display: block;
+  margin-top: 12px;
+}
+
+.reveal {
+  display: grid;
+  gap: 20px;
+  margin-top: 18px;
+  padding-inline-start: 14px;
+  border-inline-start: 2px solid var(--border-subtle);
+}
+
+// Champ date partagé dans le dessin des champs à étiquette encochée.
+.dfield {
+  position: relative;
+
+  > label {
+    position: absolute;
+    z-index: 1;
+    inset-inline-start: 8px;
+    top: -9px;
+    padding: 0 4px;
+    background: var(--surface-raised);
+    color: var(--text-secondary);
+    font: 400 12px/16px var(--font-ui);
+    white-space: nowrap;
+  }
+}
+
+.fgrid.three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.check.paid {
+  margin-top: 16px;
+}
+
+// --- Lignes ---------------------------------------------------------------------------------
+
+.lines {
+  width: 100%;
+  // Largeurs fixes : la largeur intrinsèque des champs (police plus large sous Linux) ne fait pas
+  // déborder le tableau sous l'aperçu.
+  table-layout: fixed;
+  border-collapse: collapse;
+
+  th {
+    padding-block: 0 6px;
+    padding-inline: 0 8px;
+    color: var(--text-secondary);
+    font: 600 12px/16px var(--font-ui);
+    text-align: start;
+
+    &.num {
+      text-align: end;
+    }
+  }
+
+  td {
+    padding-block: 4px;
+    padding-inline: 0 8px;
+    vertical-align: middle;
+  }
+
+  th:last-child,
+  td:last-child {
+    padding-inline-end: 0;
+  }
+
+  .c-date {
+    width: 104px;
+  }
+
+  .c-qty {
+    width: 44px;
+  }
+
+  .c-price {
+    width: 92px;
+  }
+
+  .c-amount {
+    width: 76px;
+  }
+
+  .c-remove {
+    width: 32px;
+  }
+
+  // Champs du tableau : 32 px (fiche 35, Tokens).
+  .mf.s {
+    min-height: 32px;
+    padding: 0 8px;
+    gap: 4px;
+
+    input {
+      height: 30px;
+      font-size: 13px;
+    }
+  }
+
+  .mf.ro {
+    background: var(--surface-ground);
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .amount {
+    font-size: 14px;
+  }
+
+  .line-error td {
+    padding-top: 0;
+  }
+
+  .tot td {
+    padding-top: 12px;
+    border-block-start: 1px solid var(--border-subtle);
+    font: 600 16px/22px var(--font-ui);
+  }
+
+  .tot .num {
+    padding-inline-end: 40px;
+  }
+}
+
+.chevron {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--surface-sunken);
+    color: var(--text-primary);
+  }
+
+  svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+  }
+}
+
+.link-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--primary);
+  font: 600 12px/16px var(--font-ui);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.add {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 10px;
+}
+
+.add-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--primary);
+  font: 400 14px/20px var(--font-ui);
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+
+  &[aria-disabled='true'] {
+    color: var(--text-disabled);
+    cursor: default;
+    text-decoration: none;
+  }
+}
+
+pm-billing-session-list {
+  position: absolute;
+  inset-inline-start: 0;
+  top: 100%;
+  z-index: 4;
+}
+
+.banner.neutral {
+  margin-top: 14px;
+}
+
+// --- Aperçu ---------------------------------------------------------------------------------
+
+.aside {
+  position: sticky;
+  top: 16px;
+  min-width: 0;
+}
+
+.paper-wrap {
+  padding: 16px;
+  background: var(--surface-sunken);
+  border-radius: 12px;
+}
+
+.caption {
+  margin: 8px 0 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 16px;
+  text-align: center;
+}
+
+.fold {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 18px;
+
+  .fold-ic {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    color: var(--text-secondary);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linejoin: round;
+  }
+
+  button {
+    margin-inline-start: auto;
+  }
+}
+
+@media (max-width: 1100px) {
+  .ed {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+// Sous 900 px : l'aperçu passe sous la saisie, replié derrière « Voir l'aperçu ».
+@media (max-width: 899px) {
+  .ed {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .aside {
+    position: static;
+  }
+
+  .fold {
+    display: flex;
+  }
+
+  .preview {
+    display: none;
+    margin-top: 12px;
+
+    &.open {
+      display: block;
+    }
+
+    .caption {
+      display: none;
+    }
+  }
+}
+
+@media (max-width: 760px) {
+  .page {
+    padding-inline: 16px;
+  }
+
+  .fgrid.three {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

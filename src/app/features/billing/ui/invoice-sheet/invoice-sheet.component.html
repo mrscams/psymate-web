@@ -1,0 +1,103 @@
+<!-- La feuille : document français, de gauche à droite dans les trois langues (G Q70). -->
+<div class="paper" lang="fr" dir="ltr">
+  <div class="p-head">
+    <div class="p-who">
+      @if (who(); as who) {
+        <b>{{ who.name }}</b>
+        @if (who.title) {
+          <span>{{ who.title }}</span>
+        }
+      }
+      @if (address()) {
+        <span>{{ address() }}</span>
+      }
+      @if (professionalNumber(); as number) {
+        <span>{{ number }}</span>
+      }
+      @if (siret(); as siret) {
+        <span class="sheet-siret">{{ siret }}</span>
+      }
+    </div>
+    <div class="p-title">
+      <b>{{ title() }}</b>
+      <span class="mono sheet-number">{{ number() }}</span>
+    </div>
+  </div>
+
+  <div class="p-meta">
+    <div class="p-to">
+      <div class="p-k">Adressée à</div>
+      @if (recipient(); as to) {
+        <b class="sheet-recipient">{{ to.name }}</b>
+        @for (line of to.lines; track $index) {
+          <span>{{ line }}</span>
+        }
+        @if (to.patientName) {
+          <span class="p-for">Pour : {{ to.patientName }}</span>
+        }
+      } @else {
+        <b class="p-empty">—</b>
+      }
+    </div>
+    <dl>
+      <dt>Date</dt>
+      <dd>{{ date() }}</dd>
+      <dt>Échéance</dt>
+      <dd>{{ due() }}</dd>
+    </dl>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Date</th>
+        <th scope="col">Désignation</th>
+        <th scope="col" class="num">Qté</th>
+        <th scope="col" class="num">{{ liable() ? 'Prix unitaire HT' : 'Prix unitaire' }}</th>
+        <th scope="col" class="num">{{ liable() ? 'Montant HT' : 'Montant' }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (line of lines(); track $index) {
+        <tr class="sheet-line">
+          <td class="mono">{{ line.date }}</td>
+          <td>{{ line.label }}</td>
+          <td class="num">{{ line.quantity }}</td>
+          <td class="num">{{ line.unitPrice }}</td>
+          <td class="num">{{ line.amount }}</td>
+        </tr>
+      } @empty {
+        <tr class="p-none">
+          <td colspan="5">—</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+
+  @if (totals().length > 0) {
+    <div class="p-tot">
+      @for (total of totals(); track total.label) {
+        <div [class.big]="total.big">
+          <span>{{ total.label }}</span
+          ><span class="num sheet-total">{{ total.value }}</span>
+        </div>
+      }
+    </div>
+  }
+
+  @if (legal().length > 0 || footerNote()) {
+    <div class="p-legal">
+      @for (paragraph of legal(); track $index) {
+        <p>{{ paragraph }}</p>
+      }
+      @if (footerNote(); as note) {
+        <p class="sheet-note">{{ note }}</p>
+      }
+    </div>
+  }
+
+  @if (draft()) {
+    <span class="stamp draft">Brouillon</span>
+  }
+  <div class="p-foot">{{ foot() }}</div>
+</div>

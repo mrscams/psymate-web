@@ -6833,6 +6833,989 @@
         </context-group>
         <note priority="1" from="description">Erreur de la carte du patient (maquette 06)</note>
       </trans-unit>
+      <trans-unit id="billing.editor.section.patient" datatype="html">
+        <source> Patient </source>
+        <target state="translated"> Patient </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice-editor.page.html</context>
+          <context context-type="linenumber">44,47</context>
+        </context-group>
+        <note priority="1" from="description">Rubrique patient de l&apos;éditeur (maquette 03)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.address" datatype="html">
+        <source>Adresse de facturation :</source>
+        <target state="translated">Billing address:</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice-editor.page.html</context>
+          <context context-type="linenumber">61,64</context>
+        </context-group>
+        <note priority="1" from="description">Adresse de facturation du patient (maquette 03)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.address.none" datatype="html">
+        <source>non renseignée</source>
+        <target state="translated">not set</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice-editor.page.html</context>
+          <context context-type="linenumber">70,75</context>
+        </context-group>
+        <note priority="1" from="description">Adresse de facturation non renseignée (proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.address.edit" datatype="html">
+        <source>Modifier dans la fiche</source>
+        <target state="translated">Edit in the record</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice-editor.page.html</context>
+          <context context-type="linenumber">78,82</context>
+        </context-group>
+        <note priority="1" from="description">Lien vers la fiche patient (maquette 03)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.recipient.toggle" datatype="html">
+        <source>Adresser la facture à une autre personne</source>
+        <target state="translated">Address the invoice to someone else</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice-editor.page.html</context>
+          <context context-type="linenumber">88,92</context>
+        </context-group>
+        <note priority="1" from="description">Interrupteur destinataire tiers (fiche 35)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.recipient.toggleHint" datatype="html">
+        <source>(parent, employeur, organisme)</source>
+        <target state="translated">(parent, employer, organisation)</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice-editor.page.html</context>
+          <context context-type="linenumber">96,100</context>
+        </context-group>
+        <note priority="1" from="description">Précision de l&apos;interrupteur destinataire tiers (fiche
+                  35)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.recipient.name" datatype="html">
+        <source>Nom du destinataire</source>
+        <target state="translated">Recipient name</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice-editor.page.html</context>
+          <context context-type="linenumber">110,113</context>
+        </context-group>
+        <note priority="1" from="description">Champ nom du destinataire (maquette 03)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.recipient.address" datatype="html">
+        <source>Adresse du destinataire</source>
+        <target state="translated">Recipient address</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice-editor.page.html</context>
+          <context context-type="linenumber">142,145</context>
+        </context-group>
+        <note priority="1" from="description">Champ adresse du destinataire (maquette
+                        03)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.section.lines" datatype="html">
+        <source>Prestations</source>
+        <target state="translated">Services</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice-editor.page.html</context>
+          <context context-type="linenumber">166,169</context>
+        </context-group>
+        <note priority="1" from="description">Rubrique prestations de l&apos;éditeur (maquette 03)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.col.date" datatype="html">
+        <source> Date </source>
+        <target state="translated"> Date </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice-editor.page.html</context>
+          <context context-type="linenumber">180,183</context>
+        </context-group>
+        <note priority="1" from="description">Colonne date des lignes (maquette 03)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.col.label" datatype="html">
+        <source> Désignation </source>
+        <target state="translated"> Description </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice-editor.page.html</context>
+          <context context-type="linenumber">186,189</context>
+        </context-group>
+        <note priority="1" from="description">Colonne désignation des lignes (maquette 03)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.col.quantity" datatype="html">
+        <source> Qté </source>
+        <target state="translated"> Qty </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice-editor.page.html</context>
+          <context context-type="linenumber">193,196</context>
+        </context-group>
+        <note priority="1" from="description">Colonne quantité des lignes (maquette 03)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.col.unitPrice" datatype="html">
+        <source> Prix unitaire </source>
+        <target state="translated"> Unit price </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice-editor.page.html</context>
+          <context context-type="linenumber">201,204</context>
+        </context-group>
+        <note priority="1" from="description">Colonne prix unitaire des lignes (maquette 03)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.col.amount" datatype="html">
+        <source> Montant </source>
+        <target state="translated"> Amount </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice-editor.page.html</context>
+          <context context-type="linenumber">208,210</context>
+        </context-group>
+        <note priority="1" from="description">Colonne montant des lignes (maquette 03)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.col.remove" datatype="html">
+        <source>Retirer</source>
+        <target state="translated">Remove</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice-editor.page.html</context>
+          <context context-type="linenumber">214,218</context>
+        </context-group>
+        <note priority="1" from="description">Colonne des boutons retirer (lecteur d&apos;écran)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.line.removeInvoiced" datatype="html">
+        <source> Retirer la ligne </source>
+        <target state="translated"> Remove the line </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice-editor.page.html</context>
+          <context context-type="linenumber">358,362</context>
+        </context-group>
+        <note priority="1" from="description">Action d&apos;une ligne de séance déjà facturée (fiche
+                                35)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.total" datatype="html">
+        <source> Total </source>
+        <target state="translated"> Total </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice-editor.page.html</context>
+          <context context-type="linenumber">373,375</context>
+        </context-group>
+        <note priority="1" from="description">Ligne total des prestations (maquette 03)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.addSession" datatype="html">
+        <source>Ajouter une séance</source>
+        <target state="translated">Add a session</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice-editor.page.html</context>
+          <context context-type="linenumber">403,406</context>
+        </context-group>
+        <note priority="1" from="description">Lien ajouter une séance (maquette 03)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.addFree" datatype="html">
+        <source>Ligne libre</source>
+        <target state="translated">Free line</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice-editor.page.html</context>
+          <context context-type="linenumber">411,414</context>
+        </context-group>
+        <note priority="1" from="description">Lien ajouter une ligne libre (maquette 03)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.addDiscount" datatype="html">
+        <source>Remise</source>
+        <target state="translated">Discount</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice-editor.page.html</context>
+          <context context-type="linenumber">419,422</context>
+        </context-group>
+        <note priority="1" from="description">Lien ajouter une remise (maquette 03)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.hint.discount" datatype="html">
+        <source> Remise : un montant déduit du total, saisi comme un prix unitaire négatif. </source>
+        <target state="translated"> Discount: an amount taken off the total, entered as a negative unit price. </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice-editor.page.html</context>
+          <context context-type="linenumber">441,446</context>
+        </context-group>
+        <note priority="1" from="description">Aide d&apos;une ligne de remise (maquette 03)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.section.dates" datatype="html">
+        <source> Date et règlement </source>
+        <target state="translated"> Date and payment </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice-editor.page.html</context>
+          <context context-type="linenumber">453,457</context>
+        </context-group>
+        <note priority="1" from="description">Rubrique date et règlement de l&apos;éditeur (maquette 03)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.issueDate" datatype="html">
+        <source>Date de la facture</source>
+        <target state="translated">Invoice date</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice-editor.page.html</context>
+          <context context-type="linenumber">461,464</context>
+        </context-group>
+        <note priority="1" from="description">Champ date de la facture (maquette 03)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.dueTerm" datatype="html">
+        <source>Échéance</source>
+        <target state="translated">Due</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice-editor.page.html</context>
+          <context context-type="linenumber">481,483</context>
+        </context-group>
+        <note priority="1" from="description">Champ échéance de la facture (maquette 03)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.dueOn" datatype="html">
+        <source>Date d&apos;échéance</source>
+        <target state="translated">Due date</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice-editor.page.html</context>
+          <context context-type="linenumber">496,499</context>
+        </context-group>
+        <note priority="1" from="description">Champ date d&apos;échéance choisie (proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.paid" datatype="html">
+        <source>Déjà réglée</source>
+        <target state="translated">Already paid</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice-editor.page.html</context>
+          <context context-type="linenumber">516,519</context>
+        </context-group>
+        <note priority="1" from="description">Case déjà réglée (fiche 35)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.paid.hint" datatype="html">
+        <source>· le patient a payé en séance</source>
+        <target state="translated">· the patient paid during the session</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice-editor.page.html</context>
+          <context context-type="linenumber">520,524</context>
+        </context-group>
+        <note priority="1" from="description">Précision de la case déjà réglée (fiche 35)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.paid.mode" datatype="html">
+        <source>Mode de paiement</source>
+        <target state="translated">Payment method</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice-editor.page.html</context>
+          <context context-type="linenumber">537,541</context>
+        </context-group>
+        <note priority="1" from="description">Champ mode de paiement de déjà réglée (maquette
+                          03)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.paid.receivedOn" datatype="html">
+        <source>Reçu le</source>
+        <target state="translated">Received on</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice-editor.page.html</context>
+          <context context-type="linenumber">561,564</context>
+        </context-group>
+        <note priority="1" from="description">Champ reçu le de déjà réglée (maquette 03)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.paid.reference" datatype="html">
+        <source>Référence (facultatif)</source>
+        <target state="translated">Reference (optional)</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice-editor.page.html</context>
+          <context context-type="linenumber">587,591</context>
+        </context-group>
+        <note priority="1" from="description">Champ référence de déjà réglée (maquette 03,
+                          proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.paid.on" datatype="html">
+        <source> La facture sera émise acquittée. </source>
+        <target state="translated"> The invoice will be issued as paid. </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice-editor.page.html</context>
+          <context context-type="linenumber">611,615</context>
+        </context-group>
+        <note priority="1" from="description">Aide de la case déjà réglée cochée (maquette 03)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.paid.off" datatype="html">
+        <source> Cochée : mode et date du paiement s&apos;ajoutent ici, et la facture est émise acquittée. </source>
+        <target state="translated"> When ticked: payment method and date are added here, and the invoice is issued as paid. </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice-editor.page.html</context>
+          <context context-type="linenumber">618,622</context>
+        </context-group>
+        <note priority="1" from="description">Aide de la case déjà réglée (maquette 03)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.section.note" datatype="html">
+        <source>Mention au bas de la facture</source>
+        <target state="translated">Note at the bottom of the invoice</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice-editor.page.html</context>
+          <context context-type="linenumber">628,632</context>
+        </context-group>
+        <note priority="1" from="description">Rubrique mention de l&apos;éditeur (maquette 03)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.section.noteOptional" datatype="html">
+        <source>facultatif</source>
+        <target state="translated">optional</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice-editor.page.html</context>
+          <context context-type="linenumber">635,640</context>
+        </context-group>
+        <note priority="1" from="description">Précision facultatif de la mention (maquette
+                03)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.note.placeholder" datatype="html">
+        <source>Par exemple : facture établie pour remboursement par votre mutuelle.</source>
+        <target state="translated">For example: invoice issued for reimbursement by your health insurance.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice-editor.page.html</context>
+          <context context-type="linenumber">652,655</context>
+        </context-group>
+        <note priority="1" from="description">Exemple de mention au bas de la facture (maquette
+                03)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.noClinical" datatype="html">
+        <source> Rien de clinique n&apos;est repris sur la facture : seules la date et la désignation de la prestation y figurent. </source>
+        <target state="translated"> Nothing clinical appears on the invoice: only the date and the description of the service. </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice-editor.page.html</context>
+          <context context-type="linenumber">671,676</context>
+        </context-group>
+        <note priority="1" from="description">Encart de l&apos;éditeur, rien de clinique (fiche 35)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.preview.toggle" datatype="html">
+        <source> Voir l&apos;aperçu </source>
+        <target state="translated"> Show the preview </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice-editor.page.html</context>
+          <context context-type="linenumber">694,699</context>
+        </context-group>
+        <note priority="1" from="description">Bouton qui déplie l&apos;aperçu sous 900 px (maquette 03)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.lines.one" datatype="html">
+        <source>1 ligne</source>
+        <target state="translated">1 line</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice-editor.page.ts</context>
+          <context context-type="linenumber">306</context>
+        </context-group>
+        <note priority="1" from="description">Nombre de lignes de la facture, une (maquette 03)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.lines.many" datatype="html">
+        <source><x id="count" equiv-text="n"/> lignes</source>
+        <target state="translated"><x id="count" equiv-text="n"/> lines</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice-editor.page.ts</context>
+          <context context-type="linenumber">307</context>
+        </context-group>
+        <note priority="1" from="description">Nombre de lignes de la facture (maquette 03)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.hint.one" datatype="html">
+        <source>La ligne vient de la séance du <x id="day" equiv-text="day"/>. Retirer une ligne renvoie la séance dans « À facturer ».</source>
+        <target state="translated">The line comes from the session of <x id="day" equiv-text="day"/>. Removing a line sends the session back to “To invoice”.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice-editor.page.ts</context>
+          <context context-type="linenumber">325</context>
+        </context-group>
+        <note priority="1" from="description">Aide sous les lignes, une ligne de séance (maquette 03)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.hint.two" datatype="html">
+        <source>Les deux lignes viennent des séances du <x id="first" equiv-text="first"/> et du <x id="second" equiv-text="last"/>. Retirer une ligne renvoie la séance dans « À facturer ».</source>
+        <target state="translated">The two lines come from the sessions of <x id="first" equiv-text="first"/> and <x id="second" equiv-text="last"/>. Removing a line sends the session back to “To invoice”.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice-editor.page.ts</context>
+          <context context-type="linenumber">334</context>
+        </context-group>
+        <note priority="1" from="description">Aide sous les lignes, deux lignes de séance (maquette 03)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.hint.many" datatype="html">
+        <source>Les <x id="count" equiv-text="count"/> lignes viennent des séances du <x id="first" equiv-text="first"/> au <x id="last" equiv-text="last"/>. Retirer une ligne renvoie la séance dans « À facturer ».</source>
+        <target state="translated">The <x id="count" equiv-text="count"/> lines come from the sessions of <x id="first" equiv-text="first"/> to <x id="last" equiv-text="last"/>. Removing a line sends the session back to “To invoice”.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice-editor.page.ts</context>
+          <context context-type="linenumber">337</context>
+        </context-group>
+        <note priority="1" from="description">Aide sous les lignes, plusieurs lignes de séance (maquette 03)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.saved" datatype="html">
+        <source>Enregistré à <x id="time" equiv-text="time"/></source>
+        <target state="translated">Saved at <x id="time" equiv-text="time"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice-editor.page.ts</context>
+          <context context-type="linenumber">344</context>
+        </context-group>
+        <note priority="1" from="description">État de l&apos;enregistrement automatique (maquette 03)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.preview.caption" datatype="html">
+        <source>Aperçu. Le numéro est attribué à l&apos;émission.</source>
+        <target state="translated">Preview. The number is assigned when the invoice is issued.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice-editor.page.ts</context>
+          <context context-type="linenumber">361</context>
+        </context-group>
+        <note priority="1" from="description">Légende de l&apos;aperçu de la feuille (maquette 03)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.patient.label" datatype="html">
+        <source>Patient</source>
+        <target state="translated">Patient</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice-editor.page.ts</context>
+          <context context-type="linenumber">362</context>
+        </context-group>
+        <note priority="1" from="description">Champ patient de l&apos;éditeur de facture</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.preview.region" datatype="html">
+        <source>Aperçu de la facture</source>
+        <target state="translated">Invoice preview</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice-editor.page.ts</context>
+          <context context-type="linenumber">363</context>
+        </context-group>
+        <note priority="1" from="description">Région de l&apos;aperçu de la feuille (fiche 35, Accessibilité)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.missing.action" datatype="html">
+        <source>Compléter les réglages</source>
+        <target state="translated">Complete the settings</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice-editor.page.ts</context>
+          <context context-type="linenumber">364</context>
+        </context-group>
+        <note priority="1" from="description">Lien du bandeau de l&apos;éditeur vers les réglages (maquette 03)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.notFound" datatype="html">
+        <source>Ce brouillon n&apos;existe plus</source>
+        <target state="translated">This draft no longer exists</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice-editor.page.ts</context>
+          <context context-type="linenumber">365</context>
+        </context-group>
+        <note priority="1" from="description">Brouillon introuvable (fiche 35)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.error.title" datatype="html">
+        <source>Le brouillon n&apos;a pas pu être chargé</source>
+        <target state="translated">The draft could not be loaded</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice-editor.page.ts</context>
+          <context context-type="linenumber">366</context>
+        </context-group>
+        <note priority="1" from="description">Erreur de chargement du brouillon</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.error.message" datatype="html">
+        <source>Vérifiez votre connexion, puis réessayez.</source>
+        <target state="translated">Check your connection, then try again.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice-editor.page.ts</context>
+          <context context-type="linenumber">367</context>
+        </context-group>
+        <note priority="1" from="description">Phrase de l&apos;erreur de chargement du brouillon</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.notFound.back" datatype="html">
+        <source>Retour aux factures</source>
+        <target state="translated">Back to invoices</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice-editor.page.ts</context>
+          <context context-type="linenumber">376</context>
+        </context-group>
+        <note priority="1" from="description">Action du brouillon introuvable</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.line.date" datatype="html">
+        <source>Date, ligne <x id="n" equiv-text="n"/></source>
+        <target state="translated">Date, line <x id="n" equiv-text="n"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice-editor.page.ts</context>
+          <context context-type="linenumber">762</context>
+        </context-group>
+        <note priority="1" from="description">Nom accessible du champ date d&apos;une ligne (fiche 35)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.line.label" datatype="html">
+        <source>Désignation, ligne <x id="n" equiv-text="n"/></source>
+        <target state="translated">Description, line <x id="n" equiv-text="n"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice-editor.page.ts</context>
+          <context context-type="linenumber">764</context>
+        </context-group>
+        <note priority="1" from="description">Nom accessible de la désignation d&apos;une ligne (fiche 35)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.line.quantity" datatype="html">
+        <source>Quantité, ligne <x id="n" equiv-text="n"/></source>
+        <target state="translated">Quantity, line <x id="n" equiv-text="n"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice-editor.page.ts</context>
+          <context context-type="linenumber">766</context>
+        </context-group>
+        <note priority="1" from="description">Nom accessible de la quantité d&apos;une ligne (fiche 35)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.line.unitPrice" datatype="html">
+        <source>Prix unitaire, ligne <x id="n" equiv-text="n"/></source>
+        <target state="translated">Unit price, line <x id="n" equiv-text="n"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice-editor.page.ts</context>
+          <context context-type="linenumber">768</context>
+        </context-group>
+        <note priority="1" from="description">Nom accessible du prix unitaire d&apos;une ligne (fiche 35)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.line.remove" datatype="html">
+        <source>Retirer la ligne <x id="n" equiv-text="n"/></source>
+        <target state="translated">Remove line <x id="n" equiv-text="n"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice-editor.page.ts</context>
+          <context context-type="linenumber">770</context>
+        </context-group>
+        <note priority="1" from="description">Nom accessible du bouton retirer une ligne (fiche 35)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.alreadyIssued" datatype="html">
+        <source>Ce brouillon a déjà été émis.</source>
+        <target state="translated">This draft has already been issued.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice-editor.page.ts</context>
+          <context context-type="linenumber">889</context>
+        </context-group>
+        <note priority="1" from="description">Toast quand le brouillon a été émis ailleurs (409 INVOICE_ISSUED)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.delete.title" datatype="html">
+        <source>Supprimer le brouillon ?</source>
+        <target state="translated">Delete the draft?</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice-editor.page.ts</context>
+          <context context-type="linenumber">963</context>
+        </context-group>
+        <note priority="1" from="description">Titre de la confirmation de suppression du brouillon (éditeur)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.delete.text" datatype="html">
+        <source>Le brouillon sera supprimé. Ses séances reviennent dans « À facturer ».</source>
+        <target state="translated">The draft will be deleted. Its sessions go back to “To invoice”.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice-editor.page.ts</context>
+          <context context-type="linenumber">964</context>
+        </context-group>
+        <note priority="1" from="description">Description de la suppression du brouillon depuis l&apos;éditeur</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.delete.confirm" datatype="html">
+        <source>Supprimer</source>
+        <target state="translated">Delete</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice-editor.page.ts</context>
+          <context context-type="linenumber">965</context>
+        </context-group>
+        <note priority="1" from="description">Bouton de confirmation de la suppression du brouillon (éditeur)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.delete.failed" datatype="html">
+        <source>Le brouillon n&apos;a pas pu être supprimé. Réessayez.</source>
+        <target state="translated">The draft could not be deleted. Try again.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice-editor.page.ts</context>
+          <context context-type="linenumber">979</context>
+        </context-group>
+        <note priority="1" from="description">Toast, suppression du brouillon refusée</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.pdfFailed" datatype="html">
+        <source>Le PDF n&apos;a pas pu être téléchargé. Réessayez.</source>
+        <target state="translated">The PDF could not be downloaded. Try again.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice-editor.page.ts</context>
+          <context context-type="linenumber">991</context>
+        </context-group>
+        <note priority="1" from="description">Toast, aperçu PDF du brouillon non téléchargé</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.sendFailed" datatype="html">
+        <source>La facture <x id="number" equiv-text="number"/> est émise, mais l&apos;e-mail n&apos;a pas pu être envoyé. Renvoyez-le depuis la facture.</source>
+        <target state="translated">Invoice <x id="number" equiv-text="number"/> is issued, but the email could not be sent. Send it again from the invoice.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice-editor.page.ts</context>
+          <context context-type="linenumber">1070</context>
+        </context-group>
+        <note priority="1" from="description">Toast, facture émise mais e-mail non envoyé</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.issued" datatype="html">
+        <source>Facture <x id="number" equiv-text="number"/> émise</source>
+        <target state="translated">Invoice <x id="number" equiv-text="number"/> issued</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice-editor.page.ts</context>
+          <context context-type="linenumber">1075</context>
+        </context-group>
+        <note priority="1" from="description">Toast après l&apos;émission d&apos;une facture (fiche 35)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.unsaved" datatype="html">
+        <source>Non enregistré</source>
+        <target state="translated">Not saved</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/editor/editor-bar.component.html</context>
+          <context context-type="linenumber">23,29</context>
+        </context-group>
+        <note priority="1" from="description">État de l&apos;enregistrement automatique en échec (maquette 03)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.delete" datatype="html">
+        <source> Supprimer le brouillon </source>
+        <target state="translated"> Delete the draft </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/editor/editor-bar.component.html</context>
+          <context context-type="linenumber">50,55</context>
+        </context-group>
+        <note priority="1" from="description">Bouton supprimer le brouillon (maquette 03)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.pdf" datatype="html">
+        <source>Aperçu PDF</source>
+        <target state="translated">PDF preview</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/editor/editor-bar.component.html</context>
+          <context context-type="linenumber">63,68</context>
+        </context-group>
+        <note priority="1" from="description">Bouton aperçu PDF du brouillon (maquette 03)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.issue" datatype="html">
+        <source> Émettre la facture </source>
+        <target state="translated"> Issue the invoice </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/editor/editor-bar.component.html</context>
+          <context context-type="linenumber">72,76</context>
+        </context-group>
+        <note priority="1" from="description">Bouton émettre la facture (maquette 03)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.dueTerm.date" datatype="html">
+        <source>Date choisie</source>
+        <target state="translated">Chosen date</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/editor/editor-labels.ts</context>
+          <context context-type="linenumber">13</context>
+        </context-group>
+        <note priority="1" from="description">Échéance d&apos;une facture à une date choisie (fiche 35)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.mode.other" datatype="html">
+        <source>Autre</source>
+        <target state="translated">Other</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/editor/editor-labels.ts</context>
+          <context context-type="linenumber">19</context>
+        </context-group>
+        <note priority="1" from="description">Mode de paiement autre (Déjà réglée, éditeur de facture)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.error.patient" datatype="html">
+        <source>Choisissez le patient à qui adresser la facture.</source>
+        <target state="translated">Choose the patient to address the invoice to.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/editor/editor-labels.ts</context>
+          <context context-type="linenumber">23</context>
+        </context-group>
+        <note priority="1" from="description">Erreur sous le patient, aucun patient choisi (maquette 03)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.error.price" datatype="html">
+        <source>Indiquez un prix supérieur à zéro, ou retirez la ligne.</source>
+        <target state="translated">Enter a price above zero, or remove the line.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/editor/editor-labels.ts</context>
+          <context context-type="linenumber">24</context>
+        </context-group>
+        <note priority="1" from="description">Erreur sous un prix unitaire nul ou négatif hors remise (maquette 03)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.error.priceFormat" datatype="html">
+        <source>Indiquez un montant, par exemple 60,00.</source>
+        <target state="translated">Enter an amount, for example 60.00.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/editor/editor-labels.ts</context>
+          <context context-type="linenumber">25</context>
+        </context-group>
+        <note priority="1" from="description">Erreur sous un prix unitaire illisible</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.error.quantity" datatype="html">
+        <source>Indiquez une quantité de 1 à 999.</source>
+        <target state="translated">Enter a quantity from 1 to 999.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/editor/editor-labels.ts</context>
+          <context context-type="linenumber">26</context>
+        </context-group>
+        <note priority="1" from="description">Erreur sous une quantité hors de 1 à 999</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.error.label" datatype="html">
+        <source>Indiquez une désignation.</source>
+        <target state="translated">Enter a description.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/editor/editor-labels.ts</context>
+          <context context-type="linenumber">27</context>
+        </context-group>
+        <note priority="1" from="description">Erreur sous une désignation vide</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.error.noLine" datatype="html">
+        <source>Ajoutez au moins une ligne à la facture.</source>
+        <target state="translated">Add at least one line to the invoice.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/editor/editor-labels.ts</context>
+          <context context-type="linenumber">28</context>
+        </context-group>
+        <note priority="1" from="description">Erreur sous les prestations, facture sans ligne</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.error.empty" datatype="html">
+        <source>La facture doit avoir au moins une ligne et un total supérieur à zéro.</source>
+        <target state="translated">The invoice needs at least one line and a total above zero.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/editor/editor-labels.ts</context>
+          <context context-type="linenumber">29</context>
+        </context-group>
+        <note priority="1" from="description">Erreur sous les prestations, sous-total nul ou négatif (422 EMPTY_INVOICE)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.error.sessionInvoiced" datatype="html">
+        <source>Cette séance est déjà dans une autre facture.</source>
+        <target state="translated">This session is already in another invoice.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/editor/editor-labels.ts</context>
+          <context context-type="linenumber">30</context>
+        </context-group>
+        <note priority="1" from="description">Erreur d&apos;une ligne de séance déjà facturée ailleurs (409 SESSION_ALREADY_INVOICED)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.error.patientArchived" datatype="html">
+        <source>Ce patient est archivé : aucune nouvelle facture ne peut être préparée pour lui.</source>
+        <target state="translated">This patient is archived: no new invoice can be prepared for them.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/editor/editor-labels.ts</context>
+          <context context-type="linenumber">31</context>
+        </context-group>
+        <note priority="1" from="description">Erreur sous le patient, patient archivé (409 PATIENT_ARCHIVED)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.error.patientUnavailable" datatype="html">
+        <source>Ce patient n&apos;est plus accessible : choisissez-en un autre.</source>
+        <target state="translated">This patient is no longer accessible: choose another one.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/editor/editor-labels.ts</context>
+          <context context-type="linenumber">32</context>
+        </context-group>
+        <note priority="1" from="description">Erreur sous le patient, patient inaccessible (404 PATIENT_NOT_FOUND)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.error.date" datatype="html">
+        <source>Date invalide.</source>
+        <target state="translated">Invalid date.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/editor/editor-labels.ts</context>
+          <context context-type="linenumber">33</context>
+        </context-group>
+        <note priority="1" from="description">Erreur sous une date illisible de ligne</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.error.failed" datatype="html">
+        <source>L&apos;opération n&apos;a pas abouti. Réessayez.</source>
+        <target state="translated">The operation did not go through. Try again.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/editor/editor-labels.ts</context>
+          <context context-type="linenumber">34</context>
+        </context-group>
+        <note priority="1" from="description">Erreur générique d&apos;une écriture de l&apos;éditeur</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.missing.siret" datatype="html">
+        <source>votre numéro SIRET</source>
+        <target state="translated">your SIRET number</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/editor/editor-labels.ts</context>
+          <context context-type="linenumber">39</context>
+        </context-group>
+        <note priority="1" from="description">Réglage manquant nommé par le bandeau de l&apos;éditeur</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.missing.address" datatype="html">
+        <source>l&apos;adresse de votre cabinet</source>
+        <target state="translated">your practice address</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/editor/editor-labels.ts</context>
+          <context context-type="linenumber">40</context>
+        </context-group>
+        <note priority="1" from="description">Réglage manquant nommé par le bandeau de l&apos;éditeur</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.missing.service" datatype="html">
+        <source>le tarif d&apos;une séance</source>
+        <target state="translated">a session rate</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/editor/editor-labels.ts</context>
+          <context context-type="linenumber">41</context>
+        </context-group>
+        <note priority="1" from="description">Réglage manquant nommé par le bandeau de l&apos;éditeur</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.missing.siretOnly" datatype="html">
+        <source>Votre numéro SIRET manque. Une facture ne peut pas être émise sans lui. Le brouillon est conservé.</source>
+        <target state="translated">Your SIRET number is missing. An invoice cannot be issued without it. The draft is kept.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/editor/editor-labels.ts</context>
+          <context context-type="linenumber">47</context>
+        </context-group>
+        <note priority="1" from="description">Bandeau de l&apos;éditeur, SIRET manquant (maquette 03)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.missing.some" datatype="html">
+        <source>Il manque <x id="names" equiv-text="names"/> dans vos réglages. Une facture ne peut pas être émise sans cela. Le brouillon est conservé.</source>
+        <target state="translated">Your settings are missing <x id="names" equiv-text="names"/>. An invoice cannot be issued without them. The draft is kept.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/editor/editor-labels.ts</context>
+          <context context-type="linenumber">50</context>
+        </context-group>
+        <note priority="1" from="description">Bandeau de l&apos;éditeur, réglages manquants (proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.issue.title" datatype="html">
+        <source> Émettre la facture ? </source>
+        <target state="translated"> Issue the invoice? </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/editor/issue-dialog.component.html</context>
+          <context context-type="linenumber">6,8</context>
+        </context-group>
+        <note priority="1" from="description">Titre du dialogue d&apos;émission d&apos;une facture (maquette 03)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.issue.changed" datatype="html">
+        <source> Une autre facture vient d&apos;être émise : celle-ci recevra le numéro suivant. </source>
+        <target state="translated"> Another invoice has just been issued: this one will get the next number. </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/editor/issue-dialog.component.html</context>
+          <context context-type="linenumber">22,27</context>
+        </context-group>
+        <note priority="1" from="description">Phrase du dialogue d&apos;émission après 409 INVOICE_NUMBER_CHANGED</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.issue.sentence" datatype="html">
+        <source> Elle recevra le numéro <x id="START_TAG_SPAN" ctype="x-span" equiv-text="&lt;span class=&quot;mono strong issue-number&quot; dir=&quot;ltr&quot;&gt;"/><x id="INTERPOLATION" equiv-text="{{ number() }}"/><x id="CLOSE_TAG_SPAN" ctype="x-span" equiv-text="&lt;/span
+    &gt;"/>, à la date du <x id="INTERPOLATION_1" equiv-text="{{ data.date }}"/>, pour <x id="START_BOLD_TEXT" ctype="x-b" equiv-text="&lt;b dir=&quot;ltr&quot;&gt;"/><x id="INTERPOLATION_2" equiv-text="{{ data.total }}"/><x id="CLOSE_BOLD_TEXT" ctype="x-b" equiv-text="&lt;/b&gt;"/> au nom de <x id="START_TAG_BDI" ctype="x-bdi" equiv-text="&lt;bdi&gt;"/><x id="INTERPOLATION_3" equiv-text="{{ data.recipient }}"/><x id="CLOSE_TAG_BDI" ctype="x-bdi" equiv-text="&lt;/bdi
+    &gt;"/>. </source>
+        <target state="translated"> It will get number <x id="START_TAG_SPAN" ctype="x-span" equiv-text="&lt;span class=&quot;mono strong issue-number&quot; dir=&quot;ltr&quot;&gt;"/><x id="INTERPOLATION" equiv-text="{{ number() }}"/><x id="CLOSE_TAG_SPAN" ctype="x-span" equiv-text="&lt;/span
+    &gt;"/>, dated <x id="INTERPOLATION_1" equiv-text="{{ data.date }}"/>, for <x id="START_BOLD_TEXT" ctype="x-b" equiv-text="&lt;b dir=&quot;ltr&quot;&gt;"/><x id="INTERPOLATION_2" equiv-text="{{ data.total }}"/><x id="CLOSE_BOLD_TEXT" ctype="x-b" equiv-text="&lt;/b&gt;"/> in the name of <x id="START_TAG_BDI" ctype="x-bdi" equiv-text="&lt;bdi&gt;"/><x id="INTERPOLATION_3" equiv-text="{{ data.recipient }}"/><x id="CLOSE_TAG_BDI" ctype="x-bdi" equiv-text="&lt;/bdi
+    &gt;"/>. </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/editor/issue-dialog.component.html</context>
+          <context context-type="linenumber">29,34</context>
+        </context-group>
+        <note priority="1" from="description">Phrase du dialogue d&apos;émission (maquette 03)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.issue.warning" datatype="html">
+        <source> Une facture émise ne peut plus être modifiée ni supprimée. Pour la corriger, vous créerez un avoir. </source>
+        <target state="translated"> An issued invoice can no longer be changed or deleted. To correct it, you will create a credit note. </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/editor/issue-dialog.component.html</context>
+          <context context-type="linenumber">40,46</context>
+        </context-group>
+        <note priority="1" from="description">Avertissement du dialogue d&apos;émission (fiche 35)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.issue.cancel" datatype="html">
+        <source> Annuler </source>
+        <target state="translated"> Cancel </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/editor/issue-dialog.component.html</context>
+          <context context-type="linenumber">62,67</context>
+        </context-group>
+        <note priority="1" from="description">Bouton annuler du dialogue d&apos;émission</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.issue.confirm" datatype="html">
+        <source> Émettre </source>
+        <target state="translated"> Issue </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/editor/issue-dialog.component.html</context>
+          <context context-type="linenumber">71,74</context>
+        </context-group>
+        <note priority="1" from="description">Bouton émettre du dialogue d&apos;émission</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.issue.close" datatype="html">
+        <source>Fermer</source>
+        <target state="translated">Close</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/editor/issue-dialog.component.ts</context>
+          <context context-type="linenumber">56</context>
+        </context-group>
+        <note priority="1" from="description">Croix de fermeture du dialogue d&apos;émission</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.issue.send" datatype="html">
+        <source>Envoyer aussi par e-mail à <x id="email" equiv-text="this.data.email ?? &apos;&apos;"/></source>
+        <target state="translated">Also send by email to <x id="email" equiv-text="this.data.email ?? &apos;&apos;"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/editor/issue-dialog.component.ts</context>
+          <context context-type="linenumber">59</context>
+        </context-group>
+        <note priority="1" from="description">Case du dialogue d&apos;émission (maquette 03)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.patient.placeholder" datatype="html">
+        <source>Choisir un patient</source>
+        <target state="translated">Choose a patient</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/editor/patient-field.component.ts</context>
+          <context context-type="linenumber">54</context>
+        </context-group>
+        <note priority="1" from="description">Champ patient vide de l&apos;éditeur de facture (maquette 03)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.patient.searching" datatype="html">
+        <source>Recherche…</source>
+        <target state="translated">Searching…</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/editor/patient-field.component.ts</context>
+          <context context-type="linenumber">55</context>
+        </context-group>
+        <note priority="1" from="description">Recherche de patient en cours (éditeur de facture)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.patient.failed" datatype="html">
+        <source>La recherche n&apos;a pas abouti. Réessayez.</source>
+        <target state="translated">The search did not go through. Try again.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/editor/patient-field.component.ts</context>
+          <context context-type="linenumber">56</context>
+        </context-group>
+        <note priority="1" from="description">Recherche de patient en erreur (éditeur de facture)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.patient.none" datatype="html">
+        <source>Aucun patient actif ne correspond.</source>
+        <target state="translated">No active patient matches.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/editor/patient-field.component.ts</context>
+          <context context-type="linenumber">57</context>
+        </context-group>
+        <note priority="1" from="description">Recherche de patient sans résultat (éditeur de facture)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.sessions.title" datatype="html">
+        <source>Séances non facturées</source>
+        <target state="translated">Sessions not invoiced</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/editor/session-list.component.ts</context>
+          <context context-type="linenumber">58</context>
+        </context-group>
+        <note priority="1" from="description">Titre de la liste des séances non facturées (maquette 03)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.sessions.label" datatype="html">
+        <source>Séances non facturées de <x id="name" equiv-text="this.patientName()"/></source>
+        <target state="translated">Sessions not invoiced for <x id="name" equiv-text="this.patientName()"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/editor/session-list.component.ts</context>
+          <context context-type="linenumber">61</context>
+        </context-group>
+        <note priority="1" from="description">Nom de la liste des séances non facturées d&apos;un patient</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.sessions.one" datatype="html">
+        <source>1 séance</source>
+        <target state="translated">1 session</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/editor/session-list.component.ts</context>
+          <context context-type="linenumber">66</context>
+        </context-group>
+        <note priority="1" from="description">Nombre de séances non facturées, une</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.sessions.many" datatype="html">
+        <source><x id="count" equiv-text="n"/> séances</source>
+        <target state="translated"><x id="count" equiv-text="n"/> sessions</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/editor/session-list.component.ts</context>
+          <context context-type="linenumber">67</context>
+        </context-group>
+        <note priority="1" from="description">Nombre de séances non facturées</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.sessions.empty" datatype="html">
+        <source>Aucune séance à facturer pour ce patient</source>
+        <target state="translated">No session to invoice for this patient</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/editor/session-list.component.ts</context>
+          <context context-type="linenumber">69</context>
+        </context-group>
+        <note priority="1" from="description">Liste des séances non facturées vide</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.sessions.error" datatype="html">
+        <source>Les séances n&apos;ont pas pu être chargées</source>
+        <target state="translated">The sessions could not be loaded</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/editor/session-list.component.ts</context>
+          <context context-type="linenumber">70</context>
+        </context-group>
+        <note priority="1" from="description">Erreur de la liste des séances non facturées</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.sessions.noService" datatype="html">
+        <source>Séance</source>
+        <target state="translated">Session</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/editor/session-list.component.ts</context>
+          <context context-type="linenumber">108</context>
+        </context-group>
+        <note priority="1" from="description">Séance sans prestation dans la liste des séances non facturées</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.error.receivedOn" datatype="html">
+        <source>Indiquez la date de réception du paiement.</source>
+        <target state="translated">Enter the date the payment was received.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/editor/editor-labels.ts</context>
+          <context context-type="linenumber">33</context>
+        </context-group>
+        <note priority="1" from="description">Erreur sous Reçu le, Déjà réglée cochée sans date (proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.error.sessionNotBillable" datatype="html">
+        <source>Une séance ne peut plus être facturée : le brouillon a été relu.</source>
+        <target state="translated">A session can no longer be invoiced: the draft has been reloaded.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/editor/editor-labels.ts</context>
+          <context context-type="linenumber">34</context>
+        </context-group>
+        <note priority="1" from="description">Erreur sous les prestations, séance devenue non facturable (404 SESSION_NOT_BILLABLE, proposé)</note>
+      </trans-unit>
       <trans-unit id="account.security.pageTitle" datatype="html">
         <source>Compte et sécurité · PsyMate</source>
         <target state="translated">Account and security · PsyMate</target>

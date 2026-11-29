@@ -5,17 +5,17 @@ import { BillingPage } from './pages/billing.page';
 import { billingSettingsLeaveGuard } from './pages/billing-settings.guard';
 import { BillingSettingsPage } from './pages/billing-settings.page';
 import { InvoicesPage } from './pages/invoices.page';
-import { NewInvoicePage } from './pages/new-invoice.page';
+import { InvoiceEditorPage, invoiceEditorMatcher } from './pages/invoice-editor.page';
 import { PaymentsPage } from './pages/payments.page';
 import type { BillingTab } from './ui/billing-header.component';
 
 /**
  * Montées sous /facturation par app.routes.ts (authGuard, statusGuard). Cadre du module (fiche 33) :
  * pleine largeur (`contentWidth: 'full'`, la page pose ses marges) ; l'en-tête de module (BillingPage)
- * coiffe les quatre onglets ; l'éditeur (/facturation/nouvelle, fiche 35) a sa propre barre.
- * Les routes à paramètre (/facturation/brouillons/:id, /facturation/:numero) viendront après les
- * routes fixes, avec leurs écrans (M15-17, M15-18), et avant le repli : d'ici là, un lien de la
- * liste vers un brouillon ou une facture (« Encaisser », menu de ligne) revient à /facturation.
+ * coiffe les quatre onglets ; l'éditeur (/facturation/nouvelle et /facturation/brouillons/:id,
+ * fiche 35) a sa propre barre, sur une seule route pour que la page reste la même quand l'URL
+ * devient celle du brouillon créé. /facturation/:numero (fiche 36, M15-18) viendra après les routes
+ * fixes et avant le repli : d'ici là, un lien vers une facture émise revient à /facturation.
  */
 export const BILLING_ROUTES: Routes = [
   {
@@ -23,8 +23,8 @@ export const BILLING_ROUTES: Routes = [
     data: { contentWidth: 'full' },
     children: [
       {
-        path: 'nouvelle',
-        component: NewInvoicePage,
+        matcher: invoiceEditorMatcher,
+        component: InvoiceEditorPage,
         title: $localize`:Titre d'onglet de l'éditeur d'une nouvelle facture@@billing.pageTitle.new:Nouvelle facture · PsyMate`,
       },
       {

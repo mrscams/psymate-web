@@ -1,0 +1,61 @@
+<div class="mf" data-focus-ring="container" [class.err]="invalid()" [class.off]="disabled()">
+  <label [for]="inputId()">{{ label() }}</label>
+  @if (showsChosen() && chosen()) {
+    <span class="av" aria-hidden="true">{{ badge() }}</span>
+  }
+  <input
+    #field
+    [id]="inputId()"
+    type="text"
+    role="combobox"
+    aria-autocomplete="list"
+    autocomplete="off"
+    dir="auto"
+    [attr.aria-expanded]="listOpen()"
+    [attr.aria-controls]="listboxId"
+    [attr.aria-activedescendant]="activeId()"
+    [attr.aria-invalid]="invalid()"
+    [attr.aria-describedby]="errorId()"
+    [placeholder]="placeholder"
+    [formControl]="text"
+    (input)="onInput()"
+    (keydown)="onKey($event)"
+    (blur)="onBlur()"
+  />
+  <svg class="suffix chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <path d="m6 9 6 6 6-6" />
+  </svg>
+  @if (listOpen()) {
+    @let results = store.results();
+    <ul class="options" role="listbox" [id]="listboxId" [attr.aria-label]="label()">
+      @for (option of results.data ?? []; track option.id; let index = $index) {
+        <li
+          role="option"
+          [id]="listboxId + '-' + index"
+          [attr.aria-selected]="index === activeIndex()"
+          [class.active]="index === activeIndex()"
+          tabindex="-1"
+          (mousedown)="$event.preventDefault()"
+          (click)="choose(option)"
+          (keydown.enter)="choose(option)"
+        >
+          <span dir="auto">{{ option.displayName }}</span>
+        </li>
+      } @empty {
+        <li class="empty" role="option" aria-disabled="true" aria-selected="false">
+          @switch (results.status) {
+            @case ('error') {
+              {{ searchFailed }}
+            }
+            @case ('loaded') {
+              {{ none }}
+            }
+            @default {
+              {{ searching }}
+            }
+          }
+        </li>
+      }
+    </ul>
+  }
+</div>
