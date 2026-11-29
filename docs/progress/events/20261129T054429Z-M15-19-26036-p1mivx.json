@@ -1,0 +1,11 @@
+{
+  "at": "2026-11-29T05:44:29.992Z",
+  "task": "M15-19",
+  "agent": "frontend-feature-dev",
+  "status": "review",
+  "summary": "À facturer : groupes par patient, sélection, lot de brouillons, Facturer, ne pas facturer, tarif d'une séance, vue par date",
+  "next": "M15-20 Paiements",
+  "pr": "https://github.com/mrscams/psymate-web/pull/154",
+  "branch": "claude/m15-19-a-facturer",
+  "checkout": "m15-13-facturation-fiches-maquettes-651414"
+}
