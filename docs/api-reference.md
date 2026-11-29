@@ -1,6 +1,6 @@
 # Référence de l'API PsyMate
 
-Généré depuis le contrat OpenAPI (`PsyMate API`, info.version 0.17.2). 133 chemins, 245 schémas.
+Généré depuis le contrat OpenAPI (`PsyMate API`, info.version 0.17.3). 133 chemins, 245 schémas.
 
 Toutes les routes `/api/**` exigent une session (cookie posé par `POST /api/auth/login`), sauf celles marquées publiques dans leur description (`/api/auth/*`, `/api/public/**`, `/api/me/appeal`, `/api/me/export`). Erreurs : `application/problem+json` avec `code` et `errors[]`.
 
@@ -399,7 +399,7 @@ operationId : `window`
 | --- | --- | --- |
 | 200 | [AgendaWindowDto](#schema-agendawindowdto) (*/*) | Rendez-vous de la fenêtre. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VALIDATION_FAILED avec errors[] {field, code, message} : from ou to REQUIRED (absent) ; to INVALID_VALUE (to ne suit pas from) ; from, to, includeCancelled INVALID_FORMAT (valeur illisible). WINDOW_TOO_LARGE avec errors[0].field = to : la fenêtre dépasse 62 jours. |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
 
@@ -422,7 +422,7 @@ operationId : `freeBusy`
 | --- | --- | --- |
 | 200 | [FreeBusyDto](#schema-freebusydto) (*/*) | Conflits et voisinage du créneau. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VALIDATION_FAILED avec errors[] {field, code, message} : from ou to REQUIRED (absent) ; to INVALID_VALUE (to ne suit pas from) ; tz INVALID_VALUE (fuseau inconnu) ; from, to, excludeAppointmentId INVALID_FORMAT (valeur illisible). WINDOW_TOO_LARGE avec errors[0].field = to : le créneau dépasse 62 jours. |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
 
@@ -438,7 +438,7 @@ operationId : `pendingRequests`
 | --- | --- | --- |
 | 200 | [BookingRequestsDto](#schema-bookingrequestsdto) (*/*) | Demandes en attente, à venir. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
 
 ### `GET /api/patients/{id}/appointments`
@@ -460,7 +460,7 @@ operationId : `ofPatient`
 | 200 | [PatientAppointmentsDto](#schema-patientappointmentsdto) (*/*) | Rendez-vous du patient et défauts. |
 | 400 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | MALFORMED_REQUEST : identifiant du patient qui n'est pas un UUID. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : patient d'un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : patient d'un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_NOT_FOUND : patient inexistant. |
 | 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VALIDATION_FAILED avec errors[] {field, code, message} : limit OUT_OF_RANGE (hors 1 à 100) ; from, limit INVALID_FORMAT (valeur illisible). |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
@@ -775,7 +775,7 @@ operationId : `getTimeline`
 | 200 | [TimelinePageDto](#schema-timelinepagedto) (*/*) | Page de chronologie avec facettes. |
 | 400 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | MALFORMED_REQUEST : identifiant du patient qui n'est pas un UUID. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : patient d'un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : patient d'un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_NOT_FOUND : patient inexistant. |
 | 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VALIDATION_FAILED avec errors[] {field, code, message}, une erreur par paramètre fautif : limit OUT_OF_RANGE (hors 1 à 200) ; from INVALID_TIME (from après to) ; types INVALID_VALUE (type inconnu) ; cursor INVALID_VALUE (curseur illisible) ; from, to, limit, draftsOnly, includePrivate INVALID_FORMAT (valeur illisible). |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
@@ -801,7 +801,7 @@ operationId : `getTimelineSummary`
 | 200 | [TimelineSummaryDto](#schema-timelinesummarydto) (*/*) | Résumé par période. |
 | 400 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | MALFORMED_REQUEST : identifiant du patient qui n'est pas un UUID. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : patient d'un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : patient d'un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_NOT_FOUND : patient inexistant. |
 | 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VALIDATION_FAILED avec errors[] {field, code, message} : granularity INVALID_VALUE (absente, ou hors month et year) ; from INVALID_TIME (from après to) ; from, to, includePrivate INVALID_FORMAT (valeur illisible). |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
@@ -922,7 +922,7 @@ operationId : `getEntry`
 | 200 | [EntryDto](#schema-entrydto) (*/*) | Entrée complète. |
 | 400 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | MALFORMED_REQUEST : identifiant de l'entrée qui n'est pas un UUID. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : l'entrée appartient au dossier d'un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : l'entrée appartient au dossier d'un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | ENTRY_NOT_FOUND : entrée inexistante. |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
 
@@ -945,7 +945,7 @@ Corps (`application/json`) : [PatchEntryRequest](#schema-patchentryrequest)
 | 200 | [EntryDto](#schema-entrydto) (*/*) | Entrée corrigée, version courante à jour. |
 | 400 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | MALFORMED_REQUEST : identifiant de l'entrée qui n'est pas un UUID, ou corps JSON illisible. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : l'entrée appartient au dossier d'un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : l'entrée appartient au dossier d'un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | ENTRY_NOT_FOUND : entrée inexistante. |
 | 409 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | ENTRY_ARCHIVED : l'entrée est archivée, la restaurer d'abord. |
 | 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VALIDATION_FAILED avec errors[] {field, code, message}. Codes : REQUIRED (titre d'un event ou d'une situation, texte d'une note, champ minimal du détail), OUT_OF_RANGE, INVALID_VALUE (status, visibility, occurred.precision), INVALID_FORMAT (date ou UUID illisible), INVALID_TIME (occurred.to avant occurred.from), UNKNOWN_EMOTION (feeling.emotionCode), UNKNOWN_TAG (tags[i]), UNKNOWN_FIELD (authorType ou submissionId envoyé), NOT_SUPPORTED_ON_PATCH (links envoyé), DETAIL_NOT_ALLOWED (détail d'un autre type que l'entrée). Code racine INVALID_TIME, errors[0].field = occurred : période sans libellé ou sans fin, phase de vie inconnue ou patient sans date de naissance. |
@@ -968,7 +968,7 @@ operationId : `archiveEntry`
 | 204 | — | Entrée archivée (ou déjà archivée). |
 | 400 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | MALFORMED_REQUEST : identifiant de l'entrée qui n'est pas un UUID. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : l'entrée appartient au dossier d'un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : l'entrée appartient au dossier d'un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | ENTRY_NOT_FOUND : entrée inexistante. |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
 
@@ -989,7 +989,7 @@ operationId : `restoreEntry`
 | 200 | [EntryDto](#schema-entrydto) (*/*) | Entrée restaurée (archivedAt null). |
 | 400 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | MALFORMED_REQUEST : identifiant de l'entrée qui n'est pas un UUID. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : l'entrée appartient au dossier d'un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : l'entrée appartient au dossier d'un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | ENTRY_NOT_FOUND : entrée inexistante. |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
 
@@ -1010,7 +1010,7 @@ operationId : `listEntryVersions`
 | 200 | [EntryVersionDto](#schema-entryversiondto)[] (*/*) | Versions de l'entrée, la plus récente en premier. |
 | 400 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | MALFORMED_REQUEST : identifiant de l'entrée qui n'est pas un UUID. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : l'entrée appartient au dossier d'un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : l'entrée appartient au dossier d'un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | ENTRY_NOT_FOUND : entrée inexistante. |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
 
@@ -1033,7 +1033,7 @@ Corps (`application/json`) : [CreateEntryRequest](#schema-createentryrequest)
 | 201 | [EntryDto](#schema-entrydto) (*/*) | Entrée créée ; en-tête Location = /api/entries/{id} de la nouvelle entrée. |
 | 400 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | MALFORMED_REQUEST : identifiant du patient qui n'est pas un UUID, ou corps JSON illisible. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : le patient (ou l'entrée cible d'un lien) appartient à un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : le patient (ou l'entrée cible d'un lien) appartient à un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_NOT_FOUND : patient inexistant. |
 | 409 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | SESSION_ALREADY_OPEN : type session demandé alors qu'une séance est déjà ouverte pour ce patient. |
 | 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VALIDATION_FAILED avec errors[] {field, code, message}, un par champ. Codes : REQUIRED, OUT_OF_RANGE (intensité hors 0 à 10, plus de 20 liens), INVALID_VALUE (session.modality, type, status, visibility, occurred.precision, links[i].direction), INVALID_FORMAT (date ou UUID illisible), INVALID_TIME (occurred.to avant occurred.from), UNKNOWN_EMOTION (feeling.emotionCode), UNKNOWN_TAG (tags[i]), UNKNOWN_FIELD (authorType ou submissionId envoyé), DETAIL_NOT_ALLOWED (feeling, medication ou session d'un autre type), NOT_ALLOWED_ON_CREATE (title, body, tags, links, session.durationMin sur une séance), SESSION_NOT_ALLOWED (sessionId sur une séance). Liens refusés (champ links[i].linkType ou links[i].targetId, allowedLinkTypes = liste de codes de type, ex. ["caused_by","co_occurs"], pour LINK_TYPE_NOT_ALLOWED) : ENTRY_NOT_FOUND, SELF_LINK, DIFFERENT_PATIENT, UNKNOWN_LINK_TYPE, LINK_TYPE_NOT_ALLOWED, LINK_EXISTS, ENTRY_ARCHIVED. Codes portés par le code racine, errors[0].field renseigné : SESSION_REQUIRED et SESSION_INVALID (sessionId), INVALID_TIME (occurred : période sans libellé ou sans fin, phase de vie inconnue ou patient sans date de naissance). |
@@ -1118,7 +1118,7 @@ operationId : `exportPatient`
 | --- | --- | --- |
 | 200 | string (binary) (application/pdf) | Fichier en pièce jointe : text/markdown (md) ou application/pdf (pdf). |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : patient d'un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : patient d'un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_NOT_FOUND : patient inexistant. |
 | 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VALIDATION_FAILED avec errors[] : format INVALID_VALUE (paramètre absent, vide ou différent de md et pdf). La propriété du patient est vérifiée avant le format. |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
@@ -1138,7 +1138,7 @@ operationId : `billingSummary`
 | --- | --- | --- |
 | 200 | [BillingSummaryDto](#schema-billingsummarydto) (*/*) | Les chiffres. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
 
 ### `GET /api/patients/{id}/billing`
@@ -1158,7 +1158,7 @@ operationId : `patientBilling`
 | 200 | [PatientBillingDto](#schema-patientbillingdto) (*/*) | La facturation du patient. |
 | 400 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | MALFORMED_REQUEST : identifiant qui n'est pas un UUID. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_NOT_FOUND : patient inexistant ou d'un autre praticien. |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
 
@@ -1187,7 +1187,7 @@ operationId : `listInvoices`
 | --- | --- | --- |
 | 200 | [InvoicePageDto](#schema-invoicepagedto) (*/*) | Une page de factures. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_NOT_FOUND : patientId inexistant ou d'un autre praticien. |
 | 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VALIDATION_FAILED avec errors[] : status ou kind INVALID_VALUE ; q OUT_OF_RANGE (moins de 2 ou plus de 100 caractères) ; limit OUT_OF_RANGE (1 à 100) ou INVALID_FORMAT ; cursor INVALID_FORMAT ; overdue, from, patientId INVALID_FORMAT. |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
@@ -1207,7 +1207,7 @@ Corps (`application/json`) : [CreateInvoiceRequest](#schema-createinvoicerequest
 | 201 | [InvoiceDto](#schema-invoicedto) (*/*) | Brouillon créé. |
 | 400 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | MALFORMED_REQUEST : identifiant qui n'est pas un UUID, ou corps JSON illisible. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_NOT_FOUND : patient inexistant ou d'un autre praticien. SESSION_NOT_BILLABLE : séance inexistante, ouverte, d'accueil, de contact, d'un autre praticien, ou écartée puis archivée. |
 | 409 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_ARCHIVED : patient archivé, plus de nouveau brouillon (patientId dans le problème). SESSION_ALREADY_INVOICED : séance déjà dans une autre facture, brouillon compris ; sessionEntryId dans le problème. |
 | 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_REQUIRED : une séance demandée n'a aucun tarif (ni montant fixé, ni tarif du patient, ni prestation) ; sessionEntryId dans le problème. VALIDATION_FAILED avec errors[] : patientId REQUIRED ou INVALID_FORMAT ; sessionEntryIds OUT_OF_RANGE (plus de 200) ou INVALID_FORMAT ; sessionEntryIds[i] INVALID_VALUE (doublon, ou séance d'un autre patient) ; lines OUT_OF_RANGE (plus de 100 lignes libres ou de 200 lignes de séance) ; lines[i].label REQUIRED ou OUT_OF_RANGE (200 caractères) ; lines[i].quantity OUT_OF_RANGE (1 à 999) ou INVALID_FORMAT ; lines[i].unitPrice REQUIRED, OUT_OF_RANGE (-10000000 à 10000000) ou INVALID_FORMAT (nombre décimal, chaîne) ; lines[i].serviceId INVALID_VALUE (prestation inconnue, d'un autre praticien, ou archivée et absente des lignes actuelles du brouillon) ; lines[i].sessionEntryId INVALID_VALUE (séance en double, ou d'un autre patient) ; lines[i].occurredOn INVALID_FORMAT ; UNKNOWN_FIELD (champ refusé). |
@@ -1230,7 +1230,7 @@ operationId : `getInvoice`
 | 200 | [InvoiceDto](#schema-invoicedto) (*/*) | La facture. |
 | 400 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | MALFORMED_REQUEST : identifiant qui n'est pas un UUID, ou corps JSON illisible. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | INVOICE_NOT_FOUND : facture inexistante ou d'un autre praticien. |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
 
@@ -1253,7 +1253,7 @@ Corps (`application/json`) : [UpdateInvoiceRequest](#schema-updateinvoicerequest
 | 200 | [InvoiceDto](#schema-invoicedto) (*/*) | Brouillon modifié. |
 | 400 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | MALFORMED_REQUEST : identifiant qui n'est pas un UUID, ou corps JSON illisible. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | INVOICE_NOT_FOUND : facture inexistante ou d'un autre praticien. PATIENT_NOT_FOUND : nouveau patient inexistant ou d'un autre praticien. SESSION_NOT_BILLABLE : séance inexistante, ouverte, d'accueil, de contact, d'un autre praticien, ou écartée puis archivée. |
 | 409 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | INVOICE_ISSUED : la facture est émise, annulée, ou c'est un avoir : elle ne se modifie plus et ne se supprime pas. PATIENT_ARCHIVED : nouveau patient archivé. SESSION_ALREADY_INVOICED : séance déjà dans une autre facture, brouillon compris ; sessionEntryId dans le problème. |
 | 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VALIDATION_FAILED avec errors[] : patientId REQUIRED, INVALID_FORMAT ou INVALID_VALUE (le brouillon garde des lignes de séance) ; recipient.name REQUIRED ou OUT_OF_RANGE ; recipient.addressLines OUT_OF_RANGE ; issueDate REQUIRED ou INVALID_FORMAT ; dueTerm REQUIRED ou INVALID_VALUE ; dueOn REQUIRED (échéance date), OUT_OF_RANGE (avant la date d'émission), INVALID_VALUE (hors échéance date) ou INVALID_FORMAT ; footerNote OUT_OF_RANGE (500 caractères) ; lines REQUIRED (null) ; lines OUT_OF_RANGE (plus de 100 lignes libres ou de 200 lignes de séance) ; lines[i].label REQUIRED ou OUT_OF_RANGE (200 caractères) ; lines[i].quantity OUT_OF_RANGE (1 à 999) ou INVALID_FORMAT ; lines[i].unitPrice REQUIRED, OUT_OF_RANGE (-10000000 à 10000000) ou INVALID_FORMAT (nombre décimal, chaîne) ; lines[i].serviceId INVALID_VALUE (prestation inconnue, d'un autre praticien, ou archivée et absente des lignes actuelles du brouillon) ; lines[i].sessionEntryId INVALID_VALUE (séance en double, ou d'un autre patient) ; lines[i].occurredOn INVALID_FORMAT ; UNKNOWN_FIELD (champ refusé). |
@@ -1276,7 +1276,7 @@ operationId : `deleteInvoice`
 | 204 | — | Brouillon supprimé. |
 | 400 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | MALFORMED_REQUEST : identifiant qui n'est pas un UUID, ou corps JSON illisible. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | INVOICE_NOT_FOUND : facture inexistante ou d'un autre praticien. |
 | 409 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | INVOICE_ISSUED : la facture est émise, annulée, ou c'est un avoir : elle ne se modifie plus et ne se supprime pas. |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
@@ -1300,7 +1300,7 @@ Corps (`application/json`) : [CreateCreditNoteRequest](#schema-createcreditnoter
 | 201 | [InvoiceDto](#schema-invoicedto) (*/*) | Avoir émis. |
 | 400 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | MALFORMED_REQUEST : identifiant qui n'est pas un UUID, ou corps JSON illisible. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | INVOICE_NOT_FOUND : facture inexistante ou d'un autre praticien. |
 | 409 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | INVOICE_NOT_ISSUED : la facture est un brouillon. CREDIT_NOTE_NOT_CREDITABLE : le document est un avoir. INVOICE_VOID : la facture est déjà annulée par un avoir. LINE_ALREADY_CREDITED : une ligne demandée est déjà annulée (lineId dans le problème). CREDIT_NOTE_NUMBER_CHANGED : expectedNumber n'est plus le suivant (nextNumber dans le problème) ; rien n'est émis. |
 | 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VALIDATION_FAILED avec errors[] : scope REQUIRED ou INVALID_VALUE ; lineIds REQUIRED (portée lines sans lineIds), OUT_OF_RANGE (vide, ou plus de 300), INVALID_VALUE (portée full avec des lignes, ou avoir partiel dont le sous-total n'est pas positif ou qui dépasserait le total de la facture) ; lineIds[i] INVALID_VALUE (doublon, ou ligne d'une autre facture), REQUIRED ou INVALID_FORMAT ; reasonCode REQUIRED ou INVALID_VALUE ; reasonText REASON_TEXT_REQUIRED (motif other sans texte) ou OUT_OF_RANGE (300) ; expectedNumber REQUIRED ou OUT_OF_RANGE (30) ; UNKNOWN_FIELD. |
@@ -1324,7 +1324,7 @@ operationId : `duplicateInvoice`
 | 201 | [InvoiceDto](#schema-invoicedto) (*/*) | Brouillon créé. |
 | 400 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | MALFORMED_REQUEST : identifiant qui n'est pas un UUID, ou corps JSON illisible. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | INVOICE_NOT_FOUND : facture inexistante ou d'un autre praticien. |
 | 409 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_ARCHIVED : patient archivé, plus de nouveau brouillon (patientId dans le problème). CREDIT_NOTE_NOT_DUPLICABLE : un avoir ne se duplique pas. |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
@@ -1348,7 +1348,7 @@ Corps (`application/json`) : [IssueInvoiceRequest](#schema-issueinvoicerequest)
 | 200 | [InvoiceDto](#schema-invoicedto) (*/*) | Facture émise. |
 | 400 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | MALFORMED_REQUEST : identifiant qui n'est pas un UUID, ou corps JSON illisible. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | INVOICE_NOT_FOUND : facture inexistante ou d'un autre praticien. |
 | 409 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | INVOICE_NUMBER_CHANGED : expectedNumber n'est plus le suivant (une autre facture vient d'être émise) ; nextNumber dans le problème ; rien n'est émis. INVOICE_ISSUED : la facture est émise, annulée, ou c'est un avoir : elle ne se modifie plus et ne se supprime pas. |
 | 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | BILLING_SETTINGS_INCOMPLETE avec errors[] (siret, addressLines, service ; code REQUIRED) : réglages incomplets, comme missing des réglages. EMPTY_INVOICE : aucune ligne, ou sous-total nul ou négatif. RATE_REQUIRED : une ligne de séance sans prix positif (sessionEntryId dans le problème). VALIDATION_FAILED avec errors[] : expectedNumber REQUIRED ou OUT_OF_RANGE ; issueDate OUT_OF_RANGE (date future) ou INVALID_VALUE (antérieure à la dernière facture émise de la même année) ; recipient.name REQUIRED ; alreadyPaid.mode REQUIRED, INVALID_VALUE ou MODE_NOT_ACCEPTED (absent des modes acceptés, other toujours accepté) ; alreadyPaid.receivedOn REQUIRED, INVALID_FORMAT ou OUT_OF_RANGE (date future) ; alreadyPaid.reference OUT_OF_RANGE ; UNKNOWN_FIELD. |
@@ -1373,7 +1373,7 @@ operationId : `invoicePdf`
 | 200 | string (binary) (application/pdf) | Le PDF, en pièce jointe (Content-Disposition). |
 | 400 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | MALFORMED_REQUEST : identifiant qui n'est pas un UUID, ou corps JSON illisible. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | INVOICE_NOT_FOUND : facture inexistante ou d'un autre praticien. |
 | 409 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | INVOICE_NOT_PAID : variant=receipted sur un brouillon, un avoir, une facture annulée ou pas entièrement réglée. |
 | 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VALIDATION_FAILED avec errors[] : variant INVALID_VALUE. |
@@ -1399,7 +1399,7 @@ Corps (`application/json`) : [SendInvoiceRequest](#schema-sendinvoicerequest)
 | 202 | — | E-mail remis au serveur d'envoi. |
 | 400 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | MALFORMED_REQUEST : identifiant qui n'est pas un UUID, ou corps JSON illisible. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | ACCOUNT_NOT_APPROVED : le dossier professionnel du compte n'est pas validé ; rien n'est envoyé (le PDF reste téléchargeable). EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | ACCOUNT_NOT_APPROVED : le dossier professionnel du compte n'est pas validé ; rien n'est envoyé (le PDF reste téléchargeable). EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | INVOICE_NOT_FOUND : document inexistant ou d'un autre praticien. |
 | 409 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | INVOICE_NOT_ISSUED : un brouillon ne s'envoie pas. |
 | 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VALIDATION_FAILED avec errors[] : to EMAIL_INVALID (absente, mal formée, plusieurs adresses, plus de 320 caractères) ; subject REQUIRED, OUT_OF_RANGE (200) ou INVALID_VALUE (saut de ligne) ; body REQUIRED ou OUT_OF_RANGE (5000) ; template REQUIRED ou INVALID_VALUE ; UNKNOWN_FIELD. |
@@ -1422,7 +1422,7 @@ Corps (`application/json`) : [CreateInvoiceBatchRequest](#schema-createinvoiceba
 | 201 | [InvoiceBatchDto](#schema-invoicebatchdto) (*/*) | Brouillons créés. |
 | 400 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | MALFORMED_REQUEST : identifiant qui n'est pas un UUID, ou corps JSON illisible. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | SESSION_NOT_BILLABLE : séance inexistante, ouverte, d'accueil, de contact, d'un autre praticien, ou écartée puis archivée. |
 | 409 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_ARCHIVED : le patient d'une séance est archivé (patientId dans le problème). SESSION_ALREADY_INVOICED : séance déjà dans une autre facture, brouillon compris ; sessionEntryId dans le problème. |
 | 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_REQUIRED : une séance n'a aucun tarif ; sessionEntryId dans le problème. VALIDATION_FAILED avec errors[] : sessionEntryIds REQUIRED (absent), OUT_OF_RANGE (vide ou plus de 200) ou INVALID_FORMAT ; sessionEntryIds[i] INVALID_VALUE (doublon) ; UNKNOWN_FIELD. |
@@ -1444,7 +1444,7 @@ operationId : `getInvoiceByNumber`
 | --- | --- | --- |
 | 200 | [InvoiceDto](#schema-invoicedto) (*/*) | La facture. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | INVOICE_NOT_FOUND : numéro inconnu ou d'un autre praticien. |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
 
@@ -1469,7 +1469,7 @@ Corps (`application/json`) : [RecordPaymentRequest](#schema-recordpaymentrequest
 | 201 | [BillingPaymentDto](#schema-billingpaymentdto) (*/*) | Paiement enregistré. |
 | 400 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | MALFORMED_REQUEST : identifiant qui n'est pas un UUID, ou corps JSON illisible. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | INVOICE_NOT_FOUND : facture inexistante ou d'un autre praticien. |
 | 409 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | INVOICE_NOT_PAYABLE : brouillon, facture annulée, ou avoir sans remboursement dû. AMOUNT_EXCEEDS_BALANCE : montant au-delà du reste dû (balanceDue dans le problème, en centimes) ou, pour un avoir, du remboursement encore dû (refundDue). |
 | 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VALIDATION_FAILED avec errors[] : amount REQUIRED, OUT_OF_RANGE (pas strictement positif, ou au-delà d'un entier 32 bits) ou INVALID_FORMAT (décimal, chaîne) ; mode REQUIRED, INVALID_VALUE ou MODE_NOT_ACCEPTED (paiement dont le mode est absent des modes acceptés ; other toujours accepté) ; receivedOn REQUIRED, INVALID_FORMAT ou OUT_OF_RANGE (date future) ; reference OUT_OF_RANGE (120 caractères) ; note OUT_OF_RANGE (500 caractères) ; UNKNOWN_FIELD. |
@@ -1495,7 +1495,7 @@ operationId : `listPayments`
 | --- | --- | --- |
 | 200 | [PaymentPageDto](#schema-paymentpagedto) (*/*) | Une page du journal et ses totaux. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VALIDATION_FAILED avec errors[] : from, to INVALID_FORMAT ; to OUT_OF_RANGE (avant from) ; mode INVALID_VALUE ; limit OUT_OF_RANGE (1 à 100) ou INVALID_FORMAT ; cursor INVALID_FORMAT. |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
 
@@ -1516,7 +1516,7 @@ operationId : `cancelPayment`
 | 200 | [BillingPaymentDto](#schema-billingpaymentdto) (*/*) | Paiement annulé. |
 | 400 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | MALFORMED_REQUEST : identifiant qui n'est pas un UUID, ou corps JSON illisible. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PAYMENT_NOT_FOUND : paiement inexistant ou d'un autre praticien. |
 | 409 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PAYMENT_NOT_CANCELLABLE : paiement d'une facture qui porte un avoir émis (le remboursement dû de l'avoir en tient compte) ; rien ne change. |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
@@ -1538,7 +1538,7 @@ operationId : `paymentReceipt`
 | 200 | string (binary) (application/pdf) | Le PDF, en pièce jointe (Content-Disposition). |
 | 400 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | MALFORMED_REQUEST : identifiant qui n'est pas un UUID, ou corps JSON illisible. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PAYMENT_NOT_FOUND : paiement inexistant ou d'un autre praticien. |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
 | 500 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PDF_UNAVAILABLE : le PDF n'a pas pu être produit. |
@@ -1562,7 +1562,7 @@ operationId : `exportPayments`
 | --- | --- | --- |
 | 200 | string (binary) (application/pdf) | Le fichier, en pièce jointe (Content-Disposition). |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VALIDATION_FAILED avec errors[] : from, to REQUIRED ou INVALID_FORMAT ; to OUT_OF_RANGE (avant from, ou un an ou plus après from) ; format INVALID_VALUE (csv ou pdf) ; identity INVALID_VALUE (document_number ou full_name). |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
 | 500 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PDF_UNAVAILABLE : le PDF n'a pas pu être produit. |
@@ -1581,7 +1581,7 @@ operationId : `listServices`
 | --- | --- | --- |
 | 200 | [BillingServicesDto](#schema-billingservicesdto) (*/*) | Prestations. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
 
 ### `POST /api/me/billing-services`
@@ -1599,7 +1599,7 @@ Corps (`application/json`) : [CreateBillingServiceRequest](#schema-createbilling
 | 201 | [BillingServiceDto](#schema-billingservicedto) (*/*) | Prestation créée. |
 | 400 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | MALFORMED_REQUEST : corps JSON absent ou illisible. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | SERVICE_LIMIT_REACHED : le praticien a déjà 50 prestations non archivées ; VALIDATION_FAILED avec errors[] : label REQUIRED ou OUT_OF_RANGE (plus de 120 caractères) ; price REQUIRED, OUT_OF_RANGE (zéro, négatif ou au-delà d'un entier 32 bits) ou INVALID_FORMAT (nombre décimal, chaîne) ; durationMin OUT_OF_RANGE (hors 1 à 600) ou INVALID_FORMAT ; isDefault INVALID_FORMAT (pas un booléen) ; UNKNOWN_FIELD (champ refusé). |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
 
@@ -1622,7 +1622,7 @@ Corps (`application/json`) : [UpdateBillingServiceRequest](#schema-updatebilling
 | 200 | [BillingServiceDto](#schema-billingservicedto) (*/*) | Prestation modifiée. |
 | 400 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | MALFORMED_REQUEST : identifiant qui n'est pas un UUID, ou corps JSON illisible. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | SERVICE_NOT_FOUND : prestation inexistante, archivée ou d'un autre praticien. |
 | 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VALIDATION_FAILED avec errors[] : label REQUIRED (vide) ou OUT_OF_RANGE (plus de 120 caractères) ; price OUT_OF_RANGE (zéro, négatif ou au-delà d'un entier 32 bits) ou INVALID_FORMAT (nombre décimal, chaîne) ; durationMin OUT_OF_RANGE (hors 1 à 600) ou INVALID_FORMAT ; isDefault INVALID_VALUE (false sur la prestation par défaut) ou INVALID_FORMAT ; UNKNOWN_FIELD (champ refusé). |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
@@ -1644,7 +1644,7 @@ operationId : `archiveService`
 | 204 | — | Prestation archivée. |
 | 400 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | MALFORMED_REQUEST : identifiant qui n'est pas un UUID, ou corps JSON illisible. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | SERVICE_NOT_FOUND : prestation inexistante ou d'un autre praticien. |
 | 409 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | SERVICE_IS_DEFAULT : prestation par défaut alors que d'autres prestations restent ; en désigner une autre par défaut d'abord. |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
@@ -1668,7 +1668,7 @@ operationId : `getBillingProfile`
 | 200 | [BillingProfileDto](#schema-billingprofiledto) (*/*) | Profil de facturation. |
 | 400 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | MALFORMED_REQUEST : identifiant qui n'est pas un UUID, ou corps JSON illisible. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_NOT_FOUND : patient inexistant ou d'un autre praticien. |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
 
@@ -1691,7 +1691,7 @@ Corps (`application/json`) : [BillingProfileRequest](#schema-billingprofilereque
 | 200 | [BillingProfileDto](#schema-billingprofiledto) (*/*) | Profil enregistré. |
 | 400 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | MALFORMED_REQUEST : identifiant qui n'est pas un UUID, ou corps JSON illisible. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_NOT_FOUND : patient inexistant ou d'un autre praticien. |
 | 409 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_ARCHIVED : le patient est archivé. |
 | 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VALIDATION_FAILED avec errors[] : rate OUT_OF_RANGE (zéro, négatif ou au-delà d'un entier 32 bits) ou INVALID_FORMAT (nombre décimal, chaîne) ; addressLines, thirdPartyAddress OUT_OF_RANGE (plus de 300 caractères) ; thirdPartyName OUT_OF_RANGE (plus de 200 caractères) ; INVALID_FORMAT (texte attendu) ; UNKNOWN_FIELD (champ refusé). |
@@ -1711,7 +1711,7 @@ operationId : `getBillingSettings`
 | --- | --- | --- |
 | 200 | [BillingSettingsDto](#schema-billingsettingsdto) (*/*) | Réglages de facturation. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
 
 ### `PUT /api/me/billing-settings`
@@ -1729,7 +1729,7 @@ Corps (`application/json`) : [BillingSettingsRequest](#schema-billingsettingsreq
 | 200 | [BillingSettingsDto](#schema-billingsettingsdto) (*/*) | Réglages enregistrés. |
 | 400 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | MALFORMED_REQUEST : corps JSON absent ou illisible. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 409 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | NUMBERING_LOCKED : un préfixe change alors qu'un numéro de facture ou d'avoir a déjà été attribué. |
 | 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VALIDATION_FAILED avec errors[] : siret SIRET_INVALID (pas 14 chiffres, ou clé de Luhn fausse) ; vat.rateBp VAT_RATE_REQUIRED (régime liable sans taux) ou OUT_OF_RANGE (hors 0 à 10000) ; vat.vatNumber VAT_NUMBER_REQUIRED (régime liable sans numéro), OUT_OF_RANGE ou INVALID_VALUE ; vat.regime, payment.dueTerm, payment.acceptedModes (vide ou mode inconnu), numbering.invoicePrefix, numbering.creditNotePrefix (caractère refusé, ou égal au préfixe des factures), displayEmail, displayPhone, emailTemplates.*.subject (saut de ligne) INVALID_VALUE ; OUT_OF_RANGE (texte trop long) ; INVALID_FORMAT (type JSON) ; UNKNOWN_FIELD (champ refusé). |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
@@ -1749,7 +1749,7 @@ Corps (`application/json`) : [BillingIbanRequest](#schema-billingibanrequest)
 | 204 | — | IBAN enregistré. |
 | 400 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | MALFORMED_REQUEST : corps JSON absent ou illisible. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PASSWORD_INVALID : le mot de passe ne correspond pas au compte. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PASSWORD_INVALID : le mot de passe ne correspond pas au compte. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VALIDATION_FAILED avec errors[] : iban IBAN_INVALID (format ou clé mod 97) ou REQUIRED ; currentPassword REQUIRED ou OUT_OF_RANGE ; INVALID_FORMAT ; UNKNOWN_FIELD. |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | TOO_MANY_ATTEMPTS : cinq mots de passe faux en quinze minutes (PUT et DELETE de l'IBAN confondus) ; le mot de passe n'est plus vérifié jusqu'à la sortie du plus ancien échec de la fenêtre. En-tête Retry-After et champ retryAfterSeconds en secondes. RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
 
@@ -1768,7 +1768,7 @@ Corps (`application/json`) : [BillingIbanDeleteRequest](#schema-billingibandelet
 | 204 | — | IBAN effacé. |
 | 400 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | MALFORMED_REQUEST : corps JSON absent ou illisible. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PASSWORD_INVALID : le mot de passe ne correspond pas au compte. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PASSWORD_INVALID : le mot de passe ne correspond pas au compte. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VALIDATION_FAILED avec errors[] : currentPassword REQUIRED ou OUT_OF_RANGE ; INVALID_FORMAT ; UNKNOWN_FIELD. |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | TOO_MANY_ATTEMPTS : cinq mots de passe faux en quinze minutes (PUT et DELETE de l'IBAN confondus) ; le mot de passe n'est plus vérifié jusqu'à la sortie du plus ancien échec de la fenêtre. En-tête Retry-After et champ retryAfterSeconds en secondes. RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
 
@@ -1791,7 +1791,7 @@ operationId : `listBillableSessions`
 | --- | --- | --- |
 | 200 | [BillableSessionsDto](#schema-billablesessionsdto) (*/*) | Séances à facturer. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_NOT_FOUND : patientId inexistant ou d'un autre praticien. |
 | 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VALIDATION_FAILED avec errors[] : until INVALID_FORMAT (pas une date AAAA-MM-JJ) ; patientId INVALID_FORMAT (pas un UUID). |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
@@ -1815,7 +1815,7 @@ Corps (`application/json`) : [UpdateBillableSessionRequest](#schema-updatebillab
 | 200 | [BillableSessionDto](#schema-billablesessiondto) (*/*) | Séance modifiée. |
 | 400 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | MALFORMED_REQUEST : identifiant qui n'est pas un UUID, ou corps JSON illisible. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | SESSION_NOT_BILLABLE : séance inexistante, ouverte, archivée, d'accueil, de contact, ou d'un autre praticien. |
 | 409 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | SESSION_ALREADY_INVOICED : la séance est dans une facture, brouillon compris. |
 | 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VALIDATION_FAILED avec errors[] : amount OUT_OF_RANGE (zéro, négatif ou au-delà d'un entier 32 bits) ou INVALID_FORMAT (nombre décimal, chaîne) ; serviceId INVALID_VALUE (prestation archivée, inexistante ou d'un autre praticien) ou INVALID_FORMAT (pas un UUID) ; UNKNOWN_FIELD (champ refusé). |
@@ -1838,7 +1838,7 @@ operationId : `dismissBillableSession`
 | 204 | — | Séance écartée. |
 | 400 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | MALFORMED_REQUEST : identifiant qui n'est pas un UUID, ou corps JSON illisible. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | SESSION_NOT_BILLABLE : séance inexistante, ouverte, archivée, d'accueil, de contact, ou d'un autre praticien. |
 | 409 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | SESSION_ALREADY_INVOICED : la séance est dans une facture, brouillon compris. |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
@@ -1860,7 +1860,7 @@ operationId : `restoreBillableSession`
 | 204 | — | Séance remise à facturer. |
 | 400 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | MALFORMED_REQUEST : identifiant qui n'est pas un UUID, ou corps JSON illisible. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | SESSION_NOT_BILLABLE : séance inexistante, ouverte, archivée, d'accueil, de contact, ou d'un autre praticien. |
 | 409 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | SESSION_ALREADY_INVOICED : la séance est dans une facture, brouillon compris. |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
@@ -1877,7 +1877,7 @@ operationId : `listDismissedSessions`
 | --- | --- | --- |
 | 200 | [DismissedSessionsDto](#schema-dismissedsessionsdto) (*/*) | Séances écartées. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
 
 ## <a id="tag-graphe"></a>Graphe
@@ -1903,7 +1903,7 @@ operationId : `getPatientGraph`
 | --- | --- | --- |
 | 200 | [GraphDto](#schema-graphdto) (*/*) | Graphe : nodes, edges, superNodes et truncated (nodes limité à 150). |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : patient d'un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : patient d'un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_NOT_FOUND : patient inexistant ; ENTRY_NOT_FOUND : la racine root n'existe pas ou appartient à un patient d'un autre praticien. |
 | 409 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | ENTRY_ARCHIVED : la racine root est archivée, errors[] porte le champ root. |
 | 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VALIDATION_FAILED avec errors[] {field, code, message}, une entrée par paramètre fautif ; codes de champ : OUT_OF_RANGE (depth hors de 1 à 3), INVALID_TIME (from postérieur à to), INVALID_VALUE (linkTypes contient un code absent du catalogue ou inactif) ; DIFFERENT_PATIENT (root : entrée d'un autre patient du même praticien). |
@@ -1928,7 +1928,7 @@ Corps (`application/json`) : [ExpandGraphRequest](#schema-expandgraphrequest)
 | 200 | [GraphDto](#schema-graphdto) (*/*) | Membres du groupe et arêtes incidentes (superNodes vide). |
 | 400 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | MALFORMED_REQUEST : corps JSON absent ou illisible sans champ identifiable. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : patient d'un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : patient d'un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_NOT_FOUND : patient inexistant ; SUPER_NODE_NOT_FOUND : le groupe superNodeId n'existe plus (entrée pivot absente ou archivée, aucun membre vivant du type). |
 | 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VALIDATION_FAILED avec errors[] {field, code, message} ; codes de champ : INVALID_VALUE (superNodeId : ni superNodeId ni memberIds, ou les deux ; memberIds : doublon ou élément nul), INVALID_FORMAT (superNodeId qui n'est pas de la forme sn:{uuid}:{type d'entrée} ; memberIds contenant un non-UUID), REQUIRED (memberIds vide), OUT_OF_RANGE (memberIds de plus de 500 éléments), ENTRY_NOT_FOUND (memberIds : une entrée est inexistante, archivée ou d'un autre patient). |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
@@ -1951,7 +1951,7 @@ operationId : `listEntryLinks`
 | --- | --- | --- |
 | 200 | [LinkDto](#schema-linkdto)[] (*/*) | Liens acceptés de l'entrée (tableau, éventuellement vide). |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : l'entrée appartient à un patient d'un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : l'entrée appartient à un patient d'un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | ENTRY_NOT_FOUND : entrée inexistante. |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
 
@@ -1974,7 +1974,7 @@ Corps (`application/json`) : [CreateLinkRequest](#schema-createlinkrequest)
 | 201 | [LinkDto](#schema-linkdto) (*/*) | Lien créé ; en-tête Location = /api/links/{id}. |
 | 400 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | MALFORMED_REQUEST : corps JSON illisible sans champ identifiable. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : une des deux entrées appartient à un patient d'un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : une des deux entrées appartient à un patient d'un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | ENTRY_NOT_FOUND : l'entrée de l'URL ou la cible targetId n'existe pas. |
 | 409 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | LINK_EXISTS : un lien actif identique existe déjà, existingLinkId donne son identifiant ; ENTRY_ARCHIVED : une extrémité est archivée, errors[] porte le champ sourceId ou targetId. |
 | 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VALIDATION_FAILED avec errors[] {field, code, message} ; codes de champ : REQUIRED (targetId, linkType), INVALID_VALUE (direction autre que incoming ou outgoing), OUT_OF_RANGE (rationale de plus de 500 caractères), INVALID_FORMAT (targetId qui n'est pas un UUID) ; SELF_LINK (targetId : même entrée que celle de l'URL) ; DIFFERENT_PATIENT (targetId : entrée d'un autre patient) ; UNKNOWN_LINK_TYPE (linkType absent du catalogue ou inactif) ; LINK_TYPE_NOT_ALLOWED (linkType interdit pour ce couple de types d'entrées : allowedLinkTypes[] {code, label} liste les types possibles, vide si aucun). |
@@ -1999,7 +1999,7 @@ Corps (`application/json`) : [ChangeLinkTypeRequest](#schema-changelinktypereque
 | 200 | [LinkDto](#schema-linkdto) (*/*) | Nouveau lien créé en remplacement de l'ancien. |
 | 400 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | MALFORMED_REQUEST : corps JSON illisible sans champ identifiable. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : le lien appartient à un patient d'un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : le lien appartient à un patient d'un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | LINK_NOT_FOUND : lien inexistant. |
 | 409 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | LINK_NOT_ACTIVE : le lien est déjà remplacé ou supprimé ; LINK_EXISTS : un lien actif de ce type existe déjà entre les mêmes entrées (y compris le type actuel), existingLinkId donne son identifiant ; ENTRY_ARCHIVED : une extrémité est archivée, errors[] porte le champ sourceId ou targetId. |
 | 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VALIDATION_FAILED avec errors[] {field, code, message} ; codes de champ : REQUIRED (linkType) ; UNKNOWN_LINK_TYPE (linkType absent du catalogue ou inactif) ; LINK_TYPE_NOT_ALLOWED (linkType interdit pour ce couple de types d'entrées : allowedLinkTypes[] {code, label} liste les types possibles, vide si aucun). |
@@ -2021,7 +2021,7 @@ operationId : `removeLink`
 | --- | --- | --- |
 | 204 | — | Lien supprimé (ou déjà inactif). |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : le lien appartient à un patient d'un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : le lien appartient à un patient d'un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | LINK_NOT_FOUND : lien inexistant. |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
 
@@ -2048,7 +2048,7 @@ operationId : `listPatients`
 | --- | --- | --- |
 | 200 | [PatientPage](#schema-patientpage) (*/*) | Page de patients. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VALIDATION_FAILED : paramètre invalide, errors[] {field, code, message} avec field = sort (INVALID_VALUE : valeur autre que name, created, updated) ou cursor (INVALID_FORMAT : curseur illisible). |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
 
@@ -2066,7 +2066,7 @@ Corps (`application/json`) : [CreatePatientRequest](#schema-createpatientrequest
 | --- | --- | --- |
 | 201 | [PatientDto](#schema-patientdto) (*/*) | Patient créé ; corps = fiche complète. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 409 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | FLAG_ALREADY_ACTIVE : la même nature de drapeau est présente deux fois. |
 | 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VALIDATION_FAILED : errors[] {field, code, message} avec field = displayName (REQUIRED si absent ou vide, TOO_LONG au-delà de 120 caractères), firstName et lastName (TOO_LONG au-delà de 120 caractères), birthDate (INVALID_DATE : future ou de plus de 120 ans ; INVALID_FORMAT : date illisible), pronoun (INVALID_VALUE : hors elle, il, iel, neutre, casse tolérée et enregistrée en minuscules), flags[i].kind (REQUIRED si absente, INVALID_VALUE si inconnue), flags[i].reason (REQUIRED pour watch), tags[i] (REQUIRED si libellé vide) ; TAG_IS_EMOTION : un libellé de tags correspond à une émotion (même code dans errors[0]) ; TAG_UNKNOWN : un libellé de tags n'existe pas encore (créer le tag d'abord ; même code dans errors[0]). |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
@@ -2087,7 +2087,7 @@ operationId : `getPatient`
 | --- | --- | --- |
 | 200 | [PatientDto](#schema-patientdto) (*/*) | Fiche du patient. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : patient d'un autre praticien (ou d'un autre cabinet). EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : patient d'un autre praticien (ou d'un autre cabinet). EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_NOT_FOUND : aucun patient avec cet identifiant. |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
 
@@ -2109,7 +2109,7 @@ Corps (`application/json`) : object
 | --- | --- | --- |
 | 200 | [PatientDto](#schema-patientdto) (*/*) | Fiche modifiée ; corps = fiche complète. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : patient d'un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : patient d'un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_NOT_FOUND : aucun patient avec cet identifiant. |
 | 409 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_ARCHIVED : patient archivé, restaurer d'abord. |
 | 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VALIDATION_FAILED : errors[] {field, code, message} avec field = nom de la clé inconnue ou non modifiable (UNKNOWN_FIELD), displayName (REQUIRED si vide, TOO_LONG au-delà de 120 caractères), firstName et lastName (TOO_LONG), pronoun (INVALID_VALUE : hors elle, il, iel, neutre, casse tolérée et enregistrée en minuscules ; ces quatre champs ne sont pas revalidés quand la valeur envoyée est celle de la fiche), birthDate (INVALID_FORMAT si illisible, INVALID_DATE si future ou de plus de 120 ans), context ou followUp (INVALID_FORMAT : objet attendu). |
@@ -2131,7 +2131,7 @@ operationId : `archivePatient`
 | --- | --- | --- |
 | 204 | — | Patient archivé (ou déjà archivé) ; pas de corps. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : patient d'un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : patient d'un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_NOT_FOUND : aucun patient avec cet identifiant. |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
 
@@ -2153,7 +2153,7 @@ Corps (`application/json`) : [FlagRequest](#schema-flagrequest)
 | --- | --- | --- |
 | 201 | [PatientDto](#schema-patientdto) (*/*) | Drapeau posé ; corps = fiche complète du patient. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : patient d'un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : patient d'un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_NOT_FOUND : aucun patient avec cet identifiant. |
 | 409 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_ARCHIVED : patient archivé ; FLAG_ALREADY_ACTIVE : ce drapeau est déjà actif. |
 | 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VALIDATION_FAILED : errors[] {field, code, message} avec field = flag.kind (REQUIRED si absente, INVALID_VALUE si inconnue) ou flag.reason (REQUIRED pour watch). |
@@ -2176,7 +2176,7 @@ operationId : `clearPatientFlag`
 | --- | --- | --- |
 | 200 | [PatientDto](#schema-patientdto) (*/*) | Drapeau levé ; corps = fiche complète du patient. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : patient d'un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : patient d'un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_NOT_FOUND : aucun patient avec cet identifiant ; FLAG_NOT_ACTIVE : ce drapeau n'est pas actif sur le patient. |
 | 409 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_ARCHIVED : patient archivé, restaurer d'abord. |
 | 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VALIDATION_FAILED : errors[] {field, code, message} avec field = kind (INVALID_VALUE : nature de drapeau inconnue). |
@@ -2198,7 +2198,7 @@ operationId : `restorePatient`
 | --- | --- | --- |
 | 200 | [PatientDto](#schema-patientdto) (*/*) | Patient restauré ; corps = fiche complète. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : patient d'un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : patient d'un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_NOT_FOUND : aucun patient avec cet identifiant. |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
 
@@ -2220,7 +2220,7 @@ Corps (`application/json`) : [TagsRequest](#schema-tagsrequest)
 | --- | --- | --- |
 | 200 | [PatientDto](#schema-patientdto) (*/*) | Tags remplacés ; corps = fiche complète du patient. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : patient d'un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : patient d'un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_NOT_FOUND : aucun patient avec cet identifiant. |
 | 409 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_ARCHIVED : patient archivé, restaurer d'abord. |
 | 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VALIDATION_FAILED : libellé vide, errors[] {field, code, message} avec field = tags[i] et code REQUIRED ; TAG_IS_EMOTION : le libellé correspond à une émotion (utiliser l'émotion) ; TAG_UNKNOWN : le tag n'existe pas (le créer d'abord par POST /api/tags) ; errors[0] porte alors le même code. |
@@ -2242,7 +2242,7 @@ operationId : `listPatientVersions`
 | --- | --- | --- |
 | 200 | [VersionDto](#schema-versiondto)[] (*/*) | Versions, de la plus ancienne à la plus récente. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : patient d'un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : patient d'un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_NOT_FOUND : aucun patient avec cet identifiant. |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
 
@@ -2382,7 +2382,7 @@ operationId : `listPatientProfileItems`
 | --- | --- | --- |
 | 200 | [PatientProfileDto](#schema-patientprofiledto) (*/*) | Profil du patient (liste éventuellement vide). |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : patient d'un autre praticien (ou d'un autre cabinet). EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : patient d'un autre praticien (ou d'un autre cabinet). EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_NOT_FOUND : aucun patient avec cet identifiant. |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
 
@@ -2405,7 +2405,7 @@ Corps (`application/json`) : [CreatePatientProfileItemRequest](#schema-createpat
 | 201 | [PatientProfileItemDto](#schema-patientprofileitemdto) (*/*) | Information créée ; en-tête Location = /api/patients/{id}/profile-items/{itemId}. |
 | 400 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | MALFORMED_JSON : corps absent ou JSON illisible. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : patient d'un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : patient d'un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_NOT_FOUND : aucun patient avec cet identifiant. |
 | 409 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_ARCHIVED : patient archivé, restaurer d'abord. |
 | 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PROFILE_ITEM_LIMIT_REACHED : le patient a déjà 500 informations actives ; VALIDATION_FAILED avec errors[] {field, code, message} : category REQUIRED (absente) ou INVALID_VALUE (hors history, family, health, values_goals) ; title REQUIRED (absent ou vide) ou OUT_OF_RANGE (plus de 200 caractères) ; detail OUT_OF_RANGE (plus de 2 000 caractères) ; periodLabel OUT_OF_RANGE (plus de 60 caractères) ; periodYear OUT_OF_RANGE (hors 1900 à 2100) ; periodLabel ou periodYear INVALID_VALUE (rubrique autre que history) ; INVALID_FORMAT (valeur illisible, periodYear non entier) ; UNKNOWN_FIELD (clé inconnue). |
@@ -2431,7 +2431,7 @@ Corps (`application/json`) : [UpdatePatientProfileItemRequest](#schema-updatepat
 | 200 | [PatientProfileItemDto](#schema-patientprofileitemdto) (*/*) | Information corrigée. |
 | 400 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | MALFORMED_JSON : corps absent ou JSON illisible. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : patient d'un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : patient d'un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_NOT_FOUND : aucun patient avec cet identifiant ; PROFILE_ITEM_NOT_FOUND : aucune information de ce patient avec cet identifiant. |
 | 409 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_ARCHIVED : patient archivé ; PROFILE_ITEM_ARCHIVED : information retirée du profil. |
 | 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VALIDATION_FAILED avec errors[] {field, code, message} : category REQUIRED (null) ou INVALID_VALUE (hors history, family, health, values_goals) ; title REQUIRED (null ou vide) ou OUT_OF_RANGE (plus de 200 caractères) ; detail OUT_OF_RANGE (plus de 2 000 caractères) ; periodLabel OUT_OF_RANGE (plus de 60 caractères) ; periodYear OUT_OF_RANGE (hors 1900 à 2100) ; periodLabel ou periodYear INVALID_VALUE (non null avec une rubrique finale autre que history) ; INVALID_FORMAT (valeur illisible) ; UNKNOWN_FIELD (clé inconnue). |
@@ -2454,7 +2454,7 @@ operationId : `archivePatientProfileItem`
 | --- | --- | --- |
 | 204 | — | Information retirée (ou déjà retirée) ; pas de corps. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : patient d'un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : patient d'un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_NOT_FOUND : aucun patient avec cet identifiant ; PROFILE_ITEM_NOT_FOUND : aucune information de ce patient avec cet identifiant. |
 | 409 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_ARCHIVED : patient archivé, restaurer d'abord. |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
@@ -2473,7 +2473,7 @@ operationId : `get`
 | --- | --- | --- |
 | 200 | [ProfileDto](#schema-profiledto) (*/*) | Profil du praticien connecté. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 409 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | SLUG_CONFLICT : impossible de générer une adresse publique unique à la création du profil, réessayer. |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
 
@@ -2492,7 +2492,7 @@ Corps (`application/json`) : [UpdateProfileRequest](#schema-updateprofilerequest
 | 200 | [ProfileDto](#schema-profiledto) (*/*) | Profil mis à jour. |
 | 400 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | INVALID_BODY : corps JSON illisible (syntaxe ou type de champ invalide). |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 409 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | SLUG_CONFLICT : impossible de générer une adresse publique unique à la création du profil, réessayer. |
 | 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VALIDATION_FAILED avec errors[] {field, message} (pas de code par champ), un élément par violation ; champs : displayName (absent, vide ou de plus de 120 caractères) ; titleLabel, contactPhone, contactEmail, websiteUrl, address, city, postalCode, responseDelay, fees, bio (longueur maximale dépassée) ; specialties, audiences, modalities, languages (valeur hors liste, inactive ou en double ; specialties : plus de 8 valeurs) ; availability (hors accepting, waitlist, closed, unknown) ; websiteUrl (pas une adresse http ou https) ; contactEmail (adresse invalide) ; country (pas un code ISO à deux lettres). |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
@@ -2511,7 +2511,7 @@ Corps (`multipart/form-data`) : object
 | --- | --- | --- |
 | 200 | [ProfileDto](#schema-profiledto) (*/*) | Photo enregistrée ; profil mis à jour. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 409 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | SLUG_CONFLICT : impossible de générer une adresse publique unique à la création du profil, réessayer. |
 | 413 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PHOTO_TOO_LARGE : le fichier dépasse 5 Mo. |
 | 415 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PHOTO_UNSUPPORTED : le fichier n'est ni un JPEG ni un PNG. |
@@ -2530,7 +2530,7 @@ operationId : `deletePhoto`
 | --- | --- | --- |
 | 204 | — | Photo retirée (ou déjà absente). |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 409 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | SLUG_CONFLICT : impossible de générer une adresse publique unique à la création du profil, réessayer. |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
 
@@ -2546,7 +2546,7 @@ operationId : `publish`
 | --- | --- | --- |
 | 204 | — | Profil publié (ou déjà publié). |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 409 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PROFILE_INCOMPLETE : conditions de publication non remplies, missing[] liste les éléments à fournir dans cet ordre : verification (dossier non approuvé), displayName, profession, city, contact (aucun moyen de contact affiché et renseigné), specialties ou audiences (code désactivé depuis l'enregistrement) ; SLUG_CONFLICT : impossible de générer une adresse publique unique à la création du profil, réessayer. |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
 
@@ -2562,7 +2562,7 @@ operationId : `unpublish`
 | --- | --- | --- |
 | 204 | — | Profil dépublié (ou déjà non publié). |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 409 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | SLUG_CONFLICT : impossible de générer une adresse publique unique à la création du profil, réessayer. |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
 
@@ -2629,7 +2629,7 @@ operationId : `searchPatientEntries`
 | 200 | [EntrySearchResultDto](#schema-entrysearchresultdto) (*/*) | Résultats de la page, total exact, facettes et requête interprétée. |
 | 400 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | SEARCH_BAD_REQUEST : errors[] {field, code, message}, toutes les erreurs ensemble ; codes par champ : q = TOO_LONG (plus de 200 caractères) ou INVALID_DATE (date invalide dans avant: ou après:), page = INVALID_PAGE (hors 1..500), from et to = INVALID_DATE, to = RANGE_INVERTED (to antérieur à from), types = UNKNOWN_TYPE, et INVALID_FORMAT sur le paramètre concerné pour une valeur non convertible (page non numérique, sessionId qui n'est pas un UUID, includeArchived non booléen, id qui n'est pas un UUID : field = id). Le contrôle de propriété passe avant les contrôles de q, page, from, to et types (patient d'un autre praticien : 403), mais pas avant INVALID_FORMAT, détecté à la conversion des paramètres. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : patient d'un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : patient d'un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_NOT_FOUND : aucun patient avec cet identifiant. |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
 
@@ -2721,7 +2721,7 @@ Corps (`application/json`) : [CreateAppointmentRequest](#schema-createappointmen
 | 201 | [AppointmentCreatedDto](#schema-appointmentcreateddto) (*/*) | Rendez-vous créé, ou occurrences de la série créées ; en-tête Location = /api/appointments/{id} de la première occurrence. |
 | 400 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | MALFORMED_REQUEST : corps JSON absent ou illisible. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : patient d'un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : patient d'un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_NOT_FOUND : patient inexistant. |
 | 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_ARCHIVED (errors[0].field = patientId) : patient archivé ; TOO_MANY_OCCURRENCES (errors[0].field = recurrence) : plus de 26 occurrences, rien n'est créé ; VALIDATION_FAILED avec errors[] : patientId REQUIRED (ni patientId ni guest) ; guest INVALID_VALUE (patientId et guest ensemble) ; guest.lastName REQUIRED ; guest.firstName, guest.lastName OUT_OF_RANGE (plus de 100 caractères) ; guest.phone OUT_OF_RANGE (plus de 30 caractères) ou INVALID_FORMAT (autre chose que chiffres, espaces, +, point, tiret, parenthèses) ; guest.email OUT_OF_RANGE (plus de 320 caractères) ou INVALID_FORMAT (pas une adresse e-mail) ; startsAt, durationMin, modality ou recurrence.everyWeeks REQUIRED ; durationMin OUT_OF_RANGE (hors 5 à 600) ; modality INVALID_VALUE (hors in_person, video, phone) ; planningNote OUT_OF_RANGE (plus de 2 000 caractères) ; recurrence.everyWeeks INVALID_VALUE (hors 1, 2, 4) ; recurrence.count OUT_OF_RANGE (moins de 1) ; recurrence REQUIRED (ni count ni until) ou INVALID_VALUE (count et until ensemble) ; recurrence.until INVALID_VALUE (avant le premier rendez-vous) ; tz INVALID_VALUE (fuseau inconnu) ; INVALID_FORMAT (date ou UUID illisible) ; UNKNOWN_FIELD (champ refusé). |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
@@ -2743,7 +2743,7 @@ operationId : `getAppointment`
 | 200 | [AppointmentDto](#schema-appointmentdto) (*/*) | Rendez-vous. |
 | 400 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | MALFORMED_REQUEST : identifiant qui n'est pas un UUID, ou corps JSON illisible. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | APPOINTMENT_NOT_FOUND : rendez-vous inexistant ou d'un autre praticien. |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
 
@@ -2766,7 +2766,7 @@ Corps (`application/json`) : [UpdateAppointmentRequest](#schema-updateappointmen
 | 200 | [AppointmentUpdatedDto](#schema-appointmentupdateddto) (*/*) | Rendez-vous modifié et chevauchements. |
 | 400 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | MALFORMED_REQUEST : identifiant qui n'est pas un UUID, ou corps JSON illisible. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | APPOINTMENT_NOT_FOUND : rendez-vous inexistant ou d'un autre praticien. |
 | 409 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | APPOINTMENT_NOT_ACTIVE : le rendez-vous est annulé ou terminé. |
 | 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VALIDATION_FAILED avec errors[] : durationMin OUT_OF_RANGE (hors 5 à 600) ; modality INVALID_VALUE ; planningNote OUT_OF_RANGE (plus de 2 000 caractères) ; guest INVALID_VALUE (rendez-vous patient ou invité purgé) ; guest.lastName REQUIRED ; guest.phone, guest.email INVALID_FORMAT ; guest.* OUT_OF_RANGE ; INVALID_FORMAT (date illisible) ; UNKNOWN_FIELD (champ refusé). |
@@ -2791,7 +2791,7 @@ Corps (`application/json`) : [AttachPatientRequest](#schema-attachpatientrequest
 | 200 | [AttachedAppointmentsDto](#schema-attachedappointmentsdto) (*/*) | Rendez-vous rattachés. |
 | 400 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | MALFORMED_REQUEST : identifiant qui n'est pas un UUID, ou corps JSON illisible. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : patient d'un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : patient d'un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | APPOINTMENT_NOT_FOUND : rendez-vous inexistant ou d'un autre praticien ; PATIENT_NOT_FOUND : patient inexistant. |
 | 409 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | APPOINTMENT_NOT_ACTIVE : le rendez-vous vise déjà un patient, ou l'invité est purgé. |
 | 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_ARCHIVED (errors[0].field = patientId) : patient archivé ; VALIDATION_FAILED avec errors[] : patientId REQUIRED ; INVALID_FORMAT (UUID illisible) ; UNKNOWN_FIELD (champ refusé). |
@@ -2816,7 +2816,7 @@ Corps (`application/json`) : [CancelAppointmentRequest](#schema-cancelappointmen
 | 200 | [AppointmentDto](#schema-appointmentdto) (*/*) | Rendez-vous annulé. |
 | 400 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | MALFORMED_REQUEST : identifiant qui n'est pas un UUID, ou corps JSON illisible. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | APPOINTMENT_NOT_FOUND : rendez-vous inexistant ou d'un autre praticien. |
 | 409 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | APPOINTMENT_NOT_ACTIVE : le rendez-vous est terminé (séance rattachée). |
 | 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VALIDATION_FAILED avec errors[] : reason OUT_OF_RANGE (plus de 500 caractères) ; UNKNOWN_FIELD (champ refusé). |
@@ -2839,7 +2839,7 @@ operationId : `confirmAppointment`
 | 200 | [AppointmentDto](#schema-appointmentdto) (*/*) | Rendez-vous confirmé. |
 | 400 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | MALFORMED_REQUEST : identifiant qui n'est pas un UUID, ou corps JSON illisible. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | APPOINTMENT_NOT_FOUND : rendez-vous inexistant ou d'un autre praticien. |
 | 409 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | APPOINTMENT_NOT_ACTIVE : le rendez-vous n'est pas à confirmer (planned, annulé ou terminé). |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
@@ -2863,7 +2863,7 @@ Corps (`application/json`) : [CancelAppointmentRequest](#schema-cancelappointmen
 | 200 | [AppointmentSeriesDto](#schema-appointmentseriesdto) (*/*) | Occurrences de la série, état final. |
 | 400 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | MALFORMED_REQUEST : identifiant qui n'est pas un UUID, ou corps JSON illisible. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | SERIES_NOT_FOUND : aucune occurrence de cette série n'est au praticien. |
 | 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VALIDATION_FAILED avec errors[] : reason OUT_OF_RANGE (plus de 500 caractères) ; UNKNOWN_FIELD (champ refusé). |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
@@ -2889,7 +2889,7 @@ Corps (`application/json`) : [RecordContactRequest](#schema-recordcontactrequest
 | 201 | [EntryDto](#schema-entrydto) (*/*) | Contact consigné ; en-tête Location = /api/entries/{id} de la séance. |
 | 400 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | MALFORMED_REQUEST : identifiant du patient qui n'est pas un UUID, ou corps JSON absent ou illisible. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : patient d'un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : patient d'un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_NOT_FOUND : patient inexistant. |
 | 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VALIDATION_FAILED avec errors[] : modality REQUIRED ou INVALID_VALUE (hors phone, email), occurredFrom REQUIRED ou INVALID_FORMAT (date illisible), body REQUIRED (texte vide) ; UNKNOWN_FIELD si authorType ou submissionId est envoyé. |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
@@ -2911,7 +2911,7 @@ operationId : `getCurrentSession`
 | 200 | [EntryDto](#schema-entrydto) (*/*) | Séance courante (entrée de type session). |
 | 400 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | MALFORMED_REQUEST : identifiant du patient qui n'est pas un UUID. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : patient d'un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : patient d'un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_NOT_FOUND : patient inexistant ; NO_CURRENT_SESSION : le patient n'a aucune séance. |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
 
@@ -2934,7 +2934,7 @@ Corps (`application/json`) : [StartSessionRequest](#schema-startsessionrequest)
 | 201 | [EntryDto](#schema-entrydto) (*/*) | Séance ouverte créée ; en-tête Location = /api/entries/{id} de la séance. |
 | 400 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | MALFORMED_REQUEST : identifiant du patient qui n'est pas un UUID, ou corps JSON absent ou illisible. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : patient d'un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : patient d'un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_NOT_FOUND : patient inexistant. |
 | 409 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | SESSION_ALREADY_OPEN : une séance est déjà ouverte pour ce patient. |
 | 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VALIDATION_FAILED avec errors[] : modality REQUIRED (absente) ou INVALID_VALUE (vide ou hors in_person, video, phone, email) ; UNKNOWN_FIELD si authorType ou submissionId est envoyé. |
@@ -2959,7 +2959,7 @@ Corps (`application/json`) : [CloseSessionRequest](#schema-closesessionrequest)
 | 200 | [EntryDto](#schema-entrydto) (*/*) | Séance clôturée : nouvelle version portant durée, fin et compte rendu. |
 | 400 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | MALFORMED_REQUEST : identifiant de la séance qui n'est pas un UUID, ou corps JSON absent ou illisible. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : la séance appartient au dossier d'un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : la séance appartient au dossier d'un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | ENTRY_NOT_FOUND : séance inexistante. |
 | 409 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | SESSION_ALREADY_CLOSED : la séance est déjà clôturée ; ENTRY_ARCHIVED : la séance est archivée. |
 | 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | SESSION_INVALID : l'entrée désignée n'est pas une séance (code racine, errors[0].field = sessionId) ; VALIDATION_FAILED avec errors[] : durationMin OUT_OF_RANGE (hors 1 à 600) ou INVALID_FORMAT, UNKNOWN_FIELD si authorType ou submissionId est envoyé. |
@@ -3017,7 +3017,7 @@ operationId : `list`
 | --- | --- | --- |
 | 200 | [TagView](#schema-tagview)[] (*/*) | Tags actifs du praticien. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
 
 ### `POST /api/tags`
@@ -3034,7 +3034,7 @@ Corps (`application/json`) : [TagRequest](#schema-tagrequest)
 | --- | --- | --- |
 | 201 | [TagView](#schema-tagview) (*/*) | Tag créé ; corps = tag. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 409 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | TAG_EXISTS : un tag actif porte déjà ce libellé. |
 | 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VALIDATION_FAILED : errors[] {field, message} avec field = label (obligatoire) ; TAG_IS_EMOTION : le libellé est déjà une émotion, errors[] avec field = label et propriété suggestedEmotion (objet EmotionView). |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
@@ -3057,7 +3057,7 @@ Corps (`application/json`) : [TagRequest](#schema-tagrequest)
 | --- | --- | --- |
 | 200 | [TagView](#schema-tagview) (*/*) | Tag renommé ; corps = tag. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | TAG_NOT_FOUND : tag inexistant, archivé (fusionné) ou appartenant à un autre praticien. |
 | 409 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | TAG_EXISTS : un autre tag actif porte déjà ce libellé. |
 | 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VALIDATION_FAILED : errors[] {field, message} avec field = label (obligatoire) ; TAG_IS_EMOTION : le libellé est déjà une émotion, avec propriété suggestedEmotion. |
@@ -3081,7 +3081,7 @@ Corps (`application/json`) : [MergeTagRequest](#schema-mergetagrequest)
 | --- | --- | --- |
 | 200 | [TagView](#schema-tagview) (*/*) | Fusion faite ; corps = tag cible. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | TAG_NOT_FOUND : tag source ou tag cible inexistant, archivé (fusionné) ou appartenant à un autre praticien. |
 | 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VALIDATION_FAILED : errors[] {field, message} avec field = targetId (absent, ou identique à la source). |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
@@ -3100,7 +3100,7 @@ operationId : `emotions`
 | --- | --- | --- |
 | 200 | [EmotionView](#schema-emotionview)[] (*/*) | Émotions actives (globales et personnalisées). |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
 
 ### `GET /api/vocabulary/entry-types`
@@ -3115,7 +3115,7 @@ operationId : `entryTypes`
 | --- | --- | --- |
 | 200 | [EntryTypeView](#schema-entrytypeview)[] (*/*) | Types d'entrées actifs. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
 
 ### `GET /api/vocabulary/link-types`
@@ -3130,7 +3130,7 @@ operationId : `linkTypes`
 | --- | --- | --- |
 | 200 | [LinkTypeView](#schema-linktypeview)[] (*/*) | Types de liens actifs. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
 
 ## <a id="tag-vocabulaire-de-lannuaire"></a>Vocabulaire de l'annuaire
@@ -3147,7 +3147,7 @@ operationId : `get_1`
 | --- | --- | --- |
 | 200 | [DirectoryVocabularyDto](#schema-directoryvocabularydto) (*/*) | Listes fermées de l'annuaire. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
 
 ## <a id="tag-vue-densemble"></a>Vue d'ensemble
@@ -3170,7 +3170,7 @@ operationId : `getPatientOverview`
 | 200 | [OverviewDto](#schema-overviewdto) (*/*) | Synthèse du patient pour la fenêtre demandée. |
 | 400 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | OVERVIEW_BAD_REQUEST : paramètre invalide, errors[] {field, code, message} avec field = window et code = INVALID_WINDOW (valeur autre que 30d, 90d, 12m ; la casse compte). Le contrôle de propriété passe avant : un patient d'un autre praticien reste en 403. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : patient d'un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : patient d'un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_NOT_FOUND : aucun patient avec cet identifiant. |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
 
@@ -3190,7 +3190,7 @@ Corps (`application/json`) : [ProfessionalInfoRequest](#schema-professionalinfor
 | --- | --- | --- |
 | 200 | [ProfessionalInfoDto](#schema-professionalinfodto) (*/*) | Informations professionnelles à jour. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | ACCOUNT_NOT_FOUND : compte du praticien introuvable. |
 | 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VALIDATION_FAILED avec errors[] {field, code, message} : INVALID_FIELD, field = professionalNumber (4 à 20 caractères : lettres, chiffres, espace, tiret), phone (6 à 30 caractères : chiffres, + espace ( ) . tiret) ou address.street, address.postalCode, address.city (200 caractères au maximum). |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
@@ -3207,7 +3207,7 @@ operationId : `getVerification`
 | --- | --- | --- |
 | 200 | [VerificationDto](#schema-verificationdto) (*/*) | Dossier professionnel du praticien. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | ACCOUNT_NOT_FOUND : compte du praticien introuvable. |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
 
@@ -3232,7 +3232,7 @@ Corps (`multipart/form-data`) : object
 | --- | --- | --- |
 | 201 | [DocumentDto](#schema-documentdto) (*/*) | Justificatif déposé. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | ACCOUNT_NOT_FOUND : compte du praticien introuvable. |
 | 409 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VERIFICATION_LOCKED : le dossier n'est pas modifiable dans son état actuel (hors docs_pending et needs_more) ; DOCUMENT_LIMIT : 20 justificatifs au maximum par dossier. |
 | 413 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | DOCUMENT_TOO_LARGE : le fichier dépasse 10 Mo (au-delà du plafond global de la requête multipart, la réponse est UPLOAD_TOO_LARGE). |
@@ -3256,7 +3256,7 @@ operationId : `getDocument`
 | --- | --- | --- |
 | 200 | [DocumentDto](#schema-documentdto) (*/*) | Métadonnées du justificatif. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | DOCUMENT_FORBIDDEN : le justificatif appartient à un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | DOCUMENT_FORBIDDEN : le justificatif appartient à un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | DOCUMENT_NOT_FOUND : justificatif inexistant ou retiré. |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
 
@@ -3276,7 +3276,7 @@ operationId : `deleteDocument`
 | --- | --- | --- |
 | 204 | — | Justificatif retiré. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | DOCUMENT_FORBIDDEN : le justificatif appartient à un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | DOCUMENT_FORBIDDEN : le justificatif appartient à un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | DOCUMENT_NOT_FOUND : justificatif inexistant ou déjà retiré ; ACCOUNT_NOT_FOUND : compte du praticien introuvable. |
 | 409 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VERIFICATION_LOCKED : le dossier n'est pas modifiable dans son état actuel (hors docs_pending et needs_more). |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
@@ -3299,7 +3299,7 @@ operationId : `getDocumentFile`
 | --- | --- | --- |
 | 200 | string (binary) (application/pdf) | Fichier du justificatif (corps binaire). |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | DOCUMENT_FORBIDDEN : le justificatif appartient à un autre praticien ; SIGNED_URL_INVALID : exp ou sig absent, signature incorrecte ou URL expirée. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | DOCUMENT_FORBIDDEN : le justificatif appartient à un autre praticien ; SIGNED_URL_INVALID : exp ou sig absent, signature incorrecte ou URL expirée. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | DOCUMENT_NOT_FOUND : justificatif inexistant ou retiré. |
 | 410 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | DOCUMENT_PURGED : le fichier a été supprimé du stockage. |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
@@ -3320,7 +3320,7 @@ operationId : `getDocumentUrl`
 | --- | --- | --- |
 | 200 | [SignedUrlDto](#schema-signedurldto) (*/*) | URL signée et date d'expiration. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | DOCUMENT_FORBIDDEN : le justificatif appartient à un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | DOCUMENT_FORBIDDEN : le justificatif appartient à un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | DOCUMENT_NOT_FOUND : justificatif inexistant ou retiré. |
 | 410 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | DOCUMENT_PURGED : le fichier a été supprimé du stockage. |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
@@ -3337,7 +3337,7 @@ operationId : `submitVerification`
 | --- | --- | --- |
 | 200 | [VerificationDto](#schema-verificationdto) (*/*) | Dossier soumis, statut under_review. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | ACCOUNT_NOT_FOUND : compte du praticien introuvable. |
 | 409 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VERIFICATION_LOCKED : le dossier n'est pas soumettable dans son état actuel (hors docs_pending et needs_more) ; VERIFICATION_INCOMPLETE : justificatifs obligatoires manquants, liste dans missing[] (diploma, identity). |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
@@ -3358,7 +3358,7 @@ Corps (`application/json`) : [CreateEmotionRequest](#schema-createemotionrequest
 | --- | --- | --- |
 | 201 | [EmotionView](#schema-emotionview) (*/*) | Émotion créée ; corps = émotion. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 409 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMOTION_LABEL_EXISTS : le libellé est déjà pris par une émotion globale ou par une émotion personnalisée du praticien. |
 | 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VALIDATION_FAILED : errors[] {field, message} avec field = labelFr (obligatoire) ou family (obligatoire ou famille inconnue). |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
@@ -3381,7 +3381,7 @@ Corps (`application/json`) : [RenameEmotionRequest](#schema-renameemotionrequest
 | --- | --- | --- |
 | 200 | [EmotionView](#schema-emotionview) (*/*) | Émotion renommée ; corps = émotion. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMOTION_NOT_FOUND : code inconnu, émotion globale ou émotion d'un autre praticien. |
 | 409 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMOTION_INACTIVE : l'émotion a été fusionnée ; EMOTION_LABEL_EXISTS : le libellé est déjà pris par une autre émotion. |
 | 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VALIDATION_FAILED : errors[] {field, message} avec field = labelFr (obligatoire). |
@@ -3405,7 +3405,7 @@ Corps (`application/json`) : [MergeEmotionRequest](#schema-mergeemotionrequest)
 | --- | --- | --- |
 | 200 | [MergeView](#schema-mergeview) (*/*) | Fusion faite ; corps = fusion annulable. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMOTION_NOT_FOUND : émotion source inconnue, globale ou d'un autre praticien, ou émotion cible introuvable (inactive ou d'un autre praticien). |
 | 409 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMOTION_INACTIVE : l'émotion source a déjà été fusionnée. |
 | 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VALIDATION_FAILED : errors[] {field, message} avec field = targetCode (absent, ou identique à la source). |
@@ -3427,7 +3427,7 @@ operationId : `undo`
 | --- | --- | --- |
 | 200 | [MergeView](#schema-mergeview) (*/*) | Fusion annulée ; corps = fusion avec undoneAt. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | MERGE_NOT_FOUND : fusion inconnue ou appartenant à un autre praticien. |
 | 409 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | MERGE_ALREADY_UNDONE : la fusion a déjà été annulée ; MERGE_UNDO_EXPIRED : le délai d'annulation de 30 jours est dépassé. |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |

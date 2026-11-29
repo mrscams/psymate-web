@@ -1,0 +1,11 @@
+{
+  "at": "2026-11-29T23:35:08.328Z",
+  "task": "PROJET",
+  "agent": "claude",
+  "status": "merged",
+  "summary": "PR 162 fusionnée : un administrateur n entre pas dans l espace praticien (G Q84)",
+  "notes": "CI verte : 493 e2e, 23 avec l administrateur dont le nouveau test ; 4 tests des pages publiques rejoués une fois",
+  "pr": "https://github.com/mrscams/psymate-web/pull/162",
+  "branch": "main",
+  "checkout": "psymate-web"
+}
