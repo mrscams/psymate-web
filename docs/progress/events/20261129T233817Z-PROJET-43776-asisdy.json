@@ -1,0 +1,11 @@
+{
+  "at": "2026-11-29T23:38:17.507Z",
+  "task": "PROJET",
+  "agent": "claude",
+  "status": "done",
+  "summary": "CONTRACT_TAG à contract-v0.17.3 : contrat, client et référence régénérés (descriptions seulement)",
+  "next": "Fusion quand la CI est verte",
+  "pr": "https://github.com/mrscams/psymate-web/pull/163",
+  "branch": "contrat-0.17.3",
+  "checkout": "psymate-web"
+}
