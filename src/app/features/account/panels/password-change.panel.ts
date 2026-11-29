@@ -82,6 +82,8 @@ export class PasswordChangePanel {
     this.form.controls.newPassword.valueChanges.pipe(startWith('')),
     { initialValue: '' },
   );
+  /** Ce que la troisième règle du mot de passe refuse : ici, l'e-mail du compte connecté. */
+  protected readonly personal: readonly string[] = [this.data.email];
   protected readonly busy = computed(() => this.store.action().status === 'busy');
   protected readonly locked = computed(() => this.store.action().lockedUntil !== null);
   /** errors[] du 422 PASSWORD_POLICY sur le champ password (contrat) : cochent les règles. */

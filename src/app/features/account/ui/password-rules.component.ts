@@ -10,6 +10,7 @@ import {
 
 import { FieldProblem } from '../../../core/http';
 import { PASSWORD_MIN_LENGTH } from '../../../shared/forms';
+import { passesCommonAndPersonalRule } from './password-checks';
 
 type RuleState = 'pending' | 'ok' | 'ko';
 
@@ -29,9 +30,10 @@ const SERVER_CODES: Record<Rule['key'], string[]> = {
 };
 
 /**
- * Règles du mot de passe cochées au fil de la saisie (fiche 18 A et C) : longueur et casse vérifiées
- * ici (forme), « pas un mot de passe courant, ni votre nom ni votre e-mail » vérifié à l'envoi par
- * le serveur. Un 422 PASSWORD_POLICY marque la règle fautive en erreur jusqu'à la prochaine saisie.
+ * Règles du mot de passe cochées au fil de la saisie (fiche 18 A et C) : longueur, casse, et « pas
+ * un mot de passe courant, ni votre nom ni votre e-mail » (G Q83 : vérifiée ici en avance, voir
+ * password-checks.ts). Le serveur reste juge : un 422 PASSWORD_POLICY marque la règle fautive en
+ * erreur jusqu'à la prochaine saisie, même si elle était cochée.
  * L'état n'est jamais porté par la couleur seule : icône, texte et mention pour le lecteur d'écran.
  */
 @Component({
@@ -105,6 +107,8 @@ export class PasswordRulesComponent {
   /** Identifiant de la liste, pour aria-describedby du champ. */
   readonly id = input.required<string>();
   readonly password = input('');
+  /** E-mail du compte, et prénom et nom quand l'écran les connaît : la troisième règle les refuse. */
+  readonly personal = input<readonly string[]>([]);
   /** errors[] du 422 PASSWORD_POLICY relatives au mot de passe ; vide sinon. */
   readonly problems = input<readonly FieldProblem[]>([]);
 
@@ -133,6 +137,7 @@ export class PasswordRulesComponent {
       return { key, label, state: ok ? 'ok' : 'pending', message: null };
     };
     const server = refused('server');
+    const checked = passesCommonAndPersonalRule(password, this.personal());
     return [
       client(
         'length',
@@ -146,8 +151,8 @@ export class PasswordRulesComponent {
       ),
       {
         key: 'server',
-        label: $localize`:Règle de mot de passe vérifiée par le serveur@@account.security.password.rule.server:Pas un mot de passe courant, ni votre nom ni votre e-mail (vérifié à l'envoi)`,
-        state: server ? 'ko' : 'pending',
+        label: $localize`:Règle de mot de passe vérifiée par le serveur@@account.security.password.rule.server:Pas un mot de passe courant, ni votre nom ni votre e-mail`,
+        state: server ? 'ko' : checked ? 'ok' : 'pending',
         message: server?.message || null,
       },
     ];

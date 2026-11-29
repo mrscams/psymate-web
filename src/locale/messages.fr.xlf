@@ -3116,7 +3116,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/panels/password-change.panel.html</context>
-          <context context-type="linenumber">92,96</context>
+          <context context-type="linenumber">93,97</context>
         </context-group>
         <note priority="1" from="description">Champ code TOTP ou de secours</note>
       </trans-unit>
@@ -3140,7 +3140,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/panels/password-change.panel.html</context>
-          <context context-type="linenumber">126,129</context>
+          <context context-type="linenumber">127,130</context>
         </context-group>
         <note priority="1" from="description">Annuler</note>
       </trans-unit>
@@ -3238,7 +3238,7 @@
         <source>Confirmer le nouveau mot de passe</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/panels/password-change.panel.html</context>
-          <context context-type="linenumber">68,73</context>
+          <context context-type="linenumber">69,74</context>
         </context-group>
         <note priority="1" from="description">Champ confirmation du nouveau mot de passe</note>
       </trans-unit>
@@ -3246,7 +3246,7 @@
         <source> Votre double authentification est active : saisissez les 6 chiffres de l&apos;application ou un code de secours. </source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/panels/password-change.panel.html</context>
-          <context context-type="linenumber">112,115</context>
+          <context context-type="linenumber">113,116</context>
         </context-group>
         <note priority="1" from="description">Aide du champ code au changement de mot de passe</note>
       </trans-unit>
@@ -3254,7 +3254,7 @@
         <source> Changer le mot de passe </source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/panels/password-change.panel.html</context>
-          <context context-type="linenumber">134,139</context>
+          <context context-type="linenumber">135,140</context>
         </context-group>
         <note priority="1" from="description">Enregistrer le nouveau mot de passe</note>
       </trans-unit>
@@ -3278,7 +3278,7 @@
         <source>Mot de passe actuel ou code incorrect.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/panels/password-change.panel.ts</context>
-          <context context-type="linenumber">157</context>
+          <context context-type="linenumber">159</context>
         </context-group>
         <note priority="1" from="description">Mot de passe actuel ou code refusé, message unique</note>
       </trans-unit>
@@ -3926,7 +3926,7 @@
         <source>Au moins <x id="min" equiv-text="PASSWORD_MIN_LENGTH"/> caractères</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/ui/password-rules.component.ts</context>
-          <context context-type="linenumber">140</context>
+          <context context-type="linenumber">145</context>
         </context-group>
         <note priority="1" from="description">Règle de mot de passe, longueur</note>
       </trans-unit>
@@ -3934,15 +3934,15 @@
         <source>Majuscules et minuscules</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/ui/password-rules.component.ts</context>
-          <context context-type="linenumber">145</context>
+          <context context-type="linenumber">150</context>
         </context-group>
         <note priority="1" from="description">Règle de mot de passe, casse</note>
       </trans-unit>
       <trans-unit id="account.security.password.rule.server" datatype="html">
-        <source>Pas un mot de passe courant, ni votre nom ni votre e-mail (vérifié à l&apos;envoi)</source>
+        <source>Pas un mot de passe courant, ni votre nom ni votre e-mail</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/ui/password-rules.component.ts</context>
-          <context context-type="linenumber">149</context>
+          <context context-type="linenumber">154</context>
         </context-group>
         <note priority="1" from="description">Règle de mot de passe vérifiée par le serveur</note>
       </trans-unit>
@@ -3950,7 +3950,7 @@
         <source>règle respectée</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/ui/password-rules.component.ts</context>
-          <context context-type="linenumber">159</context>
+          <context context-type="linenumber">164</context>
         </context-group>
         <note priority="1" from="description">Règle respectée, lecteur d&apos;écran</note>
       </trans-unit>
@@ -3958,7 +3958,7 @@
         <source>règle non respectée</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/account/ui/password-rules.component.ts</context>
-          <context context-type="linenumber">161</context>
+          <context context-type="linenumber">166</context>
         </context-group>
         <note priority="1" from="description">Règle refusée, lecteur d&apos;écran</note>
       </trans-unit>
@@ -10329,7 +10329,7 @@
         <source>Confirmer le nouveau mot de passe</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/auth/pages/first-login.page.html</context>
-          <context context-type="linenumber">197,200</context>
+          <context context-type="linenumber">198,201</context>
         </context-group>
         <note priority="1" from="description">Champ confirmation du mot de passe</note>
       </trans-unit>
@@ -10337,7 +10337,7 @@
         <source>Code de vérification</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/auth/pages/first-login.page.html</context>
-          <context context-type="linenumber">222,225</context>
+          <context context-type="linenumber">223,226</context>
         </context-group>
         <note priority="1" from="description">Champ code de vérification</note>
       </trans-unit>
@@ -10345,7 +10345,7 @@
         <source> Votre double authentification est active : saisissez les 6 chiffres de l&apos;application ou un code de secours. </source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/auth/pages/first-login.page.html</context>
-          <context context-type="linenumber">242,245</context>
+          <context context-type="linenumber">243,246</context>
         </context-group>
         <note priority="1" from="description">Aide du champ code</note>
       </trans-unit>
@@ -10353,7 +10353,7 @@
         <source> Enregistrer et continuer </source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/auth/pages/first-login.page.html</context>
-          <context context-type="linenumber">261,263</context>
+          <context context-type="linenumber">262,264</context>
         </context-group>
         <note priority="1" from="description">Enregistrer le mot de passe et continuer</note>
       </trans-unit>
@@ -10361,7 +10361,7 @@
         <source> Vous serez reconnecté·e automatiquement avec le nouveau mot de passe. </source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/auth/pages/first-login.page.html</context>
-          <context context-type="linenumber">264,266</context>
+          <context context-type="linenumber">265,267</context>
         </context-group>
         <note priority="1" from="description">Reconnexion automatique</note>
       </trans-unit>
@@ -10369,7 +10369,7 @@
         <source> Après 5 tentatives échouées, le compte est verrouillé 15 minutes. </source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/auth/pages/first-login.page.html</context>
-          <context context-type="linenumber">267,271</context>
+          <context context-type="linenumber">268,272</context>
         </context-group>
         <note priority="1" from="description">Mention verrouillage</note>
       </trans-unit>
@@ -10377,7 +10377,7 @@
         <source>Étape 2 / 2</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/auth/pages/first-login.page.html</context>
-          <context context-type="linenumber">272,274</context>
+          <context context-type="linenumber">273,275</context>
         </context-group>
         <note priority="1" from="description">Étape 2 / 2</note>
       </trans-unit>
@@ -10385,7 +10385,7 @@
         <source> Mot de passe enregistré. </source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/auth/pages/first-login.page.html</context>
-          <context context-type="linenumber">278,280</context>
+          <context context-type="linenumber">279,281</context>
         </context-group>
         <note priority="1" from="description">Mot de passe enregistré</note>
       </trans-unit>
@@ -10393,7 +10393,7 @@
         <source> Activez la double authentification </source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/auth/pages/first-login.page.html</context>
-          <context context-type="linenumber">281,283</context>
+          <context context-type="linenumber">282,284</context>
         </context-group>
         <note priority="1" from="description">Titre de l&apos;étape 2</note>
       </trans-unit>
@@ -10401,7 +10401,7 @@
         <source> Obligatoire pour les administrateurs : sans elle, les pages d&apos;administration restent fermées. Un administrateur ne peut pas la désactiver ensuite. Les 10 codes de secours s&apos;afficheront à la fin, une seule fois : vous devrez confirmer les avoir enregistrés avant d&apos;accéder à l&apos;administration. </source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/auth/pages/first-login.page.html</context>
-          <context context-type="linenumber">284,289</context>
+          <context context-type="linenumber">285,290</context>
         </context-group>
         <note priority="1" from="description">Explication de l&apos;étape 2</note>
       </trans-unit>
@@ -10409,7 +10409,7 @@
         <source> Ouvrir l&apos;administration </source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/auth/pages/first-login.page.html</context>
-          <context context-type="linenumber">298,302</context>
+          <context context-type="linenumber">299,303</context>
         </context-group>
         <note priority="1" from="description">Ouvrir l&apos;administration après la 2FA</note>
       </trans-unit>
@@ -10417,7 +10417,7 @@
         <source> Configuration terminée </source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/auth/pages/first-login.page.html</context>
-          <context context-type="linenumber">303,305</context>
+          <context context-type="linenumber">304,306</context>
         </context-group>
         <note priority="1" from="description">Configuration terminée</note>
       </trans-unit>
@@ -10425,7 +10425,7 @@
         <source>Redirection…</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/auth/pages/first-login.page.html</context>
-          <context context-type="linenumber">305,310</context>
+          <context context-type="linenumber">306,311</context>
         </context-group>
         <note priority="1" from="description">Redirection en cours</note>
       </trans-unit>
@@ -10441,7 +10441,7 @@
         <source>Mot de passe enregistré. Reconnectez-vous avec votre nouveau mot de passe et votre code.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/auth/pages/first-login.page.ts</context>
-          <context context-type="linenumber">183</context>
+          <context context-type="linenumber">188</context>
         </context-group>
         <note priority="1" from="description">Mot de passe remplacé, reconnexion avec code</note>
       </trans-unit>
@@ -10449,7 +10449,7 @@
         <source>E-mail, mot de passe temporaire ou code incorrect.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/auth/pages/first-login.page.ts</context>
-          <context context-type="linenumber">232</context>
+          <context context-type="linenumber">237</context>
         </context-group>
         <note priority="1" from="description">Identifiants refusés à la première connexion, message unique</note>
       </trans-unit>
@@ -10457,7 +10457,7 @@
         <source>Ce compte ne peut pas changer son mot de passe pour le moment (adresse non confirmée ou compte suspendu).</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/auth/pages/first-login.page.ts</context>
-          <context context-type="linenumber">234</context>
+          <context context-type="linenumber">239</context>
         </context-group>
         <note priority="1" from="description">Compte non autorisé à changer son mot de passe</note>
       </trans-unit>
@@ -10465,7 +10465,7 @@
         <source>Opération impossible pour le moment. Rien n&apos;a été modifié ; réessayez dans un instant.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/auth/pages/first-login.page.ts</context>
-          <context context-type="linenumber">239</context>
+          <context context-type="linenumber">244</context>
         </context-group>
         <note priority="1" from="description">Première connexion impossible, serveur ou réseau</note>
       </trans-unit>

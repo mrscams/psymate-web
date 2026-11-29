@@ -185,6 +185,7 @@
             <pm-password-rules
               [id]="fieldId('newPassword') + '-rules'"
               [password]="newPassword()"
+              [personal]="personal()"
               [problems]="policyProblems()"
             />
             <pm-field-errors
