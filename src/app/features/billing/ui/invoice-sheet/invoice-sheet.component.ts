@@ -1,7 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
 import { BillingSettings } from '../../data/billing-settings.model';
-import { Invoice, InvoiceDueTerm, InvoiceIssuer } from '../../data/invoice-draft.model';
+import {
+  CreditReasonCode,
+  Invoice,
+  InvoiceDueTerm,
+  InvoiceIssuer,
+} from '../../data/invoice-draft.model';
+import { lastCreditNote, receivedPayments } from '../../data/invoice.model';
 import { formatSignedAmount } from '../../data/money';
 
 /** La feuille est en français dans les trois langues (G Q70) : ses libellés ne se traduisent pas. */
@@ -16,6 +22,17 @@ const MODE_WORDS: Record<string, string> = {
   other: 'autre moyen',
 };
 const MODE_ORDER = ['transfer', 'cheque', 'cash', 'card', 'other'];
+
+/**
+ * Motif imprimé sur un avoir (fiche 36, maquette 04 : libellés de la fiche ; « Autre » : le texte
+ * seul). En français dans les trois langues, comme toute la feuille.
+ */
+const REASON_WORDS: Record<CreditReasonCode, string> = {
+  session_cancelled: 'Séance annulée, facturée à tort',
+  wrong_amount: 'Erreur de montant',
+  wrong_recipient: 'Erreur de destinataire',
+  other: 'Autre motif',
+};
 
 /** Une ligne de la feuille, déjà mise en forme. */
 interface SheetLine {
@@ -82,7 +99,10 @@ function rate(bp: number): string {
  * sont ceux de l'API ; aucun n'est calculé ici (G Q69). Rien du dossier n'y figure : une ligne
  * porte une date et une désignation. Sans facture (éditeur vide), l'en-tête vient des réglages
  * (`issuer`), avec la date et l'échéance prévues ; destinataire et lignes restent vides, sans total.
- * Réutilisée par la fiche 36 (M15-18).
+ * Document émis (fiche 36, M15-18) : payée en partie, « Déjà réglé (mode, date) » et « Reste à
+ * régler » ; payée, « Facture acquittée », « Réglée le », « Réglé par … le … » et tampon
+ * « Acquittée » ; annulée, tampon « Annulée par AV-… » ; avoir, « Avoir », « Annule la facture »,
+ * motif, prix de la ligne annulée, total négatif, « À rembourser », sans modalités de règlement.
  */
 @Component({
   selector: 'pm-invoice-sheet',
@@ -126,9 +146,19 @@ export class InvoiceSheetComponent {
     return Boolean(who && !who.vatMention && who.vatRateBp !== null);
   });
 
-  protected readonly title = computed(() =>
-    this.invoice()?.kind === 'credit_note' ? 'Avoir' : 'Facture',
-  );
+  /** Un avoir (fiche 36) : « Annule la facture », motif, ni échéance ni modalités de règlement. */
+  protected readonly credit = computed(() => this.invoice()?.kind === 'credit_note');
+
+  /** Facture payée (statut servi) : la facture acquittée (fiche 36, Structure 2). */
+  protected readonly receipted = computed(() => {
+    const invoice = this.invoice();
+    return invoice?.kind === 'invoice' && invoice.status === 'paid';
+  });
+
+  protected readonly title = computed(() => {
+    if (this.credit()) return 'Avoir';
+    return this.receipted() ? 'Facture acquittée' : 'Facture';
+  });
 
   protected readonly number = computed(() => {
     const number = this.invoice()?.number;
@@ -136,6 +166,59 @@ export class InvoiceSheetComponent {
   });
 
   protected readonly draft = computed(() => (this.invoice()?.status ?? 'draft') === 'draft');
+
+  /** Tampon d'un document émis : « Acquittée » (payée), « Annulée par AV-… » (annulée). */
+  protected readonly stamp = computed<{ kind: 'paid' | 'void'; text: string } | null>(() => {
+    const invoice = this.invoice();
+    if (!invoice || invoice.kind !== 'invoice') return null;
+    if (invoice.status === 'paid') return { kind: 'paid', text: 'Acquittée' };
+    if (invoice.status === 'void') {
+      const number = lastCreditNote(invoice);
+      return { kind: 'void', text: number ? `Annulée par ${number}` : 'Annulée' };
+    }
+    return null;
+  });
+
+  /** Motif d'un avoir : libellé du code puis texte ; pour « Autre », le texte seul. */
+  protected readonly reason = computed(() => {
+    const invoice = this.invoice();
+    if (!invoice || !this.credit() || !invoice.reasonCode) return null;
+    const text = invoice.reasonText?.trim();
+    if (invoice.reasonCode === 'other') return text || REASON_WORDS.other;
+    const label = REASON_WORDS[invoice.reasonCode];
+    return text ? `${label} : ${text}` : label;
+  });
+
+  /** Paiements reçus qui valent, mis en forme (mode, date, montant servi). */
+  private readonly received = computed(() => {
+    const invoice = this.invoice();
+    return invoice
+      ? receivedPayments(invoice).map((payment) => ({
+          mode: MODE_WORDS[payment.mode] ?? MODE_WORDS['other'],
+          date: shortDate(payment.receivedOn),
+          receivedOn: payment.receivedOn,
+          amount: payment.amount,
+        }))
+      : [];
+  });
+
+  /**
+   * Dates de l'en-tête : « Date » et « Échéance » ; facture acquittée : « Réglée le » (le dernier
+   * paiement reçu, dans l'ordre du serveur) ; avoir : « Annule la facture » et son numéro.
+   */
+  protected readonly meta = computed<{ label: string; value: string; mono: boolean }[]>(() => {
+    const invoice = this.invoice();
+    const rows = [{ label: 'Date', value: this.date(), mono: false }];
+    if (invoice && this.credit()) {
+      rows.push({ label: 'Annule la facture', value: invoice.cancels?.number ?? '', mono: true });
+    } else if (this.receipted()) {
+      const last = this.received().at(-1);
+      if (last) rows.push({ label: 'Réglée le', value: longDate(last.receivedOn), mono: false });
+    } else {
+      rows.push({ label: 'Échéance', value: this.due(), mono: false });
+    }
+    return rows;
+  });
 
   protected readonly recipient = computed(() => {
     const recipient = this.invoice()?.recipient;
@@ -160,27 +243,60 @@ export class InvoiceSheetComponent {
     return invoice ? longDate(invoice.dueOn) : '';
   });
 
+  /**
+   * Lignes servies. Sur un avoir, le prix unitaire imprimé est celui de la ligne annulée (l'API sert
+   * le prix opposé) et le montant celui de l'avoir, négatif, comme le PDF.
+   */
   protected readonly lines = computed<SheetLine[]>(() =>
     (this.invoice()?.lines ?? []).map((line) => ({
       date: shortDate(line.occurredOn),
       label: line.label,
       quantity: String(line.quantity),
-      unitPrice: formatSignedAmount(line.unitPrice, SHEET),
+      unitPrice: formatSignedAmount(this.credit() ? -line.unitPrice : line.unitPrice, SHEET),
       amount: formatSignedAmount(line.amount, SHEET),
     })),
   );
 
+  /**
+   * Totaux servis. Payée en partie : « Déjà réglé (mode, date) » par paiement reçu, puis « Reste à
+   * régler » (le reste dû de l'API) ; facture acquittée : « Réglé par … le … » par paiement ; avoir :
+   * « À rembourser » quand le remboursement dû est positif. Aucun montant n'est calculé.
+   */
   protected readonly totals = computed<SheetTotal[]>(() => {
     const invoice = this.invoice();
     if (!invoice || invoice.lines.length === 0) return [];
     const money = (cents: number) => formatSignedAmount(cents, SHEET);
-    if (!this.liable()) return [{ label: 'Total', value: money(invoice.total), big: true }];
     const bp = invoice.issuer.vatRateBp;
-    return [
-      { label: 'Total HT', value: money(invoice.subtotal), big: true },
-      { label: bp === null ? 'TVA' : `TVA ${rate(bp)}`, value: money(invoice.vat), big: false },
-      { label: 'Total TTC', value: money(invoice.total), big: false },
-    ];
+    const totals: SheetTotal[] = this.liable()
+      ? [
+          { label: 'Total HT', value: money(invoice.subtotal), big: true },
+          { label: bp === null ? 'TVA' : `TVA ${rate(bp)}`, value: money(invoice.vat), big: false },
+          { label: 'Total TTC', value: money(invoice.total), big: false },
+        ]
+      : [{ label: 'Total', value: money(invoice.total), big: true }];
+    if (this.credit()) {
+      if (invoice.refundDue > 0) {
+        totals.push({ label: 'À rembourser', value: money(invoice.refundDue), big: false });
+      }
+    } else if (this.receipted()) {
+      for (const payment of this.received()) {
+        totals.push({
+          label: `Réglé par ${payment.mode} le ${payment.date}`,
+          value: money(payment.amount),
+          big: false,
+        });
+      }
+    } else if (invoice.status === 'partial' && this.received().length > 0) {
+      for (const payment of this.received()) {
+        totals.push({
+          label: `Déjà réglé (${payment.mode}, ${payment.date})`,
+          value: money(-payment.amount),
+          big: false,
+        });
+      }
+      totals.push({ label: 'Reste à régler', value: money(invoice.balanceDue), big: false });
+    }
+    return totals;
   });
 
   /** Mention de TVA, modalités de règlement, mention de bas de page. */
@@ -191,7 +307,8 @@ export class InvoiceSheetComponent {
     if (who.vatMention) paragraphs.push(`${who.vatMention.replace(/\.$/, '')}.`);
     if (this.liable() && who.vatNumber)
       paragraphs.push(`N° de TVA intracommunautaire ${who.vatNumber}.`);
-    if (this.invoice()?.kind !== 'credit_note') {
+    // Ni avoir (L5.6 : ses modes de l'instantané ne s'impriment pas) ni facture acquittée (PDF).
+    if (!this.credit() && !this.receipted()) {
       const modes = MODE_ORDER.filter((mode) => who.acceptedModes.includes(mode)).map(
         (mode) => MODE_WORDS[mode],
       );

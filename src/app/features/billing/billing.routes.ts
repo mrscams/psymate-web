@@ -6,6 +6,7 @@ import { billingSettingsLeaveGuard } from './pages/billing-settings.guard';
 import { BillingSettingsPage } from './pages/billing-settings.page';
 import { InvoicesPage } from './pages/invoices.page';
 import { InvoiceEditorPage, invoiceEditorMatcher } from './pages/invoice-editor.page';
+import { InvoicePage } from './pages/invoice.page';
 import { PaymentsPage } from './pages/payments.page';
 import type { BillingTab } from './ui/billing-header.component';
 
@@ -14,8 +15,11 @@ import type { BillingTab } from './ui/billing-header.component';
  * pleine largeur (`contentWidth: 'full'`, la page pose ses marges) ; l'en-tête de module (BillingPage)
  * coiffe les quatre onglets ; l'éditeur (/facturation/nouvelle et /facturation/brouillons/:id,
  * fiche 35) a sa propre barre, sur une seule route pour que la page reste la même quand l'URL
- * devient celle du brouillon créé. /facturation/:numero (fiche 36, M15-18) viendra après les routes
- * fixes et avant le repli : d'ici là, un lien vers une facture émise revient à /facturation.
+ * devient celle du brouillon créé. /facturation/:numero (fiche 36, M15-18 : facture émise ou avoir,
+ * avec sa propre barre) vient après les routes fixes (a-facturer, paiements, reglages, nouvelle,
+ * brouillons/:id) : un seul segment qui n'est pas une route fixe est un numéro ; un numéro inconnu
+ * montre l'état « Cette facture n'existe pas ». Le repli reste pour les adresses de plusieurs
+ * segments inconnues du module (elles reviennent à la liste).
  */
 export const BILLING_ROUTES: Routes = [
   {
@@ -58,6 +62,11 @@ export const BILLING_ROUTES: Routes = [
             title: $localize`:Titre d'onglet des réglages de facturation@@billing.pageTitle.settings:Réglages · Facturation · PsyMate`,
           },
         ],
+      },
+      {
+        path: ':numero',
+        component: InvoicePage,
+        title: $localize`:Titre d'onglet d'une facture émise, avant sa lecture (fiche 36)@@billing.pageTitle.invoice:Facture · PsyMate`,
       },
       // Repli : une adresse inconnue du module revient à la liste des factures (et non à /patients).
       { path: '**', redirectTo: '' },

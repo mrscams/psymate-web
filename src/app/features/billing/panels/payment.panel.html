@@ -1,0 +1,251 @@
+<pm-side-panel [title]="title" [subtitle]="subtitle()">
+  <form id="pm-payment-form" class="body" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <!-- Montant reçu -->
+    <div>
+      <div class="mf" data-focus-ring="container" [class.err]="invalid(form.controls.amount)">
+        <label [for]="id('amount')">
+          @if (refund) {
+            <ng-container
+              i18n="
+                Champ montant du panneau de remboursement (proposé)@@billing.payment.amountRefund"
+              >Montant remboursé</ng-container
+            >
+          } @else {
+            <ng-container
+              i18n="Champ montant du panneau de paiement (fiche 36)@@billing.payment.amount"
+              >Montant reçu</ng-container
+            >
+          }
+        </label>
+        <input
+          [id]="id('amount')"
+          class="amount"
+          type="text"
+          inputmode="decimal"
+          formControlName="amount"
+          dir="ltr"
+          required
+          [attr.aria-invalid]="invalid(form.controls.amount)"
+          [attr.aria-describedby]="id('amount') + '-hint ' + id('amount') + '-error'"
+        />
+        <span class="suffix" aria-hidden="true">€</span>
+      </div>
+      @if (invalid(form.controls.amount)) {
+        <p class="errmsg" [id]="id('amount') + '-error'">{{ messageOf(form.controls.amount) }}</p>
+      }
+      <p class="hint" [id]="id('amount') + '-hint'">
+        @if (refund) {
+          <ng-container
+            i18n="Aide du montant d'un remboursement (proposé)@@billing.payment.amountHintRefund"
+            >Le montant à rembourser est proposé. Saisissez moins pour un remboursement
+            partiel.</ng-container
+          >
+        } @else {
+          <ng-container i18n="Aide du montant reçu (fiche 36)@@billing.payment.amountHint"
+            >Le solde est proposé. Saisissez moins pour un paiement partiel.</ng-container
+          >
+        }
+      </p>
+    </div>
+
+    <!-- Mode de paiement : groupe de boutons radio (fiche 36, Accessibilité) -->
+    <div>
+      <div
+        class="flabel"
+        [id]="id('mode') + '-label'"
+        i18n="Groupe des modes du panneau de paiement (fiche 36)@@billing.payment.mode"
+      >
+        Mode de paiement
+      </div>
+      <div
+        class="modes"
+        role="radiogroup"
+        [attr.aria-labelledby]="id('mode') + '-label'"
+        [attr.aria-describedby]="invalid(form.controls.mode) ? id('mode') + '-error' : null"
+      >
+        @for (mode of data.modes; track mode) {
+          <label class="pick" [class.on]="form.controls.mode.value === mode">
+            <input type="radio" formControlName="mode" [value]="mode" />
+            <pm-mode-icon [mode]="mode" />
+            <span>{{ modeName(mode) }}</span>
+          </label>
+        }
+      </div>
+      @if (invalid(form.controls.mode)) {
+        <p class="errmsg" [id]="id('mode') + '-error'">{{ messageOf(form.controls.mode) }}</p>
+      }
+    </div>
+
+    <div class="fgrid">
+      <!-- Reçu le -->
+      <div>
+        <div class="dfield">
+          <label [for]="id('receivedOn')">
+            @if (refund) {
+              <ng-container
+                i18n="Champ date d'un remboursement (proposé)@@billing.payment.refundedOn"
+                >Remboursé le</ng-container
+              >
+            } @else {
+              <ng-container
+                i18n="Champ date du panneau de paiement (fiche 36)@@billing.payment.receivedOn"
+                >Reçu le</ng-container
+              >
+            }
+          </label>
+          <pm-date-field
+            formControlName="receivedOn"
+            [inputId]="id('receivedOn')"
+            [errorId]="id('receivedOn') + '-error'"
+            [invalid]="invalid(form.controls.receivedOn)"
+            [max]="today"
+          />
+        </div>
+        @if (invalid(form.controls.receivedOn)) {
+          <p class="errmsg" [id]="id('receivedOn') + '-error'">
+            {{ messageOf(form.controls.receivedOn) }}
+          </p>
+        }
+      </div>
+
+      <!-- Référence -->
+      <div>
+        <div class="mf" data-focus-ring="container" [class.err]="invalid(form.controls.reference)">
+          <label
+            [for]="id('reference')"
+            i18n="Champ référence du panneau de paiement (maquette 04)@@billing.payment.reference"
+            >Référence (facultatif)</label
+          >
+          <input
+            [id]="id('reference')"
+            type="text"
+            formControlName="reference"
+            dir="auto"
+            [placeholder]="referenceHint()"
+            [attr.maxlength]="limits.reference"
+            [attr.aria-invalid]="invalid(form.controls.reference)"
+            [attr.aria-describedby]="id('reference') + '-error'"
+          />
+        </div>
+        @if (invalid(form.controls.reference)) {
+          <p class="errmsg" [id]="id('reference') + '-error'">
+            {{ messageOf(form.controls.reference) }}
+          </p>
+        }
+      </div>
+    </div>
+
+    <!-- Note pour vous -->
+    <div>
+      <div class="mf area" data-focus-ring="container" [class.err]="invalid(form.controls.note)">
+        <label
+          [for]="id('note')"
+          i18n="Champ note du panneau de paiement (fiche 36)@@billing.payment.note"
+          >Note pour vous (facultatif)</label
+        >
+        <textarea
+          [id]="id('note')"
+          rows="2"
+          formControlName="note"
+          dir="auto"
+          placeholder="N'apparaît sur aucun document."
+          i18n-placeholder="
+            Indication du champ note d'un paiement (maquette 04)@@billing.payment.noteHint"
+          [attr.maxlength]="limits.note"
+          [attr.aria-invalid]="invalid(form.controls.note)"
+          [attr.aria-describedby]="id('note') + '-error'"
+        ></textarea>
+      </div>
+      @if (invalid(form.controls.note)) {
+        <p class="errmsg" [id]="id('note') + '-error'">{{ messageOf(form.controls.note) }}</p>
+      }
+    </div>
+
+    <!-- Encart de conséquence, relié au bouton de pied (fiche 36, Accessibilité) -->
+    @switch (outcome()) {
+      @case ('full') {
+        <div class="banner ok" [id]="id('outcome')">
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="m5 12.5 4.5 4.5L19 7.5" />
+          </svg>
+          @if (refund) {
+            <p
+              i18n="
+                Encart du panneau de remboursement, solde
+                (proposé)@@billing.payment.outcome.refundFull"
+            >
+              Après ce remboursement, il ne restera rien à rembourser.
+            </p>
+          } @else {
+            <p
+              i18n="
+                Encart du panneau de paiement, solde (maquette 04)@@billing.payment.outcome.full"
+            >
+              Après ce paiement, la facture sera <b>payée</b> et une facture acquittée sera
+              disponible pour sa mutuelle.
+            </p>
+          }
+        </div>
+      }
+      @case ('partial') {
+        <div class="banner" [id]="id('outcome')">
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <circle cx="12" cy="12" r="8.5" />
+            <path d="M12 11v5" />
+            <circle cx="12" cy="8" r=".5" />
+          </svg>
+          @if (refund) {
+            <p
+              i18n="
+                Encart du panneau de remboursement, remboursement partiel
+                (proposé)@@billing.payment.outcome.refundPartial"
+            >
+              Après ce remboursement, une partie restera à rembourser.
+            </p>
+          } @else {
+            <p
+              i18n="
+                Encart du panneau de paiement, paiement partiel (proposé, sans calcul du
+                reste)@@billing.payment.outcome.partial"
+            >
+              Après ce paiement, la facture sera <b>payée en partie</b>.
+            </p>
+          }
+        </div>
+      }
+    }
+
+    @if (message(); as text) {
+      <p class="panel-error" role="alert" dir="auto">{{ text }}</p>
+    }
+  </form>
+
+  <div pmPanelFooter class="actions">
+    <button
+      mat-stroked-button
+      type="button"
+      (click)="cancel()"
+      i18n="Bouton annuler du panneau de paiement@@billing.payment.cancel"
+    >
+      Annuler
+    </button>
+    <button
+      mat-flat-button
+      type="submit"
+      form="pm-payment-form"
+      [disabled]="busy() || blocked()"
+      [attr.aria-describedby]="outcome() ? id('outcome') : null"
+    >
+      @if (refund) {
+        <ng-container
+          i18n="Bouton du panneau de remboursement (proposé)@@billing.payment.submitRefund"
+          >Enregistrer le remboursement</ng-container
+        >
+      } @else {
+        <ng-container i18n="Bouton du panneau de paiement (fiche 36)@@billing.payment.submit"
+          >Enregistrer le paiement</ng-container
+        >
+      }
+    </button>
+  </div>
+</pm-side-panel>

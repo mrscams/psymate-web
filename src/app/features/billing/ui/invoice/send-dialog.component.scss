@@ -1,0 +1,77 @@
+// Dialogue « Envoyer la facture » (maquette facturation/04, cadres 4 et 10) : choix du modèle en
+// groupe segmenté (facture en retard), champs À, Objet, Message, pièce jointe en puce, mention.
+@use 'dialog';
+
+.body {
+  gap: 20px;
+}
+
+.seg {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  background: var(--surface-raised);
+
+  button {
+    flex: 1;
+    min-height: 26px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-secondary);
+    font: 500 14px/20px var(--font-ui);
+    cursor: pointer;
+
+    &:hover {
+      color: var(--text-primary);
+    }
+
+    &[aria-pressed='true'] {
+      background: var(--primary-tint);
+      color: var(--primary-hover);
+      font-weight: 600;
+    }
+  }
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--surface-sunken);
+  color: var(--text-secondary);
+  font: 500 12px/1 var(--font-ui);
+  white-space: nowrap;
+}
+
+.chip-ic,
+.btn-ic {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.btn-ic {
+  width: 16px;
+  height: 16px;
+  margin-inline-end: 6px;
+  vertical-align: -3px;
+}
+
+.hint {
+  margin: 0;
+}
+
+.mf.area textarea {
+  min-height: 118px;
+}

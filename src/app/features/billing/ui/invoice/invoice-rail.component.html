@@ -1,0 +1,275 @@
+<!-- Règlement -->
+<section class="panel settle" aria-labelledby="pm-inv-settle">
+  <h2
+    id="pm-inv-settle"
+    i18n="Carte Règlement du rail d'une facture (fiche 36)@@billing.invoice.settle"
+  >
+    Règlement
+  </h2>
+  @if (credit()) {
+    <dl class="kv">
+      <div>
+        <dt i18n="Ligne Total de la carte Règlement@@billing.invoice.total">Total</dt>
+        <dd dir="ltr">{{ signed(invoice().total) }}</dd>
+      </div>
+      <div>
+        <dt
+          i18n="
+            Ligne Remboursé de la carte Règlement d'un avoir (maquette 04)@@billing.invoice.refunded"
+        >
+          Remboursé
+        </dt>
+        <dd dir="ltr">{{ money(invoice().paid) }}</dd>
+      </div>
+      <div class="big">
+        <dt
+          i18n="
+            Ligne À rembourser de la carte Règlement d'un avoir (maquette
+            04)@@billing.invoice.refundDue"
+        >
+          À rembourser
+        </dt>
+        <dd dir="ltr" class="refund-due">{{ money(invoice().refundDue) }}</dd>
+      </div>
+    </dl>
+    @if (canPay()) {
+      <button
+        #primary
+        mat-flat-button
+        type="button"
+        class="block"
+        (click)="record.emit()"
+        i18n="
+          Bouton plein d'un avoir à rembourser (proposé, fiche 36)@@billing.invoice.recordRefund"
+      >
+        Enregistrer un remboursement
+      </button>
+    }
+  } @else {
+    <dl class="kv">
+      <div>
+        <dt i18n="Ligne Total de la carte Règlement@@billing.invoice.total">Total</dt>
+        <dd dir="ltr">{{ money(invoice().total) }}</dd>
+      </div>
+      <div>
+        <dt i18n="Ligne Réglé de la carte Règlement (fiche 36)@@billing.invoice.paid">Réglé</dt>
+        <dd dir="ltr" class="paid-amount">{{ money(invoice().paid) }}</dd>
+      </div>
+    </dl>
+    <div class="progress" role="img" [attr.aria-label]="progressLabel()">
+      <i [style.inline-size.%]="progress()"></i>
+    </div>
+    <dl class="kv">
+      @for (note of invoice().creditNotes; track note.id) {
+        <div>
+          <dt>
+            <ng-container
+              i18n="
+                Ligne d'un avoir dans la carte Règlement (maquette 04)@@billing.invoice.creditRow"
+              >Avoir</ng-container
+            >&ngsp;<a class="mono link" dir="ltr" [routerLink]="['/facturation', note.number]">{{
+              note.number
+            }}</a>
+          </dt>
+          <dd dir="ltr">{{ signed(note.total) }}</dd>
+        </div>
+      }
+      <div class="big">
+        <dt i18n="Ligne Reste dû de la carte Règlement (fiche 36)@@billing.invoice.balanceDue">
+          Reste dû
+        </dt>
+        <dd dir="ltr" class="balance-due">{{ money(invoice().balanceDue) }}</dd>
+      </div>
+      <div>
+        <dt i18n="Ligne Échéance de la carte Règlement (fiche 36)@@billing.invoice.dueOn">
+          Échéance
+        </dt>
+        <dd class="mono" dir="ltr">{{ dueOn() }}</dd>
+      </div>
+    </dl>
+    @if (canPay()) {
+      <button
+        #primary
+        mat-flat-button
+        type="button"
+        class="block"
+        (click)="record.emit()"
+        i18n="Bouton plein de la carte Règlement (fiche 36)@@billing.invoice.record"
+      >
+        Enregistrer un paiement
+      </button>
+    } @else if (paid()) {
+      <button #primary mat-flat-button type="button" class="block" (click)="receipted.emit()">
+        <svg class="btn-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 19.5h14" />
+        </svg>
+        <span i18n="Bouton plein d'une facture payée (fiche 36)@@billing.invoice.receipted"
+          >Télécharger la facture acquittée</span
+        >
+      </button>
+    }
+  }
+</section>
+
+<!-- Facture annulée (avoir) -->
+@if (credit() && invoice().cancels; as cancels) {
+  <section class="panel" aria-labelledby="pm-inv-cancels">
+    <h2
+      id="pm-inv-cancels"
+      i18n="
+        Carte du rail d'un avoir : la facture qu'il annule (maquette
+        04)@@billing.invoice.cancelsTitle"
+    >
+      Facture annulée
+    </h2>
+    <ul class="rows">
+      <li>
+        <span class="mono" dir="ltr">{{ cancels.number }}</span>
+        <a
+          class="r link"
+          [routerLink]="['/facturation', cancels.number]"
+          [attr.aria-label]="creditLinkLabel(cancels.number)"
+          i18n="Lien Ouvrir du rail d'une facture@@billing.invoice.open"
+          >Ouvrir</a
+        >
+      </li>
+    </ul>
+  </section>
+}
+
+<!-- Paiements -->
+<section class="panel" aria-labelledby="pm-inv-payments">
+  <h2
+    id="pm-inv-payments"
+    i18n="Carte Paiements du rail d'une facture (fiche 36)@@billing.invoice.payments"
+  >
+    Paiements
+  </h2>
+  @if (payments().length === 0) {
+    <p
+      class="muted empty"
+      role="status"
+      i18n="Carte Paiements vide (fiche 36)@@billing.invoice.noPayment"
+    >
+      Aucun paiement enregistré
+    </p>
+  } @else {
+    <ul class="rows payments">
+      @for (row of payments(); track row.payment.id) {
+        <li [class.cancelled]="row.cancelled !== null">
+          <pm-mode-icon class="muted lg" [mode]="row.payment.mode" />
+          <div class="what">
+            <div class="x">
+              {{ row.mode }}
+              @if (row.reference; as reference) {
+                <span class="muted ref" dir="auto">{{ reference }}</span>
+              }
+            </div>
+            <div class="s muted">
+              <span class="mono x" dir="ltr">{{ row.date }}</span>
+              @if (row.refund) {
+                &ngsp;<ng-container
+                  i18n="
+                    Mention d'un remboursement dans le rail (maquette 04)@@billing.invoice.refundTag"
+                  >· remboursement</ng-container
+                >
+              }
+            </div>
+            @if (row.cancelled; as cancelled) {
+              <div
+                class="s muted"
+                i18n="Paiement annulé dans le rail (maquette 04)@@billing.invoice.cancelledOn"
+              >
+                Annulé le <span class="mono" dir="ltr">{{ cancelled }}</span>
+              </div>
+            }
+          </div>
+          <span class="r amount" dir="ltr">{{ row.amount }}</span>
+          @if (row.menu) {
+            <button
+              type="button"
+              class="icon-btn"
+              [attr.aria-label]="menuLabel(row)"
+              [title]="menuLabel(row)"
+              [matMenuTriggerFor]="paymentMenu"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <circle cx="5" cy="12" r="1" />
+                <circle cx="12" cy="12" r="1" />
+                <circle cx="19" cy="12" r="1" />
+              </svg>
+            </button>
+            <mat-menu #paymentMenu="matMenu" xPosition="before">
+              <button mat-menu-item type="button" (click)="receipt.emit(row.payment)">
+                <svg class="menu-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 19.5h14" />
+                </svg>
+                <span i18n="Entrée du menu d'un paiement (fiche 36)@@billing.invoice.receipt"
+                  >Télécharger le reçu</span
+                >
+              </button>
+              <button mat-menu-item type="button" (click)="cancelPayment.emit(row.payment)">
+                <svg class="menu-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <circle cx="12" cy="12" r="8.5" />
+                  <path d="m6 18 12-12" />
+                </svg>
+                <span i18n="Entrée du menu d'un paiement (fiche 36)@@billing.invoice.cancelPayment"
+                  >Annuler le paiement</span
+                >
+              </button>
+            </mat-menu>
+          }
+        </li>
+      }
+    </ul>
+  }
+</section>
+
+<!-- Séances facturées -->
+@if (!credit() && sessions().length > 0) {
+  <section class="panel" aria-labelledby="pm-inv-sessions">
+    <h2
+      id="pm-inv-sessions"
+      i18n="Carte Séances facturées du rail d'une facture (fiche 36)@@billing.invoice.sessions"
+    >
+      Séances facturées
+    </h2>
+    <ul class="rows sessions">
+      @for (session of sessions(); track session.id) {
+        <li>
+          <span class="mono s" dir="ltr">{{ session.date }}</span>
+          <span class="muted label">{{ session.label }}</span>
+          <a
+            class="r link"
+            [routerLink]="patientTimeline()"
+            [queryParams]="focusParam(session.entryId)"
+            [attr.aria-label]="sessionLabel(session.date)"
+            i18n="Lien Ouvrir du rail d'une facture@@billing.invoice.open"
+            >Ouvrir</a
+          >
+        </li>
+      }
+    </ul>
+  </section>
+}
+
+<!-- Historique -->
+<section class="panel" aria-labelledby="pm-inv-history">
+  <h2
+    id="pm-inv-history"
+    i18n="Carte Historique du rail d'une facture (fiche 36)@@billing.invoice.history"
+  >
+    Historique
+  </h2>
+  <ol class="hist">
+    @for (item of history(); track $index) {
+      <li>
+        <!-- dir=auto : une phrase restée en français (cible non traduite) garde son ordre en arabe. -->
+        <span dir="auto">{{ item.text }}</span>
+        <span class="when"
+          ><span dir="ltr">{{ item.date }} · {{ item.time }}</span></span
+        >
+      </li>
+    }
+  </ol>
+</section>

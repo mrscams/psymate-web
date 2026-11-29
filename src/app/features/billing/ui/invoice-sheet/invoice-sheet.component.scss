@@ -217,6 +217,26 @@ td:last-child {
   &.draft {
     color: var(--paper-text-secondary);
   }
+
+  // Tampon « Acquittée » (fiche 36, Tokens : success, valeur claire fixe de la feuille).
+  &.paid {
+    color: var(--paper-success);
+  }
+
+  // Tampon « Annulée par AV-… » (maquette 04 : text-secondary de la feuille).
+  &.void {
+    color: var(--paper-text-secondary);
+  }
+}
+
+// Motif d'un avoir (maquette 04, `.p-reason`) : sous les dates, avant les lignes.
+.p-reason {
+  margin: -8px 0 18px;
+
+  .p-k {
+    display: inline;
+    margin-inline-end: 8px;
+  }
 }
 
 .p-foot {

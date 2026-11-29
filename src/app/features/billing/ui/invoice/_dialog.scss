@@ -1,0 +1,106 @@
+// Dialogues d'une facture émise (maquette facturation/04, `.dialog` : 560 px, rayon 12, titre
+// 20 / 28 ; croix en haut à la fin ; corps en grille à 16 px ; pied « Annuler · action pleine »).
+// Inclus par « Créer un avoir » et « Envoyer la facture ». Propriétés logiques seulement.
+@use '../settings/fields';
+
+:host {
+  display: block;
+  position: relative;
+  color: var(--text-primary);
+}
+
+h2 {
+  padding-inline-end: 60px;
+}
+
+.close {
+  position: absolute;
+  top: 16px;
+  inset-inline-end: 16px;
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--surface-sunken);
+    color: var(--text-primary);
+  }
+
+  svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+  }
+}
+
+.body {
+  display: grid;
+  gap: 16px;
+  padding-top: 8px !important;
+
+  p {
+    margin: 0;
+  }
+}
+
+.muted {
+  color: var(--text-secondary);
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.s {
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.changed {
+  color: var(--text-secondary);
+}
+
+.flabel {
+  margin: 0 0 8px;
+  font: 600 14px/20px var(--font-ui);
+}
+
+.errmsg {
+  margin: 4px 0 0;
+  color: var(--danger);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.error {
+  color: var(--danger);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+// Encarts : surface-ground (information), warning-bg (à rembourser) ; texte neutre.
+.banner.warn {
+  background: var(--warning-bg);
+
+  .ic {
+    color: var(--warning);
+  }
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 8px 24px 24px;
+}

@@ -1,0 +1,271 @@
+// Rail d'une facture émise (maquette facturation/04, `.side`, `.panel`, `.kv`, `.progress`, `.rows`,
+// `.hist` de facturation.css) : cartes surface-raised empilées à 16 px ; barre de progression success
+// sur surface-sunken ; reste dû en Subtitle 2 (16 / 22, 600). Propriétés logiques seulement : en
+// arabe, montants alignés du côté de fin. Les liens dans une ligne de texte sont soulignés.
+:host {
+  display: block;
+  min-width: 0;
+  color: var(--text-primary);
+  font: 400 14px/20px var(--font-ui);
+}
+
+.muted {
+  color: var(--text-secondary);
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.s {
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.panel {
+  padding: 16px 18px;
+  background: var(--surface-raised);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+
+  & + .panel {
+    margin-top: 16px;
+  }
+
+  h2 {
+    margin: 0 0 10px;
+    font: 600 16px/22px var(--font-ui);
+  }
+}
+
+.kv {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 12px;
+  margin: 0;
+
+  > div {
+    display: contents;
+  }
+
+  dt {
+    color: var(--text-secondary);
+  }
+
+  dd {
+    margin: 0;
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .big dt,
+  .big dd {
+    color: var(--text-primary);
+    font: 600 16px/22px var(--font-ui);
+  }
+
+  & + .kv {
+    margin-top: 8px;
+  }
+}
+
+.progress {
+  height: 6px;
+  margin: 10px 0 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--surface-sunken);
+
+  i {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--success);
+  }
+
+  & + .kv {
+    margin-top: 8px;
+  }
+}
+
+.block {
+  width: 100%;
+  margin-top: 14px;
+}
+
+.btn-ic {
+  width: 16px;
+  height: 16px;
+  margin-inline-end: 6px;
+  vertical-align: -3px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+// Lien dans une ligne de texte : souligné en permanence (axe link-in-text-block).
+.link {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 0;
+    border-block-end: 1px solid var(--border-subtle);
+
+    &:first-child {
+      padding-top: 0;
+    }
+
+    &:last-child {
+      padding-bottom: 0;
+      border-block-end: 0;
+    }
+  }
+
+  .what {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .ref {
+    white-space: nowrap;
+  }
+
+  .label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .r {
+    margin-inline-start: auto;
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .what + .r {
+    margin-inline-start: 0;
+  }
+
+  // Paiement annulé (maquette 04) : barré, « Annulé le … » non barré.
+  li.cancelled .x,
+  li.cancelled .r {
+    color: var(--text-secondary);
+    text-decoration: line-through;
+  }
+}
+
+pm-mode-icon.lg {
+  --pm-mode-icon-size: 20px;
+
+  width: 20px;
+}
+
+.empty {
+  margin: 0;
+}
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--surface-sunken);
+    color: var(--text-primary);
+  }
+
+  svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+  }
+}
+
+.menu-ic {
+  width: 18px;
+  height: 18px;
+  margin-inline-end: 8px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+// Historique (maquette `.hist`) : liste ordonnée, une pastille et un filet par entrée.
+.hist {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    position: relative;
+    padding-block: 0 14px;
+    padding-inline: 20px 0;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset-inline-start: 3px;
+      top: 7px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--text-secondary);
+    }
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset-inline-start: 6px;
+      top: 18px;
+      bottom: 0;
+      width: 1px;
+      background: var(--border-subtle);
+    }
+
+    &:last-child {
+      padding-bottom: 0;
+
+      &::after {
+        display: none;
+      }
+    }
+  }
+
+  .when {
+    display: block;
+    color: var(--text-secondary);
+    font: 400 12px/16px var(--font-mono);
+    // La date (en chiffres, dir=ltr à l'intérieur) s'aligne sur le début de l'entrée (fiche 36,
+    // Version arabe : à droite en arabe).
+  }
+}

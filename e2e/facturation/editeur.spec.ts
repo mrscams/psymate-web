@@ -271,9 +271,10 @@ test('M15-17 fiche 35 : « Émettre la facture » ouvre le dialogue avec nextNum
     ['other', issued.total],
   ]);
   await expect(page.getByText(`Facture ${issued.number} émise`)).toBeVisible();
-  // L'écran n'est plus l'éditeur : la route de la facture émise (fiche 36, M15-18) ; d'ici là, le
-  // repli du module mène à la liste. Le brouillon émis ne se rouvre plus dans l'éditeur.
-  await expect(page).not.toHaveURL(/brouillons/);
+  // L'écran n'est plus l'éditeur : la route de la facture émise (fiche 36, M15-18). Le brouillon
+  // émis ne se rouvre plus dans l'éditeur.
+  await expect(page).toHaveURL(new RegExp(`/fr/facturation/${issued.number}$`));
+  await expect(page.locator('pm-invoice-page')).toBeVisible();
   await page.goto(`/fr/facturation/brouillons/${created.id}`);
   await expect(page).not.toHaveURL(/brouillons/);
   await expect(page.locator('pm-invoice-editor-page')).toHaveCount(0);

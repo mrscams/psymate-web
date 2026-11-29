@@ -40,12 +40,16 @@
       }
     </div>
     <dl>
-      <dt>Date</dt>
-      <dd>{{ date() }}</dd>
-      <dt>Échéance</dt>
-      <dd>{{ due() }}</dd>
+      @for (row of meta(); track row.label) {
+        <dt>{{ row.label }}</dt>
+        <dd [class.mono]="row.mono">{{ row.value }}</dd>
+      }
     </dl>
   </div>
+
+  @if (reason(); as reason) {
+    <p class="p-reason"><span class="p-k">Motif</span>{{ reason }}</p>
+  }
 
   <table>
     <thead>
@@ -98,6 +102,8 @@
 
   @if (draft()) {
     <span class="stamp draft">Brouillon</span>
+  } @else if (stamp(); as stamp) {
+    <span [class]="'stamp ' + stamp.kind">{{ stamp.text }}</span>
   }
   <div class="p-foot">{{ foot() }}</div>
 </div>

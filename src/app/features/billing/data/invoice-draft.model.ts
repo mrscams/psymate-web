@@ -74,10 +74,45 @@ export interface InvoicePayment {
   id: string;
   kind: 'payment' | 'refund';
   mode: string;
+  /** Centimes, toujours positif (`kind` dit le remboursement). */
   amount: number;
+  /** AAAA-MM-JJ. */
   receivedOn: string;
   reference: string | null;
+  /** Note pour le praticien ; sur aucun document. */
+  note: string | null;
+  /** ISO 8601 UTC ; null si le paiement vaut. */
   cancelledAt: string | null;
+}
+
+/** Motif d'un avoir (contrat : `reasonCode`). */
+export type CreditReasonCode = 'session_cancelled' | 'wrong_amount' | 'wrong_recipient' | 'other';
+export const CREDIT_REASON_CODES: readonly CreditReasonCode[] = [
+  'session_cancelled',
+  'wrong_amount',
+  'wrong_recipient',
+  'other',
+];
+
+/** Avoir émis sur une facture (`creditNotes[]`) ; total en centimes, négatif. */
+export interface InvoiceCreditNoteRef {
+  id: string;
+  number: string;
+  total: number;
+  /** AAAA-MM-JJ. */
+  issueDate: string;
+}
+
+/**
+ * Événement de l'historique (`history[]`, du plus ancien au plus récent) : `kind` parmi
+ * draft_created, issued, sent, payment_recorded, payment_cancelled, credit_note_issued, voided ;
+ * `detail` tel que l'API le sert (L5.6).
+ */
+export interface InvoiceHistoryEvent {
+  kind: string;
+  /** ISO 8601 UTC. */
+  at: string;
+  detail: Record<string, unknown>;
 }
 
 export interface Invoice {
@@ -87,6 +122,8 @@ export interface Invoice {
   number: string | null;
   status: InvoiceStatus;
   overdue: boolean;
+  /** Jours de retard ; null sans retard. */
+  overdueDays: number | null;
   patient: { id: string; displayName: string; archived: boolean };
   issuer: InvoiceIssuer;
   recipient: InvoiceRecipient;
@@ -100,11 +137,27 @@ export interface Invoice {
   subtotal: number;
   vat: number;
   total: number;
+  /** Payé (paiements non annulés) ; pour un avoir, remboursé. */
   paid: number;
+  /** Jamais négatif ; 0 pour un avoir. */
   balanceDue: number;
+  /** Total crédité par les avoirs de cette facture, positif ; 0 pour un avoir. */
+  credited: number;
+  /** Avoir : montant encore à rembourser, positif ; 0 pour une facture. */
+  refundDue: number;
   /** Brouillon : numéro qu'il recevrait s'il était émis maintenant. */
   nextNumberPreview: string | null;
+  /** Du plus ancien au plus récent. */
   payments: InvoicePayment[];
+  /** Avoirs émis sur cette facture, par date d'émission puis numéro. */
+  creditNotes: InvoiceCreditNoteRef[];
+  /** Avoir : la facture qu'il annule ; null pour une facture. */
+  cancels: { id: string; number: string } | null;
+  /** Avoir : motif ; null pour une facture. */
+  reasonCode: CreditReasonCode | null;
+  reasonText: string | null;
+  /** Du plus ancien au plus récent (contrat). */
+  history: InvoiceHistoryEvent[];
   /** ISO 8601 UTC. */
   updatedAt: string | null;
 }

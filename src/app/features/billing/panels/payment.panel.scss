@@ -1,0 +1,112 @@
+// Panneau « Enregistrer un paiement » (maquette facturation/04, cadre 2, `.side-panel`) : champs
+// empilés à 20 px ; puces de mode à contour border-strong, choisie en primary-tint, bord primary,
+// texte primary-hover (fiche 36, Tokens) ; encart de conséquence success-bg (soldée) ou
+// surface-ground (information), texte neutre. Propriétés logiques seulement.
+@use '../ui/settings/fields';
+
+:host {
+  display: block;
+  height: 100%;
+  color: var(--text-primary);
+}
+
+.body {
+  display: grid;
+  gap: 20px;
+  align-content: start;
+  padding-top: 10px;
+}
+
+.flabel {
+  margin: 0 0 8px;
+  font: 600 14px/20px var(--font-ui);
+}
+
+.mf input.amount {
+  font-variant-numeric: tabular-nums;
+}
+
+.errmsg {
+  margin: 4px 0 0;
+  color: var(--danger);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+// Champ date partagé dans le dessin des champs à étiquette encochée (comme l'éditeur).
+.dfield {
+  position: relative;
+
+  > label {
+    position: absolute;
+    z-index: 1;
+    inset-inline-start: 8px;
+    top: -9px;
+    padding: 0 4px;
+    background: var(--surface-raised);
+    color: var(--text-secondary);
+    font: 400 12px/16px var(--font-ui);
+    white-space: nowrap;
+  }
+}
+
+.modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+// Puce d'un mode : un bouton radio natif masqué, l'étiquette porte le dessin et l'anneau de focus.
+.pick {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  box-sizing: border-box;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface-raised);
+  color: var(--text-secondary);
+  white-space: nowrap;
+  cursor: pointer;
+
+  input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  &:focus-within {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  &.on {
+    border-color: var(--primary);
+    background: var(--primary-tint);
+    color: var(--primary-hover);
+    font-weight: 600;
+  }
+}
+
+.banner.ok {
+  background: var(--success-bg);
+
+  .ic {
+    color: var(--success);
+  }
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  width: 100%;
+}

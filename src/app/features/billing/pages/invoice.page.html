@@ -1,0 +1,55 @@
+@if (kind(); as state) {
+  <div class="page">
+    @switch (state) {
+      @case ('loading') {
+        <div class="split">
+          <div class="paper-wrap">
+            <pm-state kind="loading" skeleton="block" [lines]="6" />
+          </div>
+          <div class="side">
+            <pm-state kind="loading" skeleton="card" [lines]="3" />
+          </div>
+        </div>
+      }
+      @case ('missing') {
+        <pm-state kind="empty" [title]="missingTitle" [action]="backToList" />
+      }
+      @default {
+        <pm-state kind="error" [title]="errorTitle" [message]="errorMessage" [action]="retry" />
+      }
+    }
+  </div>
+} @else if (invoice(); as invoice) {
+  <pm-invoice-bar
+    [invoice]="invoice"
+    [locale]="locale"
+    (sent)="request('envoi')"
+    (pdf)="downloadPdf()"
+    (duplicated)="duplicate()"
+    (credited)="request('avoir')"
+  />
+
+  @if (warning(); as message) {
+    <div class="inv-banner">
+      <pm-status-banner level="warning" [message]="message" />
+    </div>
+  }
+
+  <div class="page">
+    <div class="split">
+      <section class="paper-wrap" role="region" [attr.aria-label]="sheetLabel">
+        <pm-invoice-sheet [invoice]="invoice" />
+      </section>
+      <aside class="side">
+        <pm-invoice-rail
+          [invoice]="invoice"
+          [locale]="locale"
+          (record)="request('paiement')"
+          (receipted)="downloadPdf(true)"
+          (receipt)="downloadReceipt($event)"
+          (cancelPayment)="cancelPayment($event)"
+        />
+      </aside>
+    </div>
+  </div>
+}

@@ -30045,6 +30045,1262 @@
         </context-group>
         <note priority="1" from="description">Annulation en échec (réseau, 5xx)</note>
       </trans-unit>
+      <trans-unit id="billing.pageTitle.invoice" datatype="html">
+        <source>Facture · PsyMate</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/billing.routes.ts</context>
+          <context context-type="linenumber">69</context>
+        </context-group>
+        <note priority="1" from="description">Titre d&apos;onglet d&apos;une facture émise, avant sa lecture (fiche 36)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.missing" datatype="html">
+        <source>Cette facture n&apos;existe pas</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice.page.ts</context>
+          <context context-type="linenumber">122</context>
+        </context-group>
+        <note priority="1" from="description">État introuvable d&apos;une facture (fiche 36)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.error" datatype="html">
+        <source>La facture n&apos;a pas pu être chargée</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice.page.ts</context>
+          <context context-type="linenumber">123</context>
+        </context-group>
+        <note priority="1" from="description">Erreur de lecture d&apos;une facture (proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.backToList" datatype="html">
+        <source>Retour aux factures</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice.page.ts</context>
+          <context context-type="linenumber">130</context>
+        </context-group>
+        <note priority="1" from="description">Lien de l&apos;état introuvable d&apos;une facture vers la liste (fiche 36)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.sheet" datatype="html">
+        <source>Feuille de la facture</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice.page.ts</context>
+          <context context-type="linenumber">133</context>
+        </context-group>
+        <note priority="1" from="description">Nom de la région de la feuille d&apos;une facture émise (proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.cancelTitle" datatype="html">
+        <source>Annuler ce paiement de <x id="amount" equiv-text="amount"/> ?</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice.page.ts</context>
+          <context context-type="linenumber">228</context>
+        </context-group>
+        <note priority="1" from="description">Confirmation avant d&apos;annuler un paiement (fiche 36)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.cancelBody" datatype="html">
+        <source>Il restera visible, barré, dans l&apos;historique.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice.page.ts</context>
+          <context context-type="linenumber">229</context>
+        </context-group>
+        <note priority="1" from="description">Explication de la confirmation d&apos;annulation d&apos;un paiement (fiche 36)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.cancelConfirm" datatype="html">
+        <source>Annuler le paiement</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice.page.ts</context>
+          <context context-type="linenumber">230</context>
+        </context-group>
+        <note priority="1" from="description">Bouton de la confirmation d&apos;annulation d&apos;un paiement (proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.cancelKeep" datatype="html">
+        <source>Garder le paiement</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice.page.ts</context>
+          <context context-type="linenumber">231</context>
+        </context-group>
+        <note priority="1" from="description">Bouton qui renonce à annuler un paiement (proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.refundRecorded" datatype="html">
+        <source>Remboursement enregistré</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice.page.ts</context>
+          <context context-type="linenumber">298</context>
+        </context-group>
+        <note priority="1" from="description">Toast après l&apos;enregistrement d&apos;un remboursement (proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.paymentRecorded" datatype="html">
+        <source>Paiement enregistré</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice.page.ts</context>
+          <context context-type="linenumber">299</context>
+        </context-group>
+        <note priority="1" from="description">Toast après l&apos;enregistrement d&apos;un paiement (fiche 36)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.creditIssued" datatype="html">
+        <source>Avoir <x id="number" equiv-text="creditNumber"/> émis</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice.page.ts</context>
+          <context context-type="linenumber">338</context>
+        </context-group>
+        <note priority="1" from="description">Toast après l&apos;émission d&apos;un avoir (fiche 36)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.openCredit" datatype="html">
+        <source>Ouvrir l&apos;avoir</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice.page.ts</context>
+          <context context-type="linenumber">340</context>
+        </context-group>
+        <note priority="1" from="description">Action du toast d&apos;un avoir émis (fiche 36)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.lineCredited" datatype="html">
+        <source>Une ligne choisie est déjà annulée par un autre avoir : la facture a été relue.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice.page.ts</context>
+          <context context-type="linenumber">353</context>
+        </context-group>
+        <note priority="1" from="description">Avertissement, ligne déjà annulée par un autre avoir (409 LINE_ALREADY_CREDITED, proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.creditSent" datatype="html">
+        <source>Avoir envoyé à <x id="email" equiv-text="result.to"/></source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice.page.ts</context>
+          <context context-type="linenumber">389</context>
+        </context-group>
+        <note priority="1" from="description">Toast après l&apos;envoi d&apos;un avoir par e-mail (proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.sent" datatype="html">
+        <source>Facture envoyée à <x id="email" equiv-text="result.to"/></source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/invoice.page.ts</context>
+          <context context-type="linenumber">390</context>
+        </context-group>
+        <note priority="1" from="description">Toast après l&apos;envoi d&apos;une facture par e-mail (fiche 36)</note>
+      </trans-unit>
+      <trans-unit id="billing.payment.amountRefund" datatype="html">
+        <source>Montant remboursé</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/panels/payment.panel.html</context>
+          <context context-type="linenumber">11,15</context>
+        </context-group>
+        <note priority="1" from="description">Champ montant du panneau de remboursement (proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.payment.amount" datatype="html">
+        <source>Montant reçu</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/panels/payment.panel.html</context>
+          <context context-type="linenumber">16,21</context>
+        </context-group>
+        <note priority="1" from="description">Champ montant du panneau de paiement (fiche 36)</note>
+      </trans-unit>
+      <trans-unit id="billing.payment.amountHintRefund" datatype="html">
+        <source>Le montant à rembourser est proposé. Saisissez moins pour un remboursement partiel.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/panels/payment.panel.html</context>
+          <context context-type="linenumber">40,44</context>
+        </context-group>
+        <note priority="1" from="description">Aide du montant d&apos;un remboursement (proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.payment.amountHint" datatype="html">
+        <source>Le solde est proposé. Saisissez moins pour un paiement partiel.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/panels/payment.panel.html</context>
+          <context context-type="linenumber">45,51</context>
+        </context-group>
+        <note priority="1" from="description">Aide du montant reçu (fiche 36)</note>
+      </trans-unit>
+      <trans-unit id="billing.payment.mode" datatype="html">
+        <source> Mode de paiement </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/panels/payment.panel.html</context>
+          <context context-type="linenumber">58,63</context>
+        </context-group>
+        <note priority="1" from="description">Groupe des modes du panneau de paiement (fiche 36)</note>
+      </trans-unit>
+      <trans-unit id="billing.payment.refundedOn" datatype="html">
+        <source>Remboursé le</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/panels/payment.panel.html</context>
+          <context context-type="linenumber">87,90</context>
+        </context-group>
+        <note priority="1" from="description">Champ date d&apos;un remboursement (proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.payment.receivedOn" datatype="html">
+        <source>Reçu le</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/panels/payment.panel.html</context>
+          <context context-type="linenumber">92,96</context>
+        </context-group>
+        <note priority="1" from="description">Champ date du panneau de paiement (fiche 36)</note>
+      </trans-unit>
+      <trans-unit id="billing.payment.reference" datatype="html">
+        <source>Référence (facultatif)</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/panels/payment.panel.html</context>
+          <context context-type="linenumber">117,121</context>
+        </context-group>
+        <note priority="1" from="description">Champ référence du panneau de paiement (maquette 04)</note>
+      </trans-unit>
+      <trans-unit id="billing.payment.note" datatype="html">
+        <source>Note pour vous (facultatif)</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/panels/payment.panel.html</context>
+          <context context-type="linenumber">144,148</context>
+        </context-group>
+        <note priority="1" from="description">Champ note du panneau de paiement (fiche 36)</note>
+      </trans-unit>
+      <trans-unit id="billing.payment.noteHint" datatype="html">
+        <source>N&apos;apparaît sur aucun document.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/panels/payment.panel.html</context>
+          <context context-type="linenumber">151,153</context>
+        </context-group>
+        <note priority="1" from="description">Indication du champ note d&apos;un paiement (maquette 04)</note>
+      </trans-unit>
+      <trans-unit id="billing.payment.outcome.refundFull" datatype="html">
+        <source> Après ce remboursement, il ne restera rien à rembourser. </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/panels/payment.panel.html</context>
+          <context context-type="linenumber">177,182</context>
+        </context-group>
+        <note priority="1" from="description">Encart du panneau de remboursement, solde
+                (proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.payment.outcome.full" datatype="html">
+        <source> Après ce paiement, la facture sera <x id="START_BOLD_TEXT" ctype="x-b" equiv-text="&lt;b&gt;"/>payée<x id="CLOSE_BOLD_TEXT" ctype="x-b" equiv-text="&lt;/b&gt;"/> et une facture acquittée sera disponible pour sa mutuelle. </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/panels/payment.panel.html</context>
+          <context context-type="linenumber">184,186</context>
+        </context-group>
+        <note priority="1" from="description">Encart du panneau de paiement, solde (maquette 04)</note>
+      </trans-unit>
+      <trans-unit id="billing.payment.outcome.refundPartial" datatype="html">
+        <source> Après ce remboursement, une partie restera à rembourser. </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/panels/payment.panel.html</context>
+          <context context-type="linenumber">203,208</context>
+        </context-group>
+        <note priority="1" from="description">Encart du panneau de remboursement, remboursement partiel
+                (proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.payment.outcome.partial" datatype="html">
+        <source> Après ce paiement, la facture sera <x id="START_BOLD_TEXT" ctype="x-b" equiv-text="&lt;b&gt;"/>payée en partie<x id="CLOSE_BOLD_TEXT" ctype="x-b" equiv-text="&lt;/b&gt;"/>. </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/panels/payment.panel.html</context>
+          <context context-type="linenumber">211,213</context>
+        </context-group>
+        <note priority="1" from="description">Encart du panneau de paiement, paiement partiel (proposé, sans calcul du
+                reste)</note>
+      </trans-unit>
+      <trans-unit id="billing.payment.cancel" datatype="html">
+        <source> Annuler </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/panels/payment.panel.html</context>
+          <context context-type="linenumber">230,235</context>
+        </context-group>
+        <note priority="1" from="description">Bouton annuler du panneau de paiement</note>
+      </trans-unit>
+      <trans-unit id="billing.payment.submitRefund" datatype="html">
+        <source>Enregistrer le remboursement</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/panels/payment.panel.html</context>
+          <context context-type="linenumber">242,245</context>
+        </context-group>
+        <note priority="1" from="description">Bouton du panneau de remboursement (proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.payment.submit" datatype="html">
+        <source>Enregistrer le paiement</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/panels/payment.panel.html</context>
+          <context context-type="linenumber">246,252</context>
+        </context-group>
+        <note priority="1" from="description">Bouton du panneau de paiement (fiche 36)</note>
+      </trans-unit>
+      <trans-unit id="billing.payment.titleRefund" datatype="html">
+        <source>Enregistrer un remboursement</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/panels/payment.panel.ts</context>
+          <context context-type="linenumber">108</context>
+        </context-group>
+        <note priority="1" from="description">Titre du panneau de remboursement d&apos;un avoir (proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.payment.title" datatype="html">
+        <source>Enregistrer un paiement</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/panels/payment.panel.ts</context>
+          <context context-type="linenumber">109</context>
+        </context-group>
+        <note priority="1" from="description">Titre du panneau de paiement (fiche 36)</note>
+      </trans-unit>
+      <trans-unit id="billing.payment.subtitleRefund" datatype="html">
+        <source><x id="number" equiv-text="number"/> · <x id="patient" equiv-text="patient"/> · à rembourser <x id="amount" equiv-text="amount"/></source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/panels/payment.panel.ts</context>
+          <context context-type="linenumber">117</context>
+        </context-group>
+        <note priority="1" from="description">Sous-titre du panneau de remboursement (proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.payment.subtitle" datatype="html">
+        <source><x id="number" equiv-text="number"/> · <x id="patient" equiv-text="patient"/> · reste dû <x id="amount" equiv-text="amount"/></source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/panels/payment.panel.ts</context>
+          <context context-type="linenumber">118</context>
+        </context-group>
+        <note priority="1" from="description">Sous-titre du panneau de paiement (fiche 36)</note>
+      </trans-unit>
+      <trans-unit id="billing.payment.reference.cheque" datatype="html">
+        <source>Numéro du chèque</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/panels/payment.panel.ts</context>
+          <context context-type="linenumber">138</context>
+        </context-group>
+        <note priority="1" from="description">Indication du champ référence, mode chèque (fiche 36)</note>
+      </trans-unit>
+      <trans-unit id="billing.payment.reference.transfer" datatype="html">
+        <source>Libellé du virement</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/panels/payment.panel.ts</context>
+          <context context-type="linenumber">140</context>
+        </context-group>
+        <note priority="1" from="description">Indication du champ référence, mode virement (maquette 04)</note>
+      </trans-unit>
+      <trans-unit id="billing.payment.error.format" datatype="html">
+        <source>Indiquez un montant, par exemple 60,00.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/panels/payment.panel.ts</context>
+          <context context-type="linenumber">164</context>
+        </context-group>
+        <note priority="1" from="description">Erreur sous le montant d&apos;un paiement, illisible (proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.payment.error.positive" datatype="html">
+        <source>Indiquez un montant supérieur à zéro.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/panels/payment.panel.ts</context>
+          <context context-type="linenumber">167</context>
+        </context-group>
+        <note priority="1" from="description">Erreur sous le montant d&apos;un paiement nul ou négatif (proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.payment.error.overRefund" datatype="html">
+        <source>Le montant à rembourser est de <x id="amount" equiv-text="amount"/></source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/panels/payment.panel.ts</context>
+          <context context-type="linenumber">180</context>
+        </context-group>
+        <note priority="1" from="description">Erreur sous le montant d&apos;un remboursement trop élevé (proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.payment.error.over" datatype="html">
+        <source>Le reste dû est de <x id="amount" equiv-text="amount"/></source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/panels/payment.panel.ts</context>
+          <context context-type="linenumber">181</context>
+        </context-group>
+        <note priority="1" from="description">Erreur sous le montant d&apos;un paiement supérieur au reste dû (fiche 36)</note>
+      </trans-unit>
+      <trans-unit id="billing.payment.notPayable" datatype="html">
+        <source>Cette facture ne peut plus recevoir de paiement : elle a été relue.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/panels/payment.panel.ts</context>
+          <context context-type="linenumber">234</context>
+        </context-group>
+        <note priority="1" from="description">Message du panneau de paiement, facture devenue non encaissable (409 INVOICE_NOT_PAYABLE, proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.credit.title" datatype="html">
+        <source> Créer un avoir </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/credit-note-dialog.component.html</context>
+          <context context-type="linenumber">3,5</context>
+        </context-group>
+        <note priority="1" from="description">Titre du dialogue d&apos;avoir (fiche 36)</note>
+      </trans-unit>
+      <trans-unit id="billing.credit.intro" datatype="html">
+        <source> Un avoir annule tout ou partie de la facture <x id="START_TAG_SPAN" ctype="x-span" equiv-text="&lt;span class=&quot;mono&quot; dir=&quot;ltr&quot;&gt;"/><x id="INTERPOLATION" equiv-text="{{ invoice.number }}"/><x id="CLOSE_TAG_SPAN" ctype="x-span" equiv-text="&lt;/span
+    &gt;"/>. La facture d&apos;origine reste dans vos documents. </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/credit-note-dialog.component.html</context>
+          <context context-type="linenumber">16,21</context>
+        </context-group>
+        <note priority="1" from="description">Phrase d&apos;explication du dialogue d&apos;avoir (maquette 04)</note>
+      </trans-unit>
+      <trans-unit id="billing.credit.changed" datatype="html">
+        <source> Un autre avoir vient d&apos;être émis : celui-ci recevra le numéro suivant. </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/credit-note-dialog.component.html</context>
+          <context context-type="linenumber">29,35</context>
+        </context-group>
+        <note priority="1" from="description">Phrase du dialogue d&apos;avoir après 409 CREDIT_NOTE_NUMBER_CHANGED
+        (proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.credit.scope" datatype="html">
+        <source>Portée de l&apos;avoir</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/credit-note-dialog.component.html</context>
+          <context context-type="linenumber">37,38</context>
+        </context-group>
+        <note priority="1" from="description">Nom du groupe des deux portées d&apos;un avoir (proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.credit.full" datatype="html">
+        <source>Annuler toute la facture</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/credit-note-dialog.component.html</context>
+          <context context-type="linenumber">42,45</context>
+        </context-group>
+        <note priority="1" from="description">Carte avoir total (fiche 36)</note>
+      </trans-unit>
+      <trans-unit id="billing.credit.fullSessions" datatype="html">
+        <source>{VAR_PLURAL, plural, =1 {1 séance} other {<x id="INTERPOLATION"/> séances}}</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/credit-note-dialog.component.html</context>
+          <context context-type="linenumber">47,51</context>
+        </context-group>
+        <note priority="1" from="description">Nombre de séances d&apos;un avoir total (maquette 04)</note>
+      </trans-unit>
+      <trans-unit id="billing.credit.fullLines" datatype="html">
+        <source>{VAR_PLURAL, plural, =1 {1 ligne} other {<x id="INTERPOLATION"/> lignes}}</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/credit-note-dialog.component.html</context>
+          <context context-type="linenumber">52,56</context>
+        </context-group>
+        <note priority="1" from="description">Nombre de lignes d&apos;un avoir total (proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.credit.lines" datatype="html">
+        <source>Annuler certaines lignes</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/credit-note-dialog.component.html</context>
+          <context context-type="linenumber">62,65</context>
+        </context-group>
+        <note priority="1" from="description">Carte avoir partiel (fiche 36)</note>
+      </trans-unit>
+      <trans-unit id="billing.credit.linesHint" datatype="html">
+        <source>Cochez les séances facturées à tort.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/credit-note-dialog.component.html</context>
+          <context context-type="linenumber">66,74</context>
+        </context-group>
+        <note priority="1" from="description">Description de la carte avoir partiel (maquette 04)</note>
+      </trans-unit>
+      <trans-unit id="billing.credit.lineGroup" datatype="html">
+        <source>Lignes à annuler</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/credit-note-dialog.component.html</context>
+          <context context-type="linenumber">76,78</context>
+        </context-group>
+        <note priority="1" from="description">Nom du groupe des lignes d&apos;un avoir partiel (proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.credit.reason" datatype="html">
+        <source>Motif (figure sur l&apos;avoir)</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/credit-note-dialog.component.html</context>
+          <context context-type="linenumber">108,110</context>
+        </context-group>
+        <note priority="1" from="description">Champ motif du dialogue d&apos;avoir (maquette 04)</note>
+      </trans-unit>
+      <trans-unit id="billing.credit.reasonText" datatype="html">
+        <source>Précisez le motif</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/credit-note-dialog.component.html</context>
+          <context context-type="linenumber">127,132</context>
+        </context-group>
+        <note priority="1" from="description">Champ motif libre d&apos;un avoir, motif Autre (proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.credit.c.fullAmount" datatype="html">
+        <source>L&apos;avoir <x id="START_TAG_SPAN" ctype="x-span" equiv-text="&lt;span class=&quot;mono&quot; dir=&quot;ltr&quot;&gt;"/><x id="INTERPOLATION" equiv-text="{{ number() }}"/><x id="CLOSE_TAG_SPAN" ctype="x-span" equiv-text="&lt;/span&gt;"/> de <x id="START_BOLD_TEXT" ctype="x-b" equiv-text="&lt;b dir=&quot;ltr&quot;&gt;"/><x id="INTERPOLATION_1" equiv-text="{{ amount }}"/><x id="CLOSE_BOLD_TEXT" ctype="x-b" equiv-text="&lt;/b&gt;"/> sera émis et la facture sera annulée.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/credit-note-dialog.component.html</context>
+          <context context-type="linenumber">170,172</context>
+        </context-group>
+        <note priority="1" from="description">Encart d&apos;un avoir total avec son montant (maquette 04)</note>
+      </trans-unit>
+      <trans-unit id="billing.credit.c.lineAmount" datatype="html">
+        <source>L&apos;avoir <x id="START_TAG_SPAN" ctype="x-span" equiv-text="&lt;span class=&quot;mono&quot; dir=&quot;ltr&quot;&gt;"/><x id="INTERPOLATION" equiv-text="{{ number() }}"/><x id="CLOSE_TAG_SPAN" ctype="x-span" equiv-text="&lt;/span&gt;"/> de <x id="START_BOLD_TEXT" ctype="x-b" equiv-text="&lt;b dir=&quot;ltr&quot;&gt;"/><x id="INTERPOLATION_1" equiv-text="{{ amount }}"/><x id="CLOSE_BOLD_TEXT" ctype="x-b" equiv-text="&lt;/b&gt;"/> sera émis.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/credit-note-dialog.component.html</context>
+          <context context-type="linenumber">178,180</context>
+        </context-group>
+        <note priority="1" from="description">Encart d&apos;un avoir partiel d&apos;une ligne avec son montant (maquette
+                04)</note>
+      </trans-unit>
+      <trans-unit id="billing.credit.c.fullRest" datatype="html">
+        <source>L&apos;avoir <x id="START_TAG_SPAN" ctype="x-span" equiv-text="&lt;span class=&quot;mono&quot; dir=&quot;ltr&quot;&gt;"/><x id="INTERPOLATION" equiv-text="{{ number() }}"/><x id="CLOSE_TAG_SPAN" ctype="x-span" equiv-text="&lt;/span&gt;"/> sera émis pour les lignes restantes et la facture sera annulée.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/credit-note-dialog.component.html</context>
+          <context context-type="linenumber">187,188</context>
+        </context-group>
+        <note priority="1" from="description">Encart d&apos;un avoir total sur une facture déjà créditée en partie
+              (proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.credit.c.lines" datatype="html">
+        <source>L&apos;avoir <x id="START_TAG_SPAN" ctype="x-span" equiv-text="&lt;span class=&quot;mono&quot; dir=&quot;ltr&quot;&gt;"/><x id="INTERPOLATION" equiv-text="{{ number() }}"/><x id="CLOSE_TAG_SPAN" ctype="x-span" equiv-text="&lt;/span&gt;"/> sera émis pour <x id="ICU" equiv-text="{c.count, plural, =1 {1 ligne} other {{{ c.count }} lignes}}" xid="5354165797998709468"/>.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/credit-note-dialog.component.html</context>
+          <context context-type="linenumber">195,198</context>
+        </context-group>
+        <note priority="1" from="description">Encart d&apos;un avoir partiel de plusieurs lignes, sans montant
+              (proposé)</note>
+      </trans-unit>
+      <trans-unit id="1536952446088317522" datatype="html">
+        <source>{VAR_PLURAL, plural, =1 {1 ligne} other {<x id="INTERPOLATION"/> lignes}}</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/credit-note-dialog.component.html</context>
+          <context context-type="linenumber">196,197</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="billing.credit.c.balanceStays" datatype="html">
+        <source>Le reste dû restera de <x id="START_TAG_SPAN" ctype="x-span" equiv-text="&lt;span dir=&quot;ltr&quot;&gt;"/><x id="INTERPOLATION" equiv-text="{{ zero }}"/><x id="CLOSE_TAG_SPAN" ctype="x-span" equiv-text="&lt;/span
+            &gt;"/>.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/credit-note-dialog.component.html</context>
+          <context context-type="linenumber">204,206</context>
+        </context-group>
+        <note priority="1" from="description">Encart d&apos;un avoir, reste dû inchangé à zéro (maquette
+              04)</note>
+      </trans-unit>
+      <trans-unit id="billing.credit.c.balanceFull" datatype="html">
+        <source>Le reste dû passera de <x id="START_TAG_SPAN" ctype="x-span" equiv-text="&lt;span dir=&quot;ltr&quot;&gt;"/><x id="INTERPOLATION" equiv-text="{{ from }}"/><x id="CLOSE_TAG_SPAN" ctype="x-span" equiv-text="&lt;/span
+            &gt;"/> à <x id="START_TAG_SPAN" ctype="x-span" equiv-text="&lt;span dir=&quot;ltr&quot;&gt;"/><x id="INTERPOLATION_1" equiv-text="{{ zero }}"/><x id="CLOSE_TAG_SPAN" ctype="x-span" equiv-text="&lt;/span
+            &gt;"/>.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/credit-note-dialog.component.html</context>
+          <context context-type="linenumber">210,213</context>
+        </context-group>
+        <note priority="1" from="description">Encart d&apos;un avoir total, reste dû (maquette 04)</note>
+      </trans-unit>
+      <trans-unit id="billing.credit.c.balanceLines" datatype="html">
+        <source>Le reste dû baissera du montant de l&apos;avoir.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/credit-note-dialog.component.html</context>
+          <context context-type="linenumber">219,225</context>
+        </context-group>
+        <note priority="1" from="description">Encart d&apos;un avoir partiel, reste dû (proposé, sans
+              calcul)</note>
+      </trans-unit>
+      <trans-unit id="billing.credit.c.sessions" datatype="html">
+        <source>{VAR_PLURAL, plural, =1 {La séance du <x id="INTERPOLATION"/> reviendra dans « À facturer ».} other {Les séances du <x id="INTERPOLATION"/> reviendront dans « À facturer ».}}</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/credit-note-dialog.component.html</context>
+          <context context-type="linenumber">228,234</context>
+        </context-group>
+        <note priority="1" from="description">Encart d&apos;un avoir, séances qui reviennent dans À facturer (maquette
+              04)</note>
+      </trans-unit>
+      <trans-unit id="billing.credit.c.refundUnknown" datatype="html">
+        <source>Le montant de l&apos;avoir sera à rembourser.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/credit-note-dialog.component.html</context>
+          <context context-type="linenumber">241,244</context>
+        </context-group>
+        <note priority="1" from="description">Encart d&apos;un avoir à rembourser, montant non servi
+                (proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.credit.c.refund" datatype="html">
+        <source><x id="START_TAG_SPAN" ctype="x-span" equiv-text="&lt;span dir=&quot;ltr&quot;&gt;"/><x id="INTERPOLATION" equiv-text="{{ refund }}"/><x id="CLOSE_TAG_SPAN" ctype="x-span" equiv-text="&lt;/span&gt;"/> sont à rembourser.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/credit-note-dialog.component.html</context>
+          <context context-type="linenumber">245,247</context>
+        </context-group>
+        <note priority="1" from="description">Encart d&apos;un avoir à rembourser (maquette 04)</note>
+      </trans-unit>
+      <trans-unit id="billing.credit.cancel" datatype="html">
+        <source> Annuler </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/credit-note-dialog.component.html</context>
+          <context context-type="linenumber">264,269</context>
+        </context-group>
+        <note priority="1" from="description">Bouton annuler du dialogue d&apos;avoir</note>
+      </trans-unit>
+      <trans-unit id="billing.credit.confirm" datatype="html">
+        <source> Émettre l&apos;avoir </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/credit-note-dialog.component.html</context>
+          <context context-type="linenumber">274,277</context>
+        </context-group>
+        <note priority="1" from="description">Bouton du dialogue d&apos;avoir (fiche 36)</note>
+      </trans-unit>
+      <trans-unit id="billing.credit.close" datatype="html">
+        <source>Fermer</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/credit-note-dialog.component.ts</context>
+          <context context-type="linenumber">109</context>
+        </context-group>
+        <note priority="1" from="description">Croix de fermeture du dialogue d&apos;avoir</note>
+      </trans-unit>
+      <trans-unit id="billing.credit.error.noLine" datatype="html">
+        <source>Cochez au moins une ligne à annuler.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/credit-note-dialog.component.ts</context>
+          <context context-type="linenumber">185</context>
+        </context-group>
+        <note priority="1" from="description">Erreur sous les lignes d&apos;un avoir partiel sans ligne cochée (proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.credit.error.reasonText" datatype="html">
+        <source>Précisez le motif.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/credit-note-dialog.component.ts</context>
+          <context context-type="linenumber">188</context>
+        </context-group>
+        <note priority="1" from="description">Erreur sous le motif libre d&apos;un avoir vide (proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.subtitleCredit" datatype="html">
+        <source><x id="START_TAG_BDI" ctype="x-bdi" equiv-text="&lt;bdi&gt;"/><x id="INTERPOLATION" equiv-text="{{ invoice().patient.displayName }}"/><x id="CLOSE_TAG_BDI" ctype="x-bdi" equiv-text="&lt;/bdi&gt;"/> · émis le <x id="INTERPOLATION_1" equiv-text="{{ issued() }}"/></source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/invoice-bar.component.html</context>
+          <context context-type="linenumber">16,17</context>
+        </context-group>
+        <note priority="1" from="description">Sous-titre de la barre d&apos;un avoir (maquette 04)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.subtitle" datatype="html">
+        <source><x id="START_TAG_BDI" ctype="x-bdi" equiv-text="&lt;bdi&gt;"/><x id="INTERPOLATION" equiv-text="{{ invoice().patient.displayName }}"/><x id="CLOSE_TAG_BDI" ctype="x-bdi" equiv-text="&lt;/bdi&gt;"/> · émise le <x id="INTERPOLATION_1" equiv-text="{{ issued() }}"/></source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/invoice-bar.component.html</context>
+          <context context-type="linenumber">21,22</context>
+        </context-group>
+        <note priority="1" from="description">Sous-titre de la barre d&apos;une facture émise (maquette 04)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.send" datatype="html">
+        <source>Envoyer</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/invoice-bar.component.html</context>
+          <context context-type="linenumber">33,37</context>
+        </context-group>
+        <note priority="1" from="description">Bouton envoyer une facture émise (maquette 04)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.pdf" datatype="html">
+        <source>Télécharger le PDF</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/invoice-bar.component.html</context>
+          <context context-type="linenumber">42,48</context>
+        </context-group>
+        <note priority="1" from="description">Bouton télécharger le PDF d&apos;une facture émise (maquette 04)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.more" datatype="html">
+        <source>Plus : dupliquer, créer un avoir</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/invoice-bar.component.ts</context>
+          <context context-type="linenumber">52</context>
+        </context-group>
+        <note priority="1" from="description">Nom du menu Plus d&apos;une facture émise (maquette 04)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.moreDuplicate" datatype="html">
+        <source>Plus : dupliquer</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/invoice-bar.component.ts</context>
+          <context context-type="linenumber">53</context>
+        </context-group>
+        <note priority="1" from="description">Nom du menu Plus d&apos;une facture annulée (maquette 04)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.back" datatype="html">
+        <source>Retour aux factures</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/invoice-bar.component.ts</context>
+          <context context-type="linenumber">55</context>
+        </context-group>
+        <note priority="1" from="description">Bouton de retour d&apos;une facture émise vers la liste (maquette 04)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.via.transfer" datatype="html">
+        <source>par virement</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/invoice-labels.ts</context>
+          <context context-type="linenumber">22</context>
+        </context-group>
+        <note priority="1" from="description">Fin de phrase de l&apos;historique d&apos;une facture, mode virement (maquette 04)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.via.cheque" datatype="html">
+        <source>par chèque</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/invoice-labels.ts</context>
+          <context context-type="linenumber">24</context>
+        </context-group>
+        <note priority="1" from="description">Fin de phrase de l&apos;historique d&apos;une facture, mode chèque (maquette 04)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.via.cash" datatype="html">
+        <source>en espèces</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/invoice-labels.ts</context>
+          <context context-type="linenumber">26</context>
+        </context-group>
+        <note priority="1" from="description">Fin de phrase de l&apos;historique d&apos;une facture, mode espèces (maquette 04)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.via.card" datatype="html">
+        <source>par carte</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/invoice-labels.ts</context>
+          <context context-type="linenumber">28</context>
+        </context-group>
+        <note priority="1" from="description">Fin de phrase de l&apos;historique d&apos;une facture, mode carte (proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.via.other" datatype="html">
+        <source>par un autre moyen</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/invoice-labels.ts</context>
+          <context context-type="linenumber">30</context>
+        </context-group>
+        <note priority="1" from="description">Fin de phrase de l&apos;historique d&apos;une facture, autre mode (proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.reason.sessionCancelled" datatype="html">
+        <source>Séance annulée, facturée à tort</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/invoice-labels.ts</context>
+          <context context-type="linenumber">36</context>
+        </context-group>
+        <note priority="1" from="description">Motif d&apos;un avoir (fiche 36)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.reason.wrongAmount" datatype="html">
+        <source>Erreur de montant</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/invoice-labels.ts</context>
+          <context context-type="linenumber">37</context>
+        </context-group>
+        <note priority="1" from="description">Motif d&apos;un avoir (fiche 36)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.reason.wrongRecipient" datatype="html">
+        <source>Erreur de destinataire</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/invoice-labels.ts</context>
+          <context context-type="linenumber">38</context>
+        </context-group>
+        <note priority="1" from="description">Motif d&apos;un avoir (fiche 36)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.reason.other" datatype="html">
+        <source>Autre</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/invoice-labels.ts</context>
+          <context context-type="linenumber">39</context>
+        </context-group>
+        <note priority="1" from="description">Motif d&apos;un avoir (fiche 36)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.a11y.credit" datatype="html">
+        <source>Avoir <x id="number" equiv-text="number"/></source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/invoice-labels.ts</context>
+          <context context-type="linenumber">49</context>
+        </context-group>
+        <note priority="1" from="description">Titre lu d&apos;un avoir (fiche 36)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.a11y.partial" datatype="html">
+        <source>Facture <x id="number" equiv-text="number"/>, payée en partie</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/invoice-labels.ts</context>
+          <context context-type="linenumber">51</context>
+        </context-group>
+        <note priority="1" from="description">Titre lu d&apos;une facture payée en partie (fiche 36)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.a11y.paid" datatype="html">
+        <source>Facture <x id="number" equiv-text="number"/>, payée</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/invoice-labels.ts</context>
+          <context context-type="linenumber">53</context>
+        </context-group>
+        <note priority="1" from="description">Titre lu d&apos;une facture payée (fiche 36)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.a11y.late" datatype="html">
+        <source>Facture <x id="number" equiv-text="number"/>, en retard</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/invoice-labels.ts</context>
+          <context context-type="linenumber">55</context>
+        </context-group>
+        <note priority="1" from="description">Titre lu d&apos;une facture en retard (fiche 36)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.a11y.void" datatype="html">
+        <source>Facture <x id="number" equiv-text="number"/>, annulée</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/invoice-labels.ts</context>
+          <context context-type="linenumber">57</context>
+        </context-group>
+        <note priority="1" from="description">Titre lu d&apos;une facture annulée (fiche 36)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.a11y.due" datatype="html">
+        <source>Facture <x id="number" equiv-text="number"/>, à régler</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/invoice-labels.ts</context>
+          <context context-type="linenumber">59</context>
+        </context-group>
+        <note priority="1" from="description">Titre lu d&apos;une facture à régler (fiche 36)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.history.duplicated" datatype="html">
+        <source>Brouillon créé par duplication</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/invoice-labels.ts</context>
+          <context context-type="linenumber">153</context>
+        </context-group>
+        <note priority="1" from="description">Historique d&apos;une facture, brouillon créé par duplication (proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.history.fromBillable" datatype="html">
+        <source>Brouillon créé depuis « À facturer »</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/invoice-labels.ts</context>
+          <context context-type="linenumber">155</context>
+        </context-group>
+        <note priority="1" from="description">Historique d&apos;une facture, brouillon créé depuis À facturer (maquette 04)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.history.created" datatype="html">
+        <source>Brouillon créé</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/invoice-labels.ts</context>
+          <context context-type="linenumber">157</context>
+        </context-group>
+        <note priority="1" from="description">Historique d&apos;une facture, brouillon créé (proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.history.creditIssued" datatype="html">
+        <source>Émis sous le numéro <x id="number" equiv-text="number"/>, annule <x id="cancels" equiv-text="cancels"/></source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/invoice-labels.ts</context>
+          <context context-type="linenumber">166</context>
+        </context-group>
+        <note priority="1" from="description">Historique d&apos;un avoir, émission (maquette 04)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.history.creditIssuedAlone" datatype="html">
+        <source>Émis sous le numéro <x id="number" equiv-text="number"/></source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/invoice-labels.ts</context>
+          <context context-type="linenumber">167</context>
+        </context-group>
+        <note priority="1" from="description">Historique d&apos;un avoir, émission sans facture connue (proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.history.issued" datatype="html">
+        <source>Émise sous le numéro <x id="number" equiv-text="number"/></source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/invoice-labels.ts</context>
+          <context context-type="linenumber">168</context>
+        </context-group>
+        <note priority="1" from="description">Historique d&apos;une facture, émission (maquette 04)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.history.creditSent" datatype="html">
+        <source>Envoyé à <x id="email" equiv-text="to"/></source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/invoice-labels.ts</context>
+          <context context-type="linenumber">174</context>
+        </context-group>
+        <note priority="1" from="description">Historique d&apos;un avoir, envoi par e-mail (proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.history.sent" datatype="html">
+        <source>Envoyée à <x id="email" equiv-text="to"/></source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/invoice-labels.ts</context>
+          <context context-type="linenumber">175</context>
+        </context-group>
+        <note priority="1" from="description">Historique d&apos;une facture, envoi par e-mail (maquette 04)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.history.refundCancelled" datatype="html">
+        <source>Remboursement de <x id="amount" equiv-text="amount"/> <x id="via" equiv-text="via"/> annulé</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/invoice-labels.ts</context>
+          <context context-type="linenumber">188</context>
+        </context-group>
+        <note priority="1" from="description">Historique d&apos;un avoir, remboursement annulé (proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.history.refund" datatype="html">
+        <source>Remboursement de <x id="amount" equiv-text="amount"/> <x id="via" equiv-text="via"/></source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/invoice-labels.ts</context>
+          <context context-type="linenumber">189</context>
+        </context-group>
+        <note priority="1" from="description">Historique d&apos;un avoir, remboursement (maquette 04)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.history.paymentCancelled" datatype="html">
+        <source>Paiement de <x id="amount" equiv-text="amount"/> <x id="via" equiv-text="via"/> annulé</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/invoice-labels.ts</context>
+          <context context-type="linenumber">192</context>
+        </context-group>
+        <note priority="1" from="description">Historique d&apos;une facture, paiement annulé (maquette 04)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.history.payment" datatype="html">
+        <source>Paiement de <x id="amount" equiv-text="amount"/> <x id="via" equiv-text="via"/></source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/invoice-labels.ts</context>
+          <context context-type="linenumber">193</context>
+        </context-group>
+        <note priority="1" from="description">Historique d&apos;une facture, paiement (maquette 04)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.history.creditVoided" datatype="html">
+        <source>Avoir <x id="number" equiv-text="number"/> émis, facture annulée</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/invoice-labels.ts</context>
+          <context context-type="linenumber">201</context>
+        </context-group>
+        <note priority="1" from="description">Historique d&apos;une facture, avoir total qui l&apos;annule (maquette 04)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.history.credit" datatype="html">
+        <source>Avoir <x id="number" equiv-text="number"/> émis</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/invoice-labels.ts</context>
+          <context context-type="linenumber">204</context>
+        </context-group>
+        <note priority="1" from="description">Historique d&apos;une facture, avoir émis (proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.history.voided" datatype="html">
+        <source>Facture annulée par <x id="number" equiv-text="number"/></source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/invoice-labels.ts</context>
+          <context context-type="linenumber">210</context>
+        </context-group>
+        <note priority="1" from="description">Historique d&apos;une facture, annulation par un avoir (proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.receiptFailed" datatype="html">
+        <source>Le reçu n&apos;a pas pu être téléchargé. Réessayez.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/invoice-labels.ts</context>
+          <context context-type="linenumber">223</context>
+        </context-group>
+        <note priority="1" from="description">Avertissement, reçu d&apos;un paiement non téléchargé (proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.notPaid" datatype="html">
+        <source>Cette facture n&apos;est plus entièrement réglée : elle a été relue.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/invoice-labels.ts</context>
+          <context context-type="linenumber">224</context>
+        </context-group>
+        <note priority="1" from="description">Avertissement, facture acquittée refusée (409 INVOICE_NOT_PAID, proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.notCancellable" datatype="html">
+        <source>Ce paiement ne peut plus être annulé : un avoir a été émis sur cette facture.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/invoice-labels.ts</context>
+          <context context-type="linenumber">227</context>
+        </context-group>
+        <note priority="1" from="description">Avertissement, paiement non annulable (409 PAYMENT_NOT_CANCELLABLE, proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.cancelFailed" datatype="html">
+        <source>Le paiement n&apos;a pas pu être annulé. Réessayez.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/invoice-labels.ts</context>
+          <context context-type="linenumber">228</context>
+        </context-group>
+        <note priority="1" from="description">Avertissement, annulation d&apos;un paiement refusée (proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.voided" datatype="html">
+        <source>Cette facture est déjà annulée par un avoir.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/invoice-labels.ts</context>
+          <context context-type="linenumber">229</context>
+        </context-group>
+        <note priority="1" from="description">Toast, avoir refusé sur une facture déjà annulée (409 INVOICE_VOID, proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.settle" datatype="html">
+        <source> Règlement </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/invoice-rail.component.html</context>
+          <context context-type="linenumber">7,12</context>
+        </context-group>
+        <note priority="1" from="description">Carte Règlement du rail d&apos;une facture (fiche 36)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.total" datatype="html">
+        <source>Total</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/invoice-rail.component.html</context>
+          <context context-type="linenumber">12,14</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/invoice-rail.component.html</context>
+          <context context-type="linenumber">51,53</context>
+        </context-group>
+        <note priority="1" from="description">Ligne Total de la carte Règlement</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.refunded" datatype="html">
+        <source> Remboursé </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/invoice-rail.component.html</context>
+          <context context-type="linenumber">20,24</context>
+        </context-group>
+        <note priority="1" from="description">Ligne Remboursé de la carte Règlement d&apos;un avoir (maquette 04)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.refundDue" datatype="html">
+        <source> À rembourser </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/invoice-rail.component.html</context>
+          <context context-type="linenumber">30,34</context>
+        </context-group>
+        <note priority="1" from="description">Ligne À rembourser de la carte Règlement d&apos;un avoir (maquette
+            04)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.recordRefund" datatype="html">
+        <source> Enregistrer un remboursement </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/invoice-rail.component.html</context>
+          <context context-type="linenumber">45,51</context>
+        </context-group>
+        <note priority="1" from="description">Bouton plein d&apos;un avoir à rembourser (proposé, fiche 36)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.paid" datatype="html">
+        <source>Réglé</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/invoice-rail.component.html</context>
+          <context context-type="linenumber">55,56</context>
+        </context-group>
+        <note priority="1" from="description">Ligne Réglé de la carte Règlement (fiche 36)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.creditRow" datatype="html">
+        <source>Avoir</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/invoice-rail.component.html</context>
+          <context context-type="linenumber">69,70</context>
+        </context-group>
+        <note priority="1" from="description">Ligne d&apos;un avoir dans la carte Règlement (maquette 04)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.balanceDue" datatype="html">
+        <source> Reste dû </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/invoice-rail.component.html</context>
+          <context context-type="linenumber">79,81</context>
+        </context-group>
+        <note priority="1" from="description">Ligne Reste dû de la carte Règlement (fiche 36)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.dueOn" datatype="html">
+        <source> Échéance </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/invoice-rail.component.html</context>
+          <context context-type="linenumber">85,88</context>
+        </context-group>
+        <note priority="1" from="description">Ligne Échéance de la carte Règlement (fiche 36)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.record" datatype="html">
+        <source> Enregistrer un paiement </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/invoice-rail.component.html</context>
+          <context context-type="linenumber">99,102</context>
+        </context-group>
+        <note priority="1" from="description">Bouton plein de la carte Règlement (fiche 36)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.receipted" datatype="html">
+        <source>Télécharger la facture acquittée</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/invoice-rail.component.html</context>
+          <context context-type="linenumber">107,114</context>
+        </context-group>
+        <note priority="1" from="description">Bouton plein d&apos;une facture payée (fiche 36)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.cancelsTitle" datatype="html">
+        <source> Facture annulée </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/invoice-rail.component.html</context>
+          <context context-type="linenumber">123,128</context>
+        </context-group>
+        <note priority="1" from="description">Carte du rail d&apos;un avoir : la facture qu&apos;il annule (maquette
+        04)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.open" datatype="html">
+        <source>Ouvrir</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/invoice-rail.component.html</context>
+          <context context-type="linenumber">133,140</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/invoice-rail.component.html</context>
+          <context context-type="linenumber">248,256</context>
+        </context-group>
+        <note priority="1" from="description">Lien Ouvrir du rail d&apos;une facture</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.payments" datatype="html">
+        <source> Paiements </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/invoice-rail.component.html</context>
+          <context context-type="linenumber">146,151</context>
+        </context-group>
+        <note priority="1" from="description">Carte Paiements du rail d&apos;une facture (fiche 36)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.noPayment" datatype="html">
+        <source> Aucun paiement enregistré </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/invoice-rail.component.html</context>
+          <context context-type="linenumber">154,158</context>
+        </context-group>
+        <note priority="1" from="description">Carte Paiements vide (fiche 36)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.refundTag" datatype="html">
+        <source>· remboursement</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/invoice-rail.component.html</context>
+          <context context-type="linenumber">174,178</context>
+        </context-group>
+        <note priority="1" from="description">Mention d&apos;un remboursement dans le rail (maquette 04)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.cancelledOn" datatype="html">
+        <source> Annulé le <x id="START_TAG_SPAN" ctype="x-span" equiv-text="&lt;span class=&quot;mono&quot; dir=&quot;ltr&quot;&gt;"/><x id="INTERPOLATION" equiv-text="{{ cancelled }}"/><x id="CLOSE_TAG_SPAN" ctype="x-span" equiv-text="&lt;/span&gt;"/></source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/invoice-rail.component.html</context>
+          <context context-type="linenumber">183,184</context>
+        </context-group>
+        <note priority="1" from="description">Paiement annulé dans le rail (maquette 04)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.receipt" datatype="html">
+        <source>Télécharger le reçu</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/invoice-rail.component.html</context>
+          <context context-type="linenumber">208,211</context>
+        </context-group>
+        <note priority="1" from="description">Entrée du menu d&apos;un paiement (fiche 36)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.cancelPayment" datatype="html">
+        <source>Annuler le paiement</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/invoice-rail.component.html</context>
+          <context context-type="linenumber">217,221</context>
+        </context-group>
+        <note priority="1" from="description">Entrée du menu d&apos;un paiement (fiche 36)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.sessions" datatype="html">
+        <source> Séances facturées </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/invoice-rail.component.html</context>
+          <context context-type="linenumber">235,238</context>
+        </context-group>
+        <note priority="1" from="description">Carte Séances facturées du rail d&apos;une facture (fiche 36)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.history" datatype="html">
+        <source> Historique </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/invoice-rail.component.html</context>
+          <context context-type="linenumber">262,266</context>
+        </context-group>
+        <note priority="1" from="description">Carte Historique du rail d&apos;une facture (fiche 36)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.progress" datatype="html">
+        <source><x id="paid" equiv-text="paid"/> réglés sur <x id="total" equiv-text="total"/></source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/invoice-rail.component.ts</context>
+          <context context-type="linenumber">81</context>
+        </context-group>
+        <note priority="1" from="description">Nom de la barre de progression du règlement (fiche 36)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.chequeRef" datatype="html">
+        <source>n° <x id="reference" equiv-text="reference"/></source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/invoice-rail.component.ts</context>
+          <context context-type="linenumber">95</context>
+        </context-group>
+        <note priority="1" from="description">Référence d&apos;un chèque dans le rail (maquette 04, « n° 0004512 »)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.openSession" datatype="html">
+        <source>Ouvrir la séance du <x id="date" equiv-text="date"/> dans le dossier</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/invoice-rail.component.ts</context>
+          <context context-type="linenumber">127</context>
+        </context-group>
+        <note priority="1" from="description">Nom accessible du lien Ouvrir d&apos;une séance facturée (proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.openCancelled" datatype="html">
+        <source>Ouvrir la facture <x id="number" equiv-text="number"/></source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/invoice-rail.component.ts</context>
+          <context context-type="linenumber">131</context>
+        </context-group>
+        <note priority="1" from="description">Nom accessible du lien Ouvrir de la facture annulée par un avoir (proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.invoice.paymentMenu" datatype="html">
+        <source>Reçu, annuler le paiement du <x id="date" equiv-text="row.date"/></source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/invoice-rail.component.ts</context>
+          <context context-type="linenumber">135</context>
+        </context-group>
+        <note priority="1" from="description">Nom du menu d&apos;un paiement (maquette 04, « Reçu, annuler le paiement »)</note>
+      </trans-unit>
+      <trans-unit id="billing.send.template" datatype="html">
+        <source> Modèle </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/send-dialog.component.html</context>
+          <context context-type="linenumber">17,19</context>
+        </context-group>
+        <note priority="1" from="description">Choix du modèle du dialogue d&apos;envoi (maquette 04)</note>
+      </trans-unit>
+      <trans-unit id="billing.send.to" datatype="html">
+        <source>À</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/send-dialog.component.html</context>
+          <context context-type="linenumber">43,46</context>
+        </context-group>
+        <note priority="1" from="description">Champ À du dialogue d&apos;envoi (fiche 36)</note>
+      </trans-unit>
+      <trans-unit id="billing.send.subject" datatype="html">
+        <source>Objet</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/send-dialog.component.html</context>
+          <context context-type="linenumber">68,72</context>
+        </context-group>
+        <note priority="1" from="description">Champ objet du dialogue d&apos;envoi (fiche 36)</note>
+      </trans-unit>
+      <trans-unit id="billing.send.body" datatype="html">
+        <source>Message</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/send-dialog.component.html</context>
+          <context context-type="linenumber">92,97</context>
+        </context-group>
+        <note priority="1" from="description">Champ message du dialogue d&apos;envoi (fiche 36)</note>
+      </trans-unit>
+      <trans-unit id="billing.send.notice" datatype="html">
+        <source> Le message part de PsyMate à votre nom ; les réponses arrivent sur votre adresse. Il ne contient aucune information de suivi. </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/send-dialog.component.html</context>
+          <context context-type="linenumber">120,125</context>
+        </context-group>
+        <note priority="1" from="description">Mention du dialogue d&apos;envoi (fiche 36)</note>
+      </trans-unit>
+      <trans-unit id="billing.send.cancel" datatype="html">
+        <source> Annuler </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/send-dialog.component.html</context>
+          <context context-type="linenumber">135,137</context>
+        </context-group>
+        <note priority="1" from="description">Bouton annuler du dialogue d&apos;envoi</note>
+      </trans-unit>
+      <trans-unit id="billing.send.confirm" datatype="html">
+        <source>Envoyer</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/send-dialog.component.html</context>
+          <context context-type="linenumber">142,145</context>
+        </context-group>
+        <note priority="1" from="description">Bouton du dialogue d&apos;envoi (fiche 36)</note>
+      </trans-unit>
+      <trans-unit id="billing.send.titleCredit" datatype="html">
+        <source>Envoyer l&apos;avoir</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/send-dialog.component.ts</context>
+          <context context-type="linenumber">94</context>
+        </context-group>
+        <note priority="1" from="description">Titre du dialogue d&apos;envoi d&apos;un avoir (proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.send.title" datatype="html">
+        <source>Envoyer la facture</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/send-dialog.component.ts</context>
+          <context context-type="linenumber">95</context>
+        </context-group>
+        <note priority="1" from="description">Titre du dialogue d&apos;envoi (fiche 36)</note>
+      </trans-unit>
+      <trans-unit id="billing.send.close" datatype="html">
+        <source>Fermer</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/send-dialog.component.ts</context>
+          <context context-type="linenumber">96</context>
+        </context-group>
+        <note priority="1" from="description">Croix de fermeture du dialogue d&apos;envoi</note>
+      </trans-unit>
+      <trans-unit id="billing.send.error.to" datatype="html">
+        <source>Indiquez l&apos;adresse e-mail du destinataire.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/send-dialog.component.ts</context>
+          <context context-type="linenumber">116</context>
+        </context-group>
+        <note priority="1" from="description">Erreur sous À, adresse absente (proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.send.error.subject" datatype="html">
+        <source>L&apos;objet tient sur une seule ligne.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/send-dialog.component.ts</context>
+          <context context-type="linenumber">119</context>
+        </context-group>
+        <note priority="1" from="description">Erreur sous l&apos;objet d&apos;un e-mail, saut de ligne (proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.send.error.tooMany" datatype="html">
+        <source>Trop d&apos;envois en une heure : réessayez plus tard. Rien n&apos;a été envoyé.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/send-dialog.component.ts</context>
+          <context context-type="linenumber">157</context>
+        </context-group>
+        <note priority="1" from="description">Message du dialogue d&apos;envoi, plafond de 30 envois par heure atteint (429 TOO_MANY_EMAILS, proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.send.error.failed" datatype="html">
+        <source>L&apos;e-mail n&apos;a pas pu être envoyé. Rien n&apos;a été inscrit dans l&apos;historique. Réessayez.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/send-dialog.component.ts</context>
+          <context context-type="linenumber">162</context>
+        </context-group>
+        <note priority="1" from="description">Message du dialogue d&apos;envoi, envoi impossible (503 EMAIL_NOT_SENT et autres, proposé)</note>
+      </trans-unit>
     </body>
   </file>
 </xliff>

@@ -29,6 +29,7 @@ export function draftFixture(overrides: Partial<Invoice> = {}): Invoice {
     number: null,
     status: 'draft',
     overdue: false,
+    overdueDays: null,
     patient: { id: PATIENT_ID, displayName: 'Nour Khalil', archived: false },
     issuer: {
       name: 'Claire Moreau',
@@ -60,8 +61,15 @@ export function draftFixture(overrides: Partial<Invoice> = {}): Invoice {
     total: 12000,
     paid: 0,
     balanceDue: 12000,
+    credited: 0,
+    refundDue: 0,
     nextNumberPreview: 'F-2026-0148',
     payments: [],
+    creditNotes: [],
+    cancels: null,
+    reasonCode: null,
+    reasonText: null,
+    history: [],
     updatedAt: '2026-11-22T13:32:00Z',
     ...overrides,
   };
