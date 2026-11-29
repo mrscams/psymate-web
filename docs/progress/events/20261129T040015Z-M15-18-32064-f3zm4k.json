@@ -1,0 +1,11 @@
+{
+  "at": "2026-11-29T04:00:15.554Z",
+  "task": "M15-18",
+  "agent": "frontend-feature-dev",
+  "status": "review",
+  "summary": "Facture émise : page /facturation/:numero, paiement, annulation, avoir, remboursement, envoi par e-mail, PDF et facture acquittée",
+  "next": "M15-19 À facturer",
+  "pr": "https://github.com/mrscams/psymate-web/pull/153",
+  "branch": "claude/m15-18-facture",
+  "checkout": "m15-13-facturation-fiches-maquettes-651414"
+}
