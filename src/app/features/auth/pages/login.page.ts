@@ -27,6 +27,12 @@ import { LoginStore } from '../data/login.store';
 export const PASSWORD_CHANGED_STATE = 'passwordChanged';
 
 /**
+ * État de navigation posé par la page de confirmation quand le lien a confirmé l'adresse sans
+ * ouvrir de session (lien suivi dans un autre navigateur que celui de l'inscription, G Q82).
+ */
+export const EMAIL_CONFIRMED_STATE = 'emailConfirmed';
+
+/**
  * /connexion (fiche 11, maquette 11, UX-D1bis) : deux panneaux, sans le bandeau ni le pied du layout
  * public (habillage nu, `data.layout: 'bare'` ; la page est l'enfant du `<main id="main">` de la coquille et n'en pose pas, UX-A10c).
  * Panneau gauche : logo PsyMate, accroche (h1), sous-titre, aperçu décoratif d'une timeline
@@ -87,7 +93,10 @@ export class LoginPage {
   protected readonly message = computed(() => errorMessage(this.store.problem()));
 
   /** Arrivée depuis l'étape 2 du mot de passe oublié : le mot de passe vient d'être remplacé. */
-  protected readonly passwordChanged = signal(this.readPasswordChanged());
+  protected readonly passwordChanged = signal(this.readState(PASSWORD_CHANGED_STATE));
+
+  /** Arrivée depuis un lien de confirmation suivi hors du navigateur de l'inscription. */
+  protected readonly emailConfirmed = signal(this.readState(EMAIL_CONFIRMED_STATE));
 
   /** Le champ a été touché et il est invalide : message sous le champ, aria-invalid. */
   protected invalid(name: 'email' | 'password'): boolean {
@@ -95,11 +104,11 @@ export class LoginPage {
     return control.invalid && control.touched;
   }
 
-  private readPasswordChanged(): boolean {
+  private readState(key: string): boolean {
     const state =
       this.router.getCurrentNavigation()?.extras.state ??
       (this.document.defaultView?.history.state as Record<string, unknown> | null);
-    return state?.[PASSWORD_CHANGED_STATE] === true;
+    return state?.[key] === true;
   }
 
   constructor() {
@@ -133,6 +142,7 @@ export class LoginPage {
       return;
     }
     this.passwordChanged.set(false);
+    this.emailConfirmed.set(false);
     const { email, password, otp, rememberMe } = this.form.getRawValue();
     const wasOtpRequired = this.store.otpRequired();
     const user = await this.store.submit({

@@ -74,6 +74,18 @@
         </p>
       </div>
 
+      @if (emailConfirmed()) {
+        <p
+          class="banner banner--success"
+          role="status"
+          i18n="
+            Adresse confirmée par un lien suivi hors du navigateur de l'inscription, invitation à se
+            connecter@@auth.login.emailConfirmed"
+        >
+          Adresse e-mail confirmée. Connectez-vous pour continuer.
+        </p>
+      }
+
       @if (passwordChanged()) {
         <p
           class="banner banner--success"

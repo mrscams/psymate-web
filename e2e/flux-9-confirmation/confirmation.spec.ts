@@ -7,6 +7,10 @@ import { API, MAILPIT } from '../support/env';
 // B3 flux 9, confirmation d'e-mail (M1-18, fiche 25) : lien lu dans Mailpit, session ouverte,
 // lien réutilisé → page expirée, renvoi limité, correction de l'adresse. Contre l'API locale et
 // Mailpit, jamais de mock.
+//
+// Depuis le contrat 0.17.1 (G Q82), le lien n'ouvre une session que dans le navigateur qui a fait
+// l'inscription. Les tests qui attendent une session après le lien inscrivent donc le compte par
+// `page.request` (mêmes cookies que la page) ; le cas « autre navigateur » l'inscrit par `request`.
 
 const TOKEN = /confirmer-email\/([A-Za-z0-9_.~%-]+)/;
 
@@ -94,7 +98,7 @@ test('compte non confirmé : 403 EMAIL_NOT_CONFIRMED → écran 25 avec l’adre
   page,
   request,
 }) => {
-  const account = await register(request, 'm1-18.confirm');
+  const account = await register(page.request, 'm1-18.confirm');
 
   // Tant que l'adresse n'est pas confirmée, rien ne s'ouvre : le login répond 403 EMAIL_NOT_CONFIRMED.
   const login = await request.post(`${API}/api/auth/login`, {
@@ -138,12 +142,40 @@ test('compte non confirmé : 403 EMAIL_NOT_CONFIRMED → écran 25 avec l’adre
   await expectNoAxeViolations(page);
 });
 
+test('lien suivi dans un autre navigateur que celui de l’inscription : adresse confirmée, aucune session, page de connexion avec le message ; la connexion ouvre ensuite la liste', async ({
+  page,
+  request,
+}) => {
+  // Inscrit par `request` : un autre pot de cookies que celui de la page, donc un autre navigateur.
+  const account = await register(request, 'audit-h1.autre');
+  const [token] = await confirmationTokens(request, account.email);
+  expect(token).toBeTruthy();
+
+  await page.goto(`/fr/confirmer-email/${encodeURIComponent(token)}`);
+  await expect(page).toHaveURL(/\/fr\/connexion$/);
+  await expect(
+    page.getByRole('status').filter({ hasText: 'Adresse e-mail confirmée. Connectez-vous' }),
+  ).toBeVisible();
+  // L'adresse est bien confirmée, mais rien n'est ouvert dans ce navigateur.
+  expect((await page.request.get('/api/auth/me')).status()).toBe(401);
+  await expectNoAxeViolations(page);
+
+  await page.getByLabel('E-mail professionnel').fill(account.email);
+  await page.getByLabel('Mot de passe', { exact: true }).fill(account.password);
+  await page.getByRole('button', { name: 'Se connecter' }).click();
+  await expect(page).toHaveURL(/\/fr\/patients$/);
+  const me = await page.request.get('/api/auth/me');
+  expect(((await me.json()) as { verificationStatus: string }).verificationStatus).toBe(
+    'docs_pending',
+  );
+});
+
 test('renvoi : 202, message, bouton désactivé une minute avec compte à rebours ; nouvel e-mail, ancien lien 410 ; adresse inconnue → 202 sans e-mail', async ({
   page,
   request,
 }) => {
   test.setTimeout(120_000);
-  const account = await registerForResend(request, 'm1-18.renvoi');
+  const account = await registerForResend(page.request, 'm1-18.renvoi');
   const [firstToken] = await confirmationTokens(request, account.email);
 
   // Arrivée directe : l'adresse n'est pas connue, la carte la demande (clavier seulement).
@@ -193,7 +225,7 @@ test('correction de l’adresse : lien à la nouvelle adresse, ancien lien refus
   request,
 }) => {
   test.setTimeout(120_000);
-  const account = await registerForResend(request, 'm1-18.corrige');
+  const account = await registerForResend(page.request, 'm1-18.corrige');
   const [oldToken] = await confirmationTokens(request, account.email);
   const newEmail = uniqueEmail('m1-18.nouvelle');
 

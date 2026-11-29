@@ -46,6 +46,51 @@ export async function adminContext(): Promise<APIRequestContext> {
   return api;
 }
 
+const PDF = Buffer.from(
+  '%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[]/Count 0>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF',
+);
+const PNG = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+  'base64',
+);
+
+/**
+ * Valide le dossier du compte connecté dans `api` : diplôme et pièce d'identité déposés, dossier
+ * soumis, puis décision `approved` forcée par l'administrateur. Sert aux tests dont l'action demande
+ * un compte validé (envoi d'une facture par e-mail, contrat 0.17.2 : 403 ACCOUNT_NOT_APPROVED sinon).
+ */
+export async function approveAccount(
+  admin: APIRequestContext,
+  api: APIRequestContext,
+): Promise<void> {
+  for (const [type, title, file] of [
+    [
+      'diploma',
+      'Master 2 Psychologie clinique',
+      { name: 'master.pdf', mimeType: 'application/pdf', buffer: PDF },
+    ],
+    [
+      'identity',
+      "Carte nationale d'identité",
+      { name: 'cni.png', mimeType: 'image/png', buffer: PNG },
+    ],
+  ] as const) {
+    const upload = await api.post(`${API}/api/me/verification/documents`, {
+      params: { type, title },
+      multipart: { file },
+    });
+    expect(upload.status(), await upload.text()).toBe(201);
+  }
+  const submit = await api.post(`${API}/api/me/verification/submit`);
+  expect(submit.status(), await submit.text()).toBe(200);
+  const me = await api.get(`${API}/api/auth/me`);
+  const { id } = (await me.json()) as { id: string };
+  const decision = await admin.post(`/api/admin/verifications/${id}/decision`, {
+    data: { kind: 'approved', force: true, internalNote: 'e2e : compte validé pour le test.' },
+  });
+  expect(decision.status(), await decision.text()).toBe(201);
+}
+
 /** POST /api/admin/practitioners/{id}/suspend : statut suspended, sessions révoquées, e-mail au praticien. */
 export async function suspendPractitioner(
   admin: APIRequestContext,

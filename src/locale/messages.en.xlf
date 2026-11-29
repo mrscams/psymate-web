@@ -27128,6 +27128,16 @@
         </context-group>
         <note priority="1" from="description">Mention hébergement sous la carte de connexion (maquette 11)</note>
       </trans-unit>
+      <trans-unit id="auth.login.emailConfirmed" datatype="html">
+        <source> Adresse e-mail confirmée. Connectez-vous pour continuer. </source>
+        <target state="translated"> Email address confirmed. Sign in to continue. </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/auth/pages/login.page.html</context>
+          <context context-type="linenumber">85,93</context>
+        </context-group>
+        <note priority="1" from="description">Adresse confirmée par un lien suivi hors du navigateur de l&apos;inscription, invitation à se
+            connecter</note>
+      </trans-unit>
       <trans-unit id="auth.login.passwordChanged" datatype="html">
         <source> Mot de passe modifié. Toutes vos sessions ont été fermées : connectez-vous avec le nouveau. </source>
         <target state="translated"> Password changed. All your sessions have been closed: sign in with the new one. </target>
@@ -34897,6 +34907,15 @@
           <context context-type="linenumber">119</context>
         </context-group>
         <note priority="1" from="description">Erreur sous l&apos;objet d&apos;un e-mail, saut de ligne (proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.send.error.notApproved" datatype="html">
+        <source>L&apos;envoi par e-mail est ouvert une fois votre dossier professionnel validé. D&apos;ici là, téléchargez le PDF. Rien n&apos;a été envoyé.</source>
+        <target state="translated">Sending by email opens once your professional file is approved. Until then, download the PDF. Nothing was sent.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/invoice/send-dialog.component.ts</context>
+          <context context-type="linenumber">157</context>
+        </context-group>
+        <note priority="1" from="description">Message du dialogue d&apos;envoi, compte dont le dossier n&apos;est pas encore validé (403 ACCOUNT_NOT_APPROVED, contrat 0.17.2)</note>
       </trans-unit>
       <trans-unit id="billing.send.error.tooMany" datatype="html">
         <source>Trop d&apos;envois en une heure : réessayez plus tard. Rien n&apos;a été envoyé.</source>

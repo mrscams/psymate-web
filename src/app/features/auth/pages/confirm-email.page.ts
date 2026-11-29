@@ -22,6 +22,7 @@ import { formatDelay } from '../../../core/i18n';
 import { applyProblem, fieldId, FieldErrorsComponent } from '../../../shared/forms';
 import { StateAction, StateComponent } from '../../../shared/ui';
 import { ConfirmEmailStore } from '../data/confirm-email.store';
+import { EMAIL_CONFIRMED_STATE } from './login.page';
 
 /** Les trois états de la fiche 25, portés par la donnée de route. */
 export type ConfirmEmailMode = 'pending' | 'token' | 'expired';
@@ -33,8 +34,10 @@ export const SESSION_POLL_MAX_MS = 30 * 60_000;
 /**
  * /confirmer-email (en attente), /confirmer-email/:token (traitement du lien) et
  * /confirmer-email/expire (fiche 25). Un compte email_pending n'a pas de session : le renvoi et la
- * correction d'adresse se font par les routes publiques (202 quoi qu'il arrive). Le lien ouvre une
- * session dans ce navigateur (204) → SessionStore rechargé → /patients ; 410 → page « expiré ».
+ * correction d'adresse se font par les routes publiques (202 quoi qu'il arrive). Le lien confirme
+ * l'adresse (204) et n'ouvre une session que dans le navigateur de l'inscription (contrat 0.17.1,
+ * G Q82) : avec une session, SessionStore rechargé → /patients ; sans session, page de connexion
+ * avec le message « adresse confirmée » ; 410 → page « expiré ».
  */
 @Component({
   selector: 'pm-confirm-email-page',
@@ -192,7 +195,16 @@ export class ConfirmEmailPage {
     if (status === 'confirmed') {
       await this.session.load();
       const me = this.session.me();
-      await this.router.navigateByUrl(me ? afterLogin(me) : AUTH_PATHS.home, { replaceUrl: true });
+      if (me) {
+        await this.router.navigateByUrl(afterLogin(me), { replaceUrl: true });
+        return;
+      }
+      // Lien suivi dans un autre navigateur que celui de l'inscription : l'adresse est confirmée,
+      // mais l'API n'ouvre pas de session. La page de connexion le dit.
+      await this.router.navigateByUrl(AUTH_PATHS.login, {
+        replaceUrl: true,
+        state: { [EMAIL_CONFIRMED_STATE]: true },
+      });
     } else if (status === 'expired') {
       await this.router.navigateByUrl(`${AUTH_PATHS.confirmEmail}/expire`, { replaceUrl: true });
     }

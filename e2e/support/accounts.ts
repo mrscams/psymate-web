@@ -24,8 +24,16 @@ export function uniqueEmail(prefix: string): string {
 }
 
 /** POST /api/auth/register : compte email_pending, e-mail de confirmation dans Mailpit. */
+/** Mot de passe de tous les comptes jetables créés par les e2e. */
+export const TEST_PASSWORD = 'Fil-Rouge-Clinique-2026';
+
+/**
+ * Inscrit un compte jetable. Le lien de confirmation n'ouvrira une session que dans le contexte
+ * `api` (son pot de cookies reçoit PSYMATE_REGISTRATION) : pour suivre le lien dans une page et y
+ * trouver une session, passer `page.request`, qui partage les cookies du navigateur.
+ */
 export async function register(api: APIRequestContext, prefix: string): Promise<TestAccount> {
-  const account = { email: uniqueEmail(prefix), password: 'Fil-Rouge-Clinique-2026' };
+  const account = { email: uniqueEmail(prefix), password: TEST_PASSWORD };
   const response = await api.post(`${API}/api/auth/register`, {
     data: {
       email: account.email,
@@ -59,11 +67,28 @@ export async function confirmationToken(api: APIRequestContext, email: string): 
   return token!;
 }
 
-/** Lit le lien de confirmation dans Mailpit et le consomme : compte docs_pending, session ouverte. */
-export async function confirmEmail(api: APIRequestContext, email: string): Promise<void> {
+/**
+ * Lit le lien de confirmation dans Mailpit et le consomme : compte docs_pending, session ouverte
+ * dans `api`.
+ *
+ * Depuis le contrat 0.17.1, le lien n'ouvre une session que dans le navigateur de l'inscription
+ * (cookie PSYMATE_REGISTRATION posé par POST /api/auth/register, G Q82). Quand `api` est le
+ * contexte qui a inscrit le compte, la confirmation suffit ; sinon l'adresse est confirmée sans
+ * session, et la fonction connecte le compte avec son mot de passe pour garder la même promesse.
+ */
+export async function confirmEmail(
+  api: APIRequestContext,
+  email: string,
+  password = TEST_PASSWORD,
+): Promise<void> {
   const token = await confirmationToken(api, email);
   const confirm = await api.post(`${API}/api/auth/email/confirm`, { data: { token } });
   expect(confirm.status(), await confirm.text()).toBe(204);
+  // Une session d'un autre compte (deux inscriptions dans le même contexte) ne compte pas.
+  const me = await api.get(`${API}/api/auth/me`);
+  if (me.status() === 200 && ((await me.json()) as { email?: string }).email === email) return;
+  const login = await api.post(`${API}/api/auth/login`, { data: { email, password } });
+  expect(login.status(), await login.text()).toBe(200);
 }
 
 /**

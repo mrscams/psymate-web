@@ -2,7 +2,9 @@ import { expect, Page, test } from '@playwright/test';
 
 import { createAccount, signIn } from '../preferences/accounts';
 import { uniqueEmail } from '../support/accounts';
-import { API } from '../support/env';
+import { adminApi } from '../flux-10-admin/helpers';
+import { ADMIN_AVAILABLE, ADMIN_MISSING, approveAccount } from '../support/admin';
+import { API, MAILPIT } from '../support/env';
 import {
   axeBothThemes,
   billableIds,
@@ -342,18 +344,75 @@ test('M15-18 fiche 36 critère 8 : avoir total → Annulée, reste dans la liste
   await expect(view.button('Enregistrer un remboursement')).toHaveCount(0);
 });
 
-test('M15-18 fiche 36 critère 9 : « Envoyer » inscrit l’envoi dans l’historique, e-mail lu dans Mailpit (destinataire, PDF joint) ; sans adresse, « À » est vide et bloque l’envoi ; axe-core', async ({
+test('fiche 36 critère 9, sans compte validé (contrat 0.17.2) : le dialogue propose l’adresse du patient et le PDF ; « Envoyer » répond que l’envoi attend la validation du dossier, rien n’est envoyé ni inscrit ; sans adresse, « À » est vide et bloque l’envoi ; axe-core', async ({
   page,
   request,
 }) => {
+  test.setTimeout(150_000);
+  // Un compte tout juste inscrit est docs_pending : l'API refuse l'envoi (403 ACCOUNT_NOT_APPROVED).
+  const account = await createAccount(request, 'audit-m6.envoi', 'psychologist');
+  await completeSettings(request);
+  const email = uniqueEmail('audit-m6.patient');
+  const patient = await createPatientWithEmail(request, 'Léa Martin', email);
+  const withoutEmail = await createPatient(request, 'Nour Khalil');
+  const invoice = await issue(request, await draft(request, patient, 6000));
+  const silent = await issue(request, await draft(request, withoutEmail, 6000));
+  await signIn(page, account);
+
+  const view = await openInvoice(page, invoice.number!);
+  await view.bar.getByRole('button', { name: 'Envoyer' }).click();
+  await expect(view.send).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`\\?panneau=envoi$`));
+  const to = view.send.getByRole('textbox', { name: 'À', exact: true });
+  await expect(to).toHaveValue(email);
+  await expect(to).toBeFocused();
+  await expect(view.send).toContainText(`${invoice.number}.pdf`);
+  await view.send.getByRole('button', { name: 'Envoyer' }).click();
+  await expect(view.send.getByRole('alert')).toHaveText(
+    "L'envoi par e-mail est ouvert une fois votre dossier professionnel validé. D'ici là, téléchargez le PDF. Rien n'a été envoyé.",
+  );
+  await expect(view.send).toBeVisible();
+  await axeBothThemes(page);
+  expect((await readByNumber(request, invoice.number!)).history.map((e) => e.kind)).not.toContain(
+    'sent',
+  );
+  const search = await request.get(`${MAILPIT}/api/v1/search`, {
+    params: { query: `to:${email}` },
+  });
+  expect(((await search.json()) as { messages?: unknown[] }).messages ?? []).toHaveLength(0);
+
+  // Sans adresse dans la fiche : « À » vide, l'envoi est bloqué sur le champ, rien ne part.
+  const posts = watchPosts(page, /\/api\/invoices\/[^/]+\/send$/);
+  await openInvoice(page, silent.number!, '?panneau=envoi');
+  await expect(view.send).toBeVisible();
+  await expect(view.send.getByRole('textbox', { name: 'À', exact: true })).toHaveValue('');
+  await view.send.getByRole('button', { name: 'Envoyer' }).click();
+  await expect(view.send.getByText("Indiquez l'adresse e-mail du destinataire.")).toBeVisible();
+  expect(posts).toHaveLength(0);
+  expect((await readByNumber(request, silent.number!)).history.map((e) => e.kind)).not.toContain(
+    'sent',
+  );
+});
+
+test('M15-18 fiche 36 critère 9, compte validé : « Envoyer » inscrit l’envoi dans l’historique, e-mail lu dans Mailpit (destinataire, PDF joint) ; axe-core', async ({
+  page,
+  request,
+}) => {
+  // L'envoi demande un compte validé par l'administration (contrat 0.17.2) : sans administrateur
+  // e2e, ce test est ignoré, comme les autres tests qui en dépendent. Le reste du critère 9
+  // (dialogue, adresse proposée, « À » vide) est couvert par le test précédent, sans administrateur.
+  test.skip(!ADMIN_AVAILABLE, ADMIN_MISSING);
   test.setTimeout(180_000);
   const account = await createAccount(request, 'm15-18.envoi', 'psychologist');
+  // adminApi : si un autre fichier vient de consommer le pas TOTP de l'administrateur, on attend
+  // le suivant.
+  const admin = await adminApi();
+  await approveAccount(admin, request);
+  await admin.dispose();
   await completeSettings(request);
   const email = uniqueEmail('m15-18.patient');
   const withEmail = await createPatientWithEmail(request, 'Léa Martin', email);
-  const withoutEmail = await createPatient(request, 'Nour Khalil');
   const invoice = await issue(request, await draft(request, withEmail, 6000));
-  const silent = await issue(request, await draft(request, withoutEmail, 6000));
   await signIn(page, account);
 
   const view = await openInvoice(page, invoice.number!);
@@ -377,18 +436,6 @@ test('M15-18 fiche 36 critère 9 : « Envoyer » inscrit l’envoi dans l’hist
   const mail = await mailTo(request, email);
   expect(mail.To.map((recipient) => recipient.Address)).toEqual([email]);
   expect(mail.Attachments.map((file) => file.FileName)).toEqual([`${invoice.number}.pdf`]);
-
-  // Sans adresse dans la fiche : « À » vide, l'envoi est bloqué sur le champ, rien ne part.
-  const posts = watchPosts(page, /\/api\/invoices\/[^/]+\/send$/);
-  await openInvoice(page, silent.number!, '?panneau=envoi');
-  await expect(view.send).toBeVisible();
-  await expect(view.send.getByRole('textbox', { name: 'À', exact: true })).toHaveValue('');
-  await view.send.getByRole('button', { name: 'Envoyer' }).click();
-  await expect(view.send.getByText("Indiquez l'adresse e-mail du destinataire.")).toBeVisible();
-  expect(posts).toHaveLength(0);
-  expect((await readByNumber(request, silent.number!)).history.map((e) => e.kind)).not.toContain(
-    'sent',
-  );
 });
 
 test('M15-18 fiche 39 critère 7 : un mode décoché dans les réglages n’est plus proposé dans le panneau de paiement ; l’API refuse MODE_NOT_ACCEPTED', async ({

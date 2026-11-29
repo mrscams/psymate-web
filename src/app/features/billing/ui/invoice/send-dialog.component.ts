@@ -152,6 +152,12 @@ export class SendDialogComponent {
       if (unmatched.length > 0) this.error.set(unmatched[0].message || this.failed);
       return;
     }
+    if (problem.code === 'ACCOUNT_NOT_APPROVED') {
+      this.error.set(
+        $localize`:Message du dialogue d'envoi, compte dont le dossier n'est pas encore validé (403 ACCOUNT_NOT_APPROVED, contrat 0.17.2)@@billing.send.error.notApproved:L'envoi par e-mail est ouvert une fois votre dossier professionnel validé. D'ici là, téléchargez le PDF. Rien n'a été envoyé.`,
+      );
+      return;
+    }
     this.error.set(
       problem.code === 'TOO_MANY_EMAILS'
         ? $localize`:Message du dialogue d'envoi, plafond de 30 envois par heure atteint (429 TOO_MANY_EMAILS, proposé)@@billing.send.error.tooMany:Trop d'envois en une heure : réessayez plus tard. Rien n'a été envoyé.`

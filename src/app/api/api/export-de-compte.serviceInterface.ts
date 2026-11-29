@@ -27,7 +27,7 @@ export interface ExportDeCompteServiceInterface {
 
     /**
      * Télécharge le zip d\&#39;un export de compte par son URL signée
-     * Public pour la chaîne de sécurité : l\&#39;autorisation est la signature (paramètres exp et sig) de la downloadUrl renvoyée par GET /api/me/export/{jobId}, valable 7 jours. Renvoie le zip déchiffré en pièce jointe (Content-Disposition attachment, nom export-psymate-AAAAMMJJ.zip). Passé l\&#39;échéance ou une fois le fichier purgé : 410.
+     * Public pour la chaîne de sécurité : l\&#39;autorisation est la signature (paramètres exp et sig) de la downloadUrl renvoyée par GET /api/me/export/{jobId}, valable une heure, et, pour un compte qui peut se connecter, la session de son propriétaire en plus (un compte refusé ou suspendu n\&#39;a que le lien). Renvoie le zip déchiffré en pièce jointe (Content-Disposition attachment, nom export-psymate-AAAAMMJJ.zip). Passé l\&#39;échéance ou une fois le fichier purgé : 410.
      * @endpoint get /api/me/export/{jobId}/file
      * @param jobId Identifiant du job d\&#39;export.
      * @param exp Échéance du lien, en secondes depuis l\&#39;epoch UTC, telle que signée.
@@ -37,7 +37,7 @@ export interface ExportDeCompteServiceInterface {
 
     /**
      * Donne le statut d\&#39;un export de compte
-     * Public pour la chaîne de sécurité : praticien connecté propriétaire du job, ou porteur du paramètre token du statusUrl (compte suspendu sans session). À interroger jusqu\&#39;à ce que status vaille done ou failed. downloadUrl n\&#39;est renseigné que si le job est terminé et le lien non expiré (7 jours). Un job inconnu, d\&#39;un autre praticien ou un jeton faux donnent le même 404, pour ne rien révéler.
+     * Public pour la chaîne de sécurité : praticien connecté propriétaire du job, ou porteur du paramètre token du statusUrl si le compte est refusé ou suspendu (sans session) ; pour un compte qui peut se connecter, le jeton seul ne suffit pas. À interroger jusqu\&#39;à ce que status vaille done ou failed. downloadUrl n\&#39;est renseigné que si le job est terminé et le fichier encore conservé (7 jours) ; le lien lui-même ne vaut qu\&#39;une heure, chaque lecture du statut en donne un nouveau. Un job inconnu, d\&#39;un autre praticien ou un jeton faux donnent le même 404, pour ne rien révéler.
      * @endpoint get /api/me/export/{jobId}
      * @param jobId Identifiant du job d\&#39;export.
      * @param token Jeton de suivi porté par le statusUrl, pour un compte sans session. Inutile quand le praticien propriétaire du job est connecté.
@@ -46,7 +46,7 @@ export interface ExportDeCompteServiceInterface {
 
     /**
      * Lance l\&#39;export asynchrone de tous les patients du compte
-     * Public pour la chaîne de sécurité, contrôle fait par la route : compte approuvé connecté (session praticien, corps ignoré), ou compte refusé ou suspendu sans session, qui fournit {email, password, otp?} dans le corps. Un seul export en cours par compte. Réponse 202 asynchrone : jobId et statusUrl à interroger (GET /api/me/export/{jobId}), ou otpRequired sans création de job si la double authentification est active et que otp manque. Le zip (patients.md, puis un .md et un .pdf par patient) est conservé chiffré et téléchargeable 7 jours. Ses documents sont en français quelle que soit la langue demandée : quand Accept-Language demande l\&#39;arabe (ar), ils sont rendus en français (G Q102) ; le passage à l\&#39;arabe est proposé pour un second temps. Verrouillage de 15 minutes après 5 échecs d\&#39;authentification (423 Retry-After).
+     * Public pour la chaîne de sécurité, contrôle fait par la route : compte approuvé connecté (session praticien, corps ignoré), ou compte refusé ou suspendu sans session, qui fournit {email, password, otp?} dans le corps. Un seul export en cours par compte. Réponse 202 asynchrone : jobId et statusUrl à interroger (GET /api/me/export/{jobId}), ou otpRequired sans création de job si la double authentification est active et que otp manque. Le statusUrl ne porte un jeton que pour un compte identifié par ses identifiants ; un compte connecté suit et télécharge avec sa session. Le zip (patients.md, puis un .md et un .pdf par patient) est conservé chiffré 7 jours. Ses documents sont en français quelle que soit la langue demandée : quand Accept-Language demande l\&#39;arabe (ar), ils sont rendus en français (G Q102) ; le passage à l\&#39;arabe est proposé pour un second temps. Verrouillage de 15 minutes après 5 échecs d\&#39;authentification (423 Retry-After).
      * @endpoint post /api/me/export
      * @param accountExportRequest 
      */
