@@ -1,0 +1,12 @@
+{
+  "at": "2026-11-29T21:02:53.858Z",
+  "task": "PROJET",
+  "agent": "claude",
+  "status": "merged",
+  "summary": "PR 160 fusionnée : administrateur e2e en CI, session partagée",
+  "notes": "CI verte : suite complète (493 verts, 43 ignorés), puis 22 tests d'administration verts avec l'administrateur créé par le job",
+  "next": "Faire entrer un par un les tests d'administration restants (README)",
+  "pr": "https://github.com/mrscams/psymate-web/pull/160",
+  "branch": "main",
+  "checkout": "psymate-web"
+}

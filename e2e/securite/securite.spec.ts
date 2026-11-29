@@ -269,12 +269,15 @@ test('changer le mot de passe : 422 PASSWORD_POLICY coche les règles, 204 révo
   await panel.getByLabel('Nouveau mot de passe', { exact: true }).fill(COMPROMISED_PASSWORD);
   await expect(rules.nth(0)).toHaveAttribute('data-state', 'ok');
   await expect(rules.nth(1)).toHaveAttribute('data-state', 'pending');
+  // Mot de passe courant : la troisième règle ne se coche pas (G Q83).
+  await expect(rules.nth(2)).toHaveAttribute('data-state', 'pending');
   await panel.getByLabel('Confirmer le nouveau mot de passe').fill(COMPROMISED_PASSWORD);
   await panel.getByRole('button', { name: 'Changer le mot de passe' }).click();
   await expect(panel.locator('pm-password-rules li[data-state="ko"]').first()).toBeVisible();
   await expectNoAxeViolations(page);
 
   await panel.getByLabel('Nouveau mot de passe', { exact: true }).fill(STRONG_PASSWORD);
+  await expect(panel.locator('pm-password-rules li[data-state="ok"]')).toHaveCount(3);
   await panel.getByLabel('Confirmer le nouveau mot de passe').fill(STRONG_PASSWORD);
   await panel.getByRole('button', { name: 'Changer le mot de passe' }).click();
   await expect(page).toHaveURL(/\/fr\/connexion$/);

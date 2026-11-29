@@ -52,7 +52,8 @@ test('première connexion de l’administrateur : mot de passe, puis 2FA obligat
   await page.keyboard.press('Tab');
   await expect(page.getByLabel('Nouveau mot de passe', { exact: true })).toBeFocused();
   await page.keyboard.type(NEW_PASSWORD);
-  await expect(page.locator('pm-password-rules li[data-state="ok"]')).toHaveCount(2);
+  // Les trois règles se cochent au fil de la saisie (G Q83), la troisième comprise.
+  await expect(page.locator('pm-password-rules li[data-state="ok"]')).toHaveCount(3);
   await page.keyboard.press('Tab');
   await expect(page.getByLabel('Confirmer le nouveau mot de passe')).toBeFocused();
   await page.keyboard.type(NEW_PASSWORD);

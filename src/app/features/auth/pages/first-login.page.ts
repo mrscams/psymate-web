@@ -106,6 +106,11 @@ export class FirstLoginPage {
     this.form.controls.newPassword.valueChanges.pipe(startWith('')),
     { initialValue: '' },
   );
+  private readonly email = toSignal(this.form.controls.email.valueChanges.pipe(startWith('')), {
+    initialValue: '',
+  });
+  /** Ce que la troisième règle du mot de passe refuse : ici, l'e-mail saisi ou celui de la session. */
+  protected readonly personal = computed(() => [this.email()]);
   protected readonly submitting = computed(() => this.store.status() === 'submitting');
   protected readonly locked = computed(() => this.store.lockedUntil() !== null);
   protected readonly policyProblems = signal<FieldProblem[]>([]);
