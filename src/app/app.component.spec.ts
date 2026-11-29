@@ -26,7 +26,7 @@ const sessionApi = { logout: vi.fn().mockResolvedValue(undefined) };
 
 async function render(
   locale: string,
-  options: { signedIn?: boolean; url?: string; firstRender?: boolean } = {},
+  options: { signedIn?: boolean; admin?: boolean; url?: string; firstRender?: boolean } = {},
 ) {
   TestBed.configureTestingModule({
     imports: [AppComponent],
@@ -78,6 +78,18 @@ async function render(
       verificationStatus: 'under_review',
       role: 'practitioner',
       twoFactorEnabled: false,
+      passwordChangeRequired: false,
+    });
+  }
+  if (options.admin) {
+    TestBed.inject(SessionStore).signIn({
+      id: '2',
+      email: 'admin@example.test',
+      displayName: 'Hugo Admin',
+      profession: 'psychologist',
+      verificationStatus: 'approved',
+      role: 'admin',
+      twoFactorEnabled: true,
       passwordChangeRequired: false,
     });
   }
@@ -161,6 +173,23 @@ describe('AppComponent', () => {
     const { el } = await render('fr', { url: '/annuaire' });
     expect(el.querySelector('main#main.public-main router-outlet')).not.toBeNull();
     expect(el.querySelector('main#main.narrow')).toBeNull();
+  });
+
+  it('G Q84 : un administrateur ne reçoit jamais l’habillage praticien, même sur une route qui le déclare', async () => {
+    // /mon-compte/securite ne déclare pas d'habillage : praticien par défaut, admin pour un administrateur.
+    const { el } = await render('fr', { admin: true, url: '/mon-compte/securite' });
+    expect(tags(el)).toEqual(['pm-admin-bar', 'pm-network-banner', 'main', 'pm-toast-outlet']);
+    expect(el.querySelector('pm-app-bar')).toBeNull();
+    expect(el.querySelector('pm-nav-rail')).toBeNull();
+    expect(el.querySelector('pm-verification-banner')).toBeNull();
+    expect(el.classList.contains('with-rail')).toBe(false);
+    expect(el.querySelector('main#main')?.className).toBe('app-main admin');
+    TestBed.resetTestingModule();
+
+    // Les habillages public et nu ne changent pas pour lui.
+    const publicPage = await render('fr', { admin: true, url: '/connexion' });
+    expect(publicPage.el.querySelector('pm-public-header')).not.toBeNull();
+    expect(publicPage.el.querySelector('pm-admin-bar')).toBeNull();
   });
 
   it('habillage admin et habillage nu', async () => {

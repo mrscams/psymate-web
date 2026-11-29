@@ -1,0 +1,11 @@
+{
+  "at": "2026-11-29T23:15:52.175Z",
+  "task": "PROJET",
+  "agent": "claude",
+  "status": "merged",
+  "summary": "PR 161 fusionnée : la troisième règle du mot de passe se coche à la saisie (G Q83)",
+  "notes": "CI verte (checks, e2e) ; fusion par squash cfb9286",
+  "pr": "https://github.com/mrscams/psymate-web/pull/161",
+  "branch": "fix/admin-hors-espace-praticien",
+  "checkout": "psymate-web"
+}

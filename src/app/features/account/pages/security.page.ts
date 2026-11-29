@@ -81,8 +81,9 @@ export class SecurityPage {
   protected readonly stateKind = stateKind;
 
   protected readonly displayName = computed(() => this.session.me()?.displayName ?? '');
+  /** Un administrateur n'exerce pas : sa profession, imposée par le schéma, ne s'affiche pas. */
   protected readonly subtitle = computed(() =>
-    professionLabel(this.session.me()?.profession ?? null),
+    this.session.isAdmin() ? '' : professionLabel(this.session.me()?.profession ?? null),
   );
   protected readonly email = computed(() => this.session.me()?.email ?? '');
   protected readonly emailConfirmed = computed(

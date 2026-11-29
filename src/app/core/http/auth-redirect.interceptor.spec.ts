@@ -101,6 +101,13 @@ describe('authRedirectInterceptor', () => {
     expect(ctx.navigateByUrl).toHaveBeenLastCalledWith(target);
   });
 
+  it('403 PRACTITIONER_ROLE_REQUIRED (administrateur sur une route de praticien, G Q84) → /admin', async () => {
+    const ctx = await setup('/patients');
+    const error = await fail(ctx, '/api/patients', 403, 'PRACTITIONER_ROLE_REQUIRED');
+    expect(error).toMatchObject({ status: 403, code: 'PRACTITIONER_ROLE_REQUIRED' });
+    expect(ctx.navigateByUrl).toHaveBeenLastCalledWith('/admin');
+  });
+
   it('403 ACCOUNT_SUSPENDED oublie aussi la session (révoquée côté serveur)', async () => {
     const ctx = await setup();
     await fail(ctx, '/api/patients', 403, 'ACCOUNT_SUSPENDED');

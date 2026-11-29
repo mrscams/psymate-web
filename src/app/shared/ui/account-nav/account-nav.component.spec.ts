@@ -35,6 +35,22 @@ describe('AccountNavComponent', () => {
     expect(el.querySelectorAll('.badge')).toHaveLength(0);
   });
 
+  it('G Q84 : un administrateur n’a que « Compte et sécurité », sans pastille', async () => {
+    const { el } = await render({
+      name: 'Administrateur',
+      role: 'admin',
+      published: true,
+      verificationStatus: 'approved',
+    });
+    const entries = [...el.querySelectorAll<HTMLAnchorElement>('li a')].map((a) => [
+      a.getAttribute('href'),
+      a.querySelector('.label')?.textContent,
+    ]);
+    expect(entries).toEqual([['/mon-compte/securite', 'Compte et sécurité']]);
+    expect(el.querySelectorAll('.badge')).toHaveLength(0);
+    expect(el.querySelector('.subtitle')).toBeNull();
+  });
+
   it('pastilles publié et état du dossier', async () => {
     const { el, fixture } = await render({
       name: 'Claire',

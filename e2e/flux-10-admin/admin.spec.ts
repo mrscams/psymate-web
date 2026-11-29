@@ -427,4 +427,45 @@ test.describe('administration', () => {
     // Aucune adresse IP complète dans la page.
     expect(await page.locator('main').innerText()).not.toMatch(/\b\d{1,3}(\.\d{1,3}){3}\b/);
   });
+
+  test('G Q84 : un administrateur n’entre pas dans l’espace praticien, il garde « Compte et sécurité »', async ({
+    page,
+    context,
+  }) => {
+    await shareSession(admin, context);
+    // Patients, agenda, facturation et pages de compte du praticien : retour à l'administration.
+    for (const url of [
+      '/fr/patients',
+      '/fr/agenda',
+      '/fr/facturation',
+      '/fr/mon-compte/profil-public',
+      '/fr/mon-compte/preferences',
+      '/fr/mon-compte/donnees',
+    ]) {
+      await page.goto(url);
+      await expect(page, url).toHaveURL(/\/fr\/admin\/validation(\/[0-9a-f-]{36})?$/);
+    }
+
+    // Sa page de compte : barre d'administration, pas de rail praticien, une seule entrée.
+    await page.goto('/fr/admin/journal');
+    await page.getByRole('button', { name: /menu du compte/ }).click();
+    await page.getByRole('menuitem', { name: 'Compte et sécurité' }).click();
+    await expect(page).toHaveURL(/\/fr\/mon-compte\/securite$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Compte et sécurité' })).toBeVisible();
+    await expect(page.locator('pm-admin-bar')).toBeVisible();
+    await expect(page.locator('pm-app-bar')).toHaveCount(0);
+    await expect(page.locator('pm-nav-rail')).toHaveCount(0);
+    await expect(page.getByRole('navigation', { name: 'Mon compte' }).getByRole('link')).toHaveText(
+      ['Compte et sécurité'],
+    );
+    await expectNoAxeViolations(page);
+
+    // L'API refuse aussi (contrat 0.17.3) : 403 PRACTITIONER_ROLE_REQUIRED hors de ses routes de compte.
+    for (const route of ['/api/patients', '/api/invoices', '/api/me/profile']) {
+      const refused = await admin.get(route);
+      expect(refused.status(), route).toBe(403);
+      expect(((await refused.json()) as { code: string }).code).toBe('PRACTITIONER_ROLE_REQUIRED');
+    }
+    expect((await admin.get('/api/me/security')).status()).toBe(200);
+  });
 });

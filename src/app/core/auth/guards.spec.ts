@@ -11,7 +11,7 @@ import {
 
 import { authGuard, guestGuard } from './auth.guard';
 import { SessionApi } from './data/session.api';
-import { roleGuard } from './role.guard';
+import { roleGuard, roleHome } from './role.guard';
 import { SessionUser } from './session.model';
 import { SessionStore } from './session.store';
 import { statusGuard } from './status.guard';
@@ -83,6 +83,31 @@ describe("roleGuard('admin')", () => {
     expect(run(roleGuard('admin'), null, '/admin/journal')).toBe(
       '/connexion?next=%2Fadmin%2Fjournal',
     );
+  });
+});
+
+describe("roleGuard('practitioner') (G Q84)", () => {
+  const admin: SessionUser = { ...practitioner, role: 'admin', twoFactorEnabled: true };
+
+  it('un praticien passe', () => {
+    expect(run(roleGuard('practitioner'), practitioner, '/patients')).toBe(true);
+  });
+
+  it.each(['/patients', '/patients/7/timeline', '/agenda', '/facturation', '/mon-compte/donnees'])(
+    'un administrateur sur %s est renvoyé vers /admin',
+    (url) => {
+      expect(run(roleGuard('practitioner'), admin, url)).toBe('/admin');
+    },
+  );
+
+  it('sans session : /connexion?next=', () => {
+    expect(run(roleGuard('practitioner'), null, '/agenda')).toBe('/connexion?next=%2Fagenda');
+  });
+
+  it('roleHome : accueil de chaque rôle', () => {
+    expect(roleHome('admin')).toBe('/admin');
+    expect(roleHome('practitioner')).toBe('/patients');
+    expect(roleHome(null)).toBe('/patients');
   });
 });
 

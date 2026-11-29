@@ -41,6 +41,7 @@ Qu'un seul agent construise la barre d'application, l'en-tête patient, la navig
 
 ### 5. Barre d'administration — maquettes 20, 21, 22, 28
 - Fond `#1E2633`, texte `#E6EAF2`, étiquette `ADMIN`, onglets **Validation (n) · Praticiens · Journal · Vocabulaire** (pas de Signalements en V1, G Q26), rappel « Aucune donnée patient n'est accessible depuis l'administration », avatar ambre. **Anneau de focus** des onglets et liens de la barre : 2 px en `--admin-focus` (#8DB7FF, 7,5:1 sur #1E2633), sans halo `primary-tint` ; le cobalt n'y ferait que 2,71:1. Le token est identique dans les trois thèmes, comme la barre, et figure dans l'étude des couleurs (§7 et §8) ; `pnpm check:tokens` vérifie le couple `admin-focus` / `admin-bar-bg`. Module lazy `/admin/**` derrière `roleGuard('admin')` ; aucun import d'un service ou composant des features patient (règle testée, C6).
+- **Compte de l'administrateur** (G Q84, 30 novembre 2026) : le menu de l'avatar propose « Compte et sécurité » puis « Déconnexion ». `/mon-compte/securite` est la seule page hors `/admin` ouverte à un administrateur ; elle s'affiche sous la barre d'administration (jamais la barre ni le rail du praticien), et la navigation « Mon compte » n'y montre que cette entrée, sans profession. Toute autre page de praticien (`/patients`, `/agenda`, `/facturation`, les autres pages de `/mon-compte`) le renvoie vers `/admin`.
 
 ### 6. Panneau latéral — maquettes 05, 06, 18
 - `role="dialog"` `aria-modal="true"` `aria-labelledby`, 480 px (420 px pour l'éditeur de lien), ancré à droite, page visible derrière sous un voile `rgba(30,38,51,.45)` ; piège de focus, retour du focus à l'élément déclencheur, `Échap` ferme (le brouillon est conservé, B2) ; pied fixe avec l'action principale cobalt et les raccourcis en JetBrains Mono. Un seul panneau ouvert à la fois ; l'éditeur de lien peut s'ouvrir par-dessus l'éditeur d'entrée (pile de deux).
@@ -82,6 +83,7 @@ Qu'un seul agent construise la barre d'application, l'en-tête patient, la navig
 - [ ] `Démarrer la séance` crée la séance et l'en-tête passe à « en cours » sans rechargement ; `Clôturer` propose la durée par défaut des préférences.
 - [ ] Le bandeau d'état global apparaît sur toutes les pages praticien tant que `verificationStatus ≠ approved`, jamais sur `/annuaire` ni `/admin`.
 - [ ] Un praticien qui tape `/admin` arrive sur `/patients` ; un visiteur sans session sur `/patients` arrive sur `/connexion?next=/patients`.
+- [ ] Un administrateur qui tape `/patients`, `/agenda`, `/facturation` ou une page de compte du praticien arrive sur `/admin` ; `/mon-compte/securite` lui reste ouverte, sous la barre d'administration (G Q84).
 - [ ] `Échap` ferme le panneau, rend le focus au déclencheur et conserve le brouillon.
 - [ ] Chaque composant a ses trois états (vide, chargement, erreur) via `shared/ui/state` ; axe-core 0 violation « serious » sur la page patient, Mon compte, une page publique et une page admin.
 

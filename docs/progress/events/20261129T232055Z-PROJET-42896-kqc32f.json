@@ -1,0 +1,12 @@
+{
+  "at": "2026-11-29T23:20:55.245Z",
+  "task": "PROJET",
+  "agent": "claude",
+  "status": "done",
+  "summary": "Un administrateur n entre pas dans l espace praticien (G Q84) : gardes de routes, habillage, menu de l avatar",
+  "notes": "Suite web de psymate-api 132 (G Q110, contrat 0.17.3) ; 3408 tests Vitest verts ; e2e d administration (23) et de sécurité (11) verts contre l API corrigée",
+  "next": "Fusion quand la CI est verte, puis CONTRACT_TAG 0.17.3 dans une PR à part",
+  "pr": "https://github.com/mrscams/psymate-web/pull/162",
+  "branch": "fix/admin-hors-espace-praticien",
+  "checkout": "psymate-web"
+}
