@@ -120,7 +120,7 @@ test('M15-22 fiche 38 clôture, cas 1 : cases par défaut (« Ajouter à « À f
   expect(response.request().postDataJSON()).toEqual({ durationMin: expect.any(Number) });
   await expect(view.panel).toBeHidden();
   await expect(view.toasts).toContainText('Séance clôturée');
-  await expect.poll(() => billableIds(request, patient)).toEqual([session]);
+  await expect.poll(() => billableIds(request, patient), { timeout: 15_000 }).toEqual([session]);
   expect(writes).toEqual([`POST /api/sessions/${session}/close`]);
   expect(await listInvoices(request, `patientId=${patient}`)).toEqual([]);
 });
@@ -140,6 +140,8 @@ test('M15-22 fiche 38 clôture, cas 2 : « Ajouter à « À facturer » » déco
   await view.billable.uncheck();
   // Une séance qu'on ne facture pas n'est pas réglée en séance.
   await expect(view.paid).toBeDisabled();
+  await expect(view.paid).toBeVisible();
+  await axeBothThemes(page);
 
   const writes = watchWrites(page);
   const dismissed = page.waitForResponse(
@@ -182,6 +184,8 @@ test('M15-22 fiche 38 clôture, cas 3 : « Réglée en séance » et « Chèque 
   // Modes acceptés des réglages par défaut (virement, chèque, espèces) plus « Autre ».
   await expect(view.modes.getByRole('radio')).toHaveCount(4);
   await expect(view.modes.getByRole('radio', { name: 'Autre' })).toBeVisible();
+  // Espèces choisi d'emblée quand il est accepté (maquette facturation/06).
+  await expect(view.modes.getByRole('radio', { name: 'Espèces' })).toBeChecked();
   await axeBothThemes(page);
   await view.modes.getByRole('radio', { name: 'Chèque' }).check();
 

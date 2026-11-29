@@ -266,11 +266,12 @@ describe('PatientShellApi, facturation à la clôture (M15-22)', () => {
       });
     http
       .expectOne((r) => r.url === '/api/me/billing-settings' && r.method === 'GET')
-      .flush({ payment: { acceptedModes: ['transfer', 'cash'] } });
+      .flush({ payment: { acceptedModes: ['transfer', 'cash'] }, missing: [] });
     await expect(pending).resolves.toEqual({
       rate: 6500,
       serviceLabel: 'Séance de psychothérapie',
       modes: ['cash', 'transfer', 'other'],
+      settingsIncomplete: false,
     });
   });
 
@@ -279,8 +280,15 @@ describe('PatientShellApi, facturation à la clôture (M15-22)', () => {
     const pending = api.closeBilling('p-1');
     http.expectOne('/api/patients/p-1/billing').flush({ rate: 6000, rateSource: 'none' });
     http.expectOne('/api/me/billing-services').flush({ services: [] });
-    http.expectOne('/api/me/billing-settings').flush({ payment: {} });
-    await expect(pending).resolves.toEqual({ rate: null, serviceLabel: null, modes: ['other'] });
+    http
+      .expectOne('/api/me/billing-settings')
+      .flush({ payment: {}, missing: ['siret', 'addressLines', 'service'] });
+    await expect(pending).resolves.toEqual({
+      rate: null,
+      serviceLabel: null,
+      modes: ['other'],
+      settingsIncomplete: true,
+    });
   });
 
   it('dismissBillable : POST …/billable-sessions/{id}/dismiss, sans corps', async () => {

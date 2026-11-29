@@ -64,6 +64,9 @@ export class CloseBillingComponent {
   protected readonly groupLabel = $localize`:Groupe des cases de facturation du panneau de clôture@@patientShell.close.billing.group:Facturation`;
   protected readonly errorTitle = $localize`:Erreur du bloc facturation du panneau de clôture@@patientShell.close.billing.error:Impossible de lire le tarif de la séance`;
 
+  /** Réglages incomplets : « Réglée en séance » échouerait à coup sûr (422), elle est désactivée. */
+  protected readonly incomplete = computed(() => this.context()?.settingsIncomplete === true);
+
   /** Tarif en centimes de l'API, affiché par la locale de formatage (G Q73), jamais calculé. */
   protected readonly rateText = computed(() => {
     const rate = this.context()?.rate;

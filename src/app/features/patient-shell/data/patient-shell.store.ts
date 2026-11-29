@@ -47,8 +47,15 @@ export interface ClosedSessionNotice {
    * La facturation demandée au panneau (dismiss, ou facture acquittée) a échoué après la clôture
    * réussie (M15-22) : la clôture reste faite, la page ajoute un toast d'avertissement.
    */
-  billingFailed: boolean;
+  billingFailed: BillingFailure | null;
 }
+
+/**
+ * Échec de la facturation demandée à la clôture : `billable`, la séance est (ou est revenue) dans
+ * « À facturer » ; `draft`, elle est restée dans un brouillon (émission refusée et brouillon non
+ * supprimé) : le toast mène alors aux brouillons.
+ */
+export type BillingFailure = 'billable' | 'draft';
 
 interface PatientShellState {
   patientId: string | null;
@@ -320,30 +327,53 @@ export const PatientShellStore = signalStore(
      * Facturation choisie au panneau, après la clôture (L5.5 : aucun champ sur la clôture). Case
      * décochée → POST …/billable-sessions/{id}/dismiss. « Réglée en séance » → POST /api/invoices
      * avec la séance, puis POST …/issue avec expectedNumber = nextNumberPreview du brouillon et
-     * alreadyPaid (mode, jour de Paris). Si l'émission échoue, le brouillon est supprimé (au mieux)
-     * pour que la séance revienne dans « À facturer », où mène le toast. true si tout a abouti.
+     * alreadyPaid (mode, jour de Paris) ; sur 409 INVOICE_NUMBER_CHANGED, une seconde émission avec
+     * le nextNumber du problème. Si l'émission échoue encore, le brouillon est supprimé pour que la
+     * séance revienne dans « À facturer » ; si la suppression échoue aussi, la séance reste dans un
+     * brouillon (`draft`). null si tout a abouti.
      */
     async function settleBilling(
       patientId: string,
       sessionId: string,
       billing: CloseBilling,
-    ): Promise<boolean> {
+    ): Promise<BillingFailure | null> {
+      if (!billing.paidMode) {
+        if (billing.billable) return null;
+        try {
+          await api.dismissBillable(sessionId);
+          return null;
+        } catch {
+          return 'billable';
+        }
+      }
+      let draft: { id: string; nextNumber: string | null };
       try {
-        if (billing.paidMode) {
-          const draft = await api.createSessionInvoice(patientId, sessionId);
-          try {
-            if (!draft.nextNumber) throw new Error('nextNumberPreview absent');
-            await api.issuePaid(draft.id, draft.nextNumber, billing.paidMode, parisToday());
-          } catch (error) {
-            await api.deleteDraft(draft.id).catch(() => undefined);
+        draft = await api.createSessionInvoice(patientId, sessionId);
+      } catch {
+        return 'billable';
+      }
+      const mode = billing.paidMode;
+      const issue = (expected: string) => api.issuePaid(draft.id, expected, mode, parisToday());
+      try {
+        if (!draft.nextNumber) throw new Error('nextNumberPreview absent');
+        try {
+          await issue(draft.nextNumber);
+        } catch (error) {
+          const problem = asProblem(error);
+          const next = problem.extra?.['nextNumber'];
+          if (problem.code !== 'INVOICE_NUMBER_CHANGED' || typeof next !== 'string' || !next) {
             throw error;
           }
-        } else if (!billing.billable) {
-          await api.dismissBillable(sessionId);
+          await issue(next);
         }
-        return true;
+        return null;
       } catch {
-        return false;
+        try {
+          await api.deleteDraft(draft.id);
+          return 'billable';
+        } catch {
+          return 'draft';
+        }
       }
     }
 
@@ -467,7 +497,7 @@ export const PatientShellStore = signalStore(
               currentSession: null,
               lastSession: closed,
               closeDraft: null,
-              lastClosed: { session: closed, withSummary: !!summary, billingFailed: false },
+              lastClosed: { session: closed, withSummary: !!summary, billingFailed: null },
               prefillRequest: null,
             });
           }
@@ -478,12 +508,12 @@ export const PatientShellStore = signalStore(
         if (!ok || !id || !billing || !isBillableSession(session)) return ok;
         if (billing.billable && !billing.paidMode) return ok;
         patchState(store, { status: 'saving' });
-        const settled = await settleBilling(id, session.id, billing);
+        const failure = await settleBilling(id, session.id, billing);
         if (store.patientId() === id) {
           const notice = store.lastClosed();
           patchState(store, {
             status: 'idle',
-            lastClosed: notice && !settled ? { ...notice, billingFailed: true } : notice,
+            lastClosed: notice && failure ? { ...notice, billingFailed: failure } : notice,
           });
         }
         return ok;

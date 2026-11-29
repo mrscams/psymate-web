@@ -65,9 +65,10 @@ describe('facturation à la clôture (M15-22)', () => {
     expect(closeOfferedModes(['card', 'bitcoin'])).toEqual(['card', 'other']);
   });
 
-  it('mode choisi d’emblée : le premier accepté dans l’ordre du contrat, sinon « Autre »', () => {
-    expect(closeDefaultMode(['cash', 'cheque', 'transfer', 'other'])).toBe('transfer');
-    expect(closeDefaultMode(['cash', 'other'])).toBe('cash');
+  it('mode choisi d’emblée : Espèces s’il est accepté (maquette 06), sinon le premier accepté, sinon « Autre »', () => {
+    expect(closeDefaultMode(['cash', 'cheque', 'transfer', 'other'])).toBe('cash');
+    expect(closeDefaultMode(['cheque', 'transfer', 'other'])).toBe('cheque');
+    expect(closeDefaultMode(['card', 'other'])).toBe('card');
     expect(closeDefaultMode(['other'])).toBe('other');
   });
 

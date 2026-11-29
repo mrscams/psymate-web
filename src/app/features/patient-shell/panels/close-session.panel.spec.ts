@@ -41,6 +41,7 @@ const BILLING: CloseBillingContext = {
   rate: 6000,
   serviceLabel: 'Séance de psychothérapie',
   modes: ['cash', 'cheque', 'transfer', 'other'],
+  settingsIncomplete: false,
 };
 
 function billingMock(billing: Options['billing']) {
@@ -430,8 +431,8 @@ describe('CloseSessionPanel', () => {
     expect(text(panel().querySelector('#close-paid-mode-label'))).toBe('Mode de paiement');
     const picks = [...group!.querySelectorAll('label.pick')];
     expect(picks.map((p) => text(p))).toEqual(['Espèces', 'Chèque', 'Virement', 'Autre']);
-    // Le premier accepté dans l'ordre du contrat (virement), comme le panneau de paiement (fiche 36).
-    expect(text(group!.querySelector('label.pick.on'))).toBe('Virement');
+    // Espèces choisi d'emblée quand il est accepté (maquette facturation/06).
+    expect(text(group!.querySelector('label.pick.on'))).toBe('Espèces');
     expect(group!.querySelectorAll('pm-payment-mode-icon svg')).toHaveLength(3);
   });
 
@@ -520,5 +521,31 @@ describe('CloseSessionPanel', () => {
     const { api } = await opened({ session: openSession({ startedAt: START, kind: 'contact' }) });
     expect(panel().querySelector('.billing')).toBeNull();
     expect(api.closeBilling).not.toHaveBeenCalled();
+  });
+
+  it('réglages de facturation incomplets : « Réglée en séance » désactivée, une aide mène aux réglages ; « Ajouter à « À facturer » » reste', async () => {
+    const { api, ref } = await opened({ billing: { ...BILLING, settingsIncomplete: true } });
+    expect(box('close-billable').checked).toBe(true);
+    expect(box('close-billable').disabled).toBe(false);
+    expect(box('close-paid').disabled).toBe(true);
+    const help = billing().querySelector<HTMLElement>('.help.sub')!;
+    expect(text(help)).toBe(
+      'Réglages de facturation incomplets : la facture ne peut pas encore être émise.Compléter les réglages',
+    );
+    expect(help.querySelector('a')!.getAttribute('href')).toBe('/facturation/reglages');
+    expect(described(box('close-paid'))).toBe(
+      'Crée la facture acquittée tout de suite Réglages de facturation incomplets : la facture ne peut pas encore être émise.',
+    );
+    button('Clôturer la séance').click();
+    await tick();
+    await tick();
+    await expect(ref.closed).resolves.toBe('closed');
+    expect(api.createSessionInvoice).not.toHaveBeenCalled();
+  });
+
+  it('réglages complets : pas d’aide, « Réglée en séance » active', async () => {
+    await opened();
+    expect(billing().querySelector('.help.sub')).toBeNull();
+    expect(box('close-paid').disabled).toBe(false);
   });
 });

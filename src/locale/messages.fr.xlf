@@ -32115,7 +32115,7 @@
         <source>Séance clôturée, mais la facturation n&apos;a pas abouti.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/patient-shell/pages/patient-shell.page.ts</context>
-          <context context-type="linenumber">386</context>
+          <context context-type="linenumber">387</context>
         </context-group>
         <note priority="1" from="description">Toast, facturation échouée après la clôture</note>
       </trans-unit>
@@ -32123,9 +32123,25 @@
         <source>Voir « À facturer »</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/patient-shell/pages/patient-shell.page.ts</context>
-          <context context-type="linenumber">388</context>
+          <context context-type="linenumber">389</context>
         </context-group>
         <note priority="1" from="description">Action du toast, facturation échouée</note>
+      </trans-unit>
+      <trans-unit id="patientShell.session.billingDraft" datatype="html">
+        <source>Séance clôturée, mais sa facture est restée en brouillon.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/patient-shell/pages/patient-shell.page.ts</context>
+          <context context-type="linenumber">395</context>
+        </context-group>
+        <note priority="1" from="description">Toast, facture restée en brouillon après la clôture</note>
+      </trans-unit>
+      <trans-unit id="patientShell.session.billingDraftLink" datatype="html">
+        <source>Voir les brouillons</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/patient-shell/pages/patient-shell.page.ts</context>
+          <context context-type="linenumber">397</context>
+        </context-group>
+        <note priority="1" from="description">Action du toast, facture restée en brouillon</note>
       </trans-unit>
       <trans-unit id="patientShell.close.billing.noRate" datatype="html">
         <source>Aucun tarif pour cette séance : elle ira dans « À facturer » sans montant.</source>
@@ -32155,7 +32171,7 @@
         <source>Réglée en séance</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/patient-shell/ui/close-billing.component.html</context>
-          <context context-type="linenumber">61,65</context>
+          <context context-type="linenumber">63,67</context>
         </context-group>
         <note priority="1" from="description">Case du panneau de clôture</note>
       </trans-unit>
@@ -32163,15 +32179,32 @@
         <source> Crée la facture acquittée tout de suite </source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/patient-shell/ui/close-billing.component.html</context>
-          <context context-type="linenumber">68,73</context>
+          <context context-type="linenumber">70,75</context>
         </context-group>
         <note priority="1" from="description">Conséquence de la case réglée en séance</note>
+      </trans-unit>
+      <trans-unit id="patientShell.close.billing.settingsIncomplete" datatype="html">
+        <source>Réglages de facturation incomplets : la facture ne peut pas encore être émise.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/patient-shell/ui/close-billing.component.html</context>
+          <context context-type="linenumber">82,87</context>
+        </context-group>
+        <note priority="1" from="description">Aide du panneau de clôture, réglages
+              incomplets</note>
+      </trans-unit>
+      <trans-unit id="patientShell.close.billing.completeSettings" datatype="html">
+        <source>Compléter les réglages</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/patient-shell/ui/close-billing.component.html</context>
+          <context context-type="linenumber">88,94</context>
+        </context-group>
+        <note priority="1" from="description">Lien vers les réglages incomplets</note>
       </trans-unit>
       <trans-unit id="patientShell.close.billing.mode" datatype="html">
         <source> Mode de paiement </source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/patient-shell/ui/close-billing.component.html</context>
-          <context context-type="linenumber">79,81</context>
+          <context context-type="linenumber">99,101</context>
         </context-group>
         <note priority="1" from="description">Groupe des modes, clôture de séance</note>
       </trans-unit>

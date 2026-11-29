@@ -167,9 +167,6 @@ export const CLOSE_PAYMENT_MODES: readonly PaymentModeCode[] = [
   'other',
 ];
 
-/** Ordre du contrat, pour le mode choisi d'emblée (le premier accepté, comme la fiche 36). */
-const CONTRACT_MODES: readonly PaymentModeCode[] = ['transfer', 'cheque', 'cash', 'card'];
-
 /**
  * Ce que le panneau de clôture montre de la facturation (fiche 38, Points d'entrée 2), lu à
  * l'ouverture : le tarif commun du patient (GET /api/patients/{id}/billing, centimes ; null si
@@ -180,6 +177,12 @@ export interface CloseBillingContext {
   rate: number | null;
   serviceLabel: string | null;
   modes: PaymentModeCode[];
+  /**
+   * Réglages de facturation incomplets (`missing` de GET /api/me/billing-settings non vide :
+   * SIRET, adresse, prestation) : l'émission répondrait 422 BILLING_SETTINGS_INCOMPLETE, donc
+   * « Réglée en séance » est désactivée.
+   */
+  settingsIncomplete: boolean;
 }
 
 /**
@@ -197,9 +200,13 @@ export function closeOfferedModes(accepted: readonly string[]): PaymentModeCode[
   return CLOSE_PAYMENT_MODES.filter((mode) => mode === 'other' || accepted.includes(mode));
 }
 
-/** Mode choisi d'emblée : le premier accepté dans l'ordre du contrat, sinon « Autre ». */
+/**
+ * Mode choisi d'emblée : Espèces s'il est accepté (maquette facturation/06 : le patient paie en
+ * sortant), sinon le premier mode accepté dans l'ordre affiché, sinon « Autre ».
+ */
 export function closeDefaultMode(offered: readonly PaymentModeCode[]): PaymentModeCode {
-  return CONTRACT_MODES.find((mode) => offered.includes(mode)) ?? 'other';
+  if (offered.includes('cash')) return 'cash';
+  return offered.find((mode) => mode !== 'other') ?? 'other';
 }
 
 /** Seule une séance ordinaire se facture (G Q86) : ni l'accueil ni un contact. */

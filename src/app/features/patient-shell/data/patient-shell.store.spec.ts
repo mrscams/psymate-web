@@ -597,7 +597,7 @@ describe('PatientShellStore', () => {
       expect(store.lastClosed()).toEqual({
         session: closed,
         withSummary: true,
-        billingFailed: false,
+        billingFailed: null,
       });
       store.clearLastClosed();
       expect(store.lastClosed()).toBeNull();
@@ -671,6 +671,7 @@ describe('PatientShellStore, facturation à la clôture (M15-22, fiche 38 Points
     rate: 6000,
     serviceLabel: 'Séance de psychothérapie',
     modes: ['cash', 'other'],
+    settingsIncomplete: false,
   };
   const closed = closedSession({ id: 's-open', durationMin: 50 });
 
@@ -729,7 +730,7 @@ describe('PatientShellStore, facturation à la clôture (M15-22, fiche 38 Points
     expect(api.dismissBillable).not.toHaveBeenCalled();
     expect(api.createSessionInvoice).not.toHaveBeenCalled();
     expect(api.issuePaid).not.toHaveBeenCalled();
-    expect(store.lastClosed()?.billingFailed).toBe(false);
+    expect(store.lastClosed()?.billingFailed).toBeNull();
   });
 
   it('« Ajouter à À facturer » décochée : dismiss après la clôture réussie, corps de la clôture inchangé', async () => {
@@ -748,7 +749,7 @@ describe('PatientShellStore, facturation à la clôture (M15-22, fiche 38 Points
     expect(api.close).toHaveBeenCalledWith('s-open', { durationMin: 50, summary: undefined });
     expect(api.dismissBillable).toHaveBeenCalledWith('s-open');
     expect(order).toEqual(['close', 'dismiss']);
-    expect(store.lastClosed()?.billingFailed).toBe(false);
+    expect(store.lastClosed()?.billingFailed).toBeNull();
     expect(store.busy()).toBe(false);
   });
 
@@ -763,7 +764,7 @@ describe('PatientShellStore, facturation à la clôture (M15-22, fiche 38 Points
       expect(api.issuePaid).toHaveBeenCalledWith('inv-1', 'F-2026-0042', 'cheque', '2026-11-30');
       expect(api.dismissBillable).not.toHaveBeenCalled();
       expect(api.deleteDraft).not.toHaveBeenCalled();
-      expect(store.lastClosed()?.billingFailed).toBe(false);
+      expect(store.lastClosed()?.billingFailed).toBeNull();
     } finally {
       vi.useRealTimers();
     }
@@ -779,7 +780,7 @@ describe('PatientShellStore, facturation à la clôture (M15-22, fiche 38 Points
     );
     expect(store.currentSession()).toBeNull();
     expect(store.lastSession()).toEqual(closed);
-    expect(store.lastClosed()?.billingFailed).toBe(true);
+    expect(store.lastClosed()?.billingFailed).toBe('billable');
     expect(store.actionProblem()).toBeNull();
   });
 
@@ -792,7 +793,7 @@ describe('PatientShellStore, facturation à la clôture (M15-22, fiche 38 Points
       await store.closeSession({ durationMin: 50 }, { billable: true, paidMode: 'cash' }),
     ).toBe(true);
     expect(api.deleteDraft).toHaveBeenCalledWith('inv-1');
-    expect(store.lastClosed()?.billingFailed).toBe(true);
+    expect(store.lastClosed()?.billingFailed).toBe('billable');
   });
 
   it('création refusée (422 RATE_REQUIRED) : rien à supprimer, billingFailed', async () => {
@@ -803,7 +804,7 @@ describe('PatientShellStore, facturation à la clôture (M15-22, fiche 38 Points
     await store.closeSession({ durationMin: 50 }, { billable: true, paidMode: 'cash' });
     expect(api.issuePaid).not.toHaveBeenCalled();
     expect(api.deleteDraft).not.toHaveBeenCalled();
-    expect(store.lastClosed()?.billingFailed).toBe(true);
+    expect(store.lastClosed()?.billingFailed).toBe('billable');
   });
 
   it('clôture refusée (422) : aucune facturation', async () => {
@@ -813,5 +814,48 @@ describe('PatientShellStore, facturation à la clôture (M15-22, fiche 38 Points
       false,
     );
     expect(api.dismissBillable).not.toHaveBeenCalled();
+  });
+
+  it('409 INVOICE_NUMBER_CHANGED : une seconde émission avec le nextNumber du problème, rien n’est supprimé', async () => {
+    const issuePaid = vi
+      .fn()
+      .mockRejectedValueOnce({
+        status: 409,
+        code: 'INVOICE_NUMBER_CHANGED',
+        extra: { nextNumber: 'F-2026-0043' },
+      })
+      .mockResolvedValue(undefined);
+    const api = billingApi({ issuePaid });
+    const store = await loaded(openSession(), api as Partial<PatientShellApi>);
+    await store.closeSession({ durationMin: 50 }, { billable: true, paidMode: 'cash' });
+    expect(issuePaid).toHaveBeenCalledTimes(2);
+    expect(issuePaid.mock.calls[0][1]).toBe('F-2026-0042');
+    expect(issuePaid.mock.calls[1][1]).toBe('F-2026-0043');
+    expect(api.deleteDraft).not.toHaveBeenCalled();
+    expect(store.lastClosed()?.billingFailed).toBeNull();
+  });
+
+  it('409 INVOICE_NUMBER_CHANGED deux fois : une seule nouvelle tentative, puis le brouillon est supprimé', async () => {
+    const changed = { status: 409, code: 'INVOICE_NUMBER_CHANGED', extra: { nextNumber: 'F-9' } };
+    const issuePaid = vi.fn().mockRejectedValue(changed);
+    const api = billingApi({ issuePaid });
+    const store = await loaded(openSession(), api as Partial<PatientShellApi>);
+    await store.closeSession({ durationMin: 50 }, { billable: true, paidMode: 'cash' });
+    expect(issuePaid).toHaveBeenCalledTimes(2);
+    expect(api.deleteDraft).toHaveBeenCalledWith('inv-1');
+    expect(store.lastClosed()?.billingFailed).toBe('billable');
+  });
+
+  it('émission refusée et suppression du brouillon en échec : la séance reste dans un brouillon (draft)', async () => {
+    const api = billingApi({
+      issuePaid: vi.fn().mockRejectedValue({ status: 422, code: 'EMPTY_INVOICE' }),
+      deleteDraft: vi.fn().mockRejectedValue({ status: 0, code: 'NETWORK_ERROR' }),
+    });
+    const store = await loaded(openSession(), api as Partial<PatientShellApi>);
+    expect(
+      await store.closeSession({ durationMin: 50 }, { billable: true, paidMode: 'cash' }),
+    ).toBe(true);
+    expect(api.deleteDraft).toHaveBeenCalledWith('inv-1');
+    expect(store.lastClosed()?.billingFailed).toBe('draft');
   });
 });

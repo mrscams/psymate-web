@@ -52,8 +52,10 @@
           id="close-paid"
           class="box"
           [checked]="paidNow()"
-          [disabled]="!billable()"
-          aria-describedby="close-paid-desc"
+          [disabled]="!billable() || incomplete()"
+          [attr.aria-describedby]="
+            incomplete() ? 'close-paid-desc close-paid-settings' : 'close-paid-desc'
+          "
           (change)="setPaidNow($any($event.target).checked)"
         />
         <div>
@@ -69,6 +71,24 @@
           </div>
         </div>
       </div>
+      @if (incomplete()) {
+        <p class="line help sub">
+          <span
+            class="s muted"
+            id="close-paid-settings"
+            i18n="
+              Aide du panneau de clôture, réglages
+              incomplets@@patientShell.close.billing.settingsIncomplete"
+            >Réglages de facturation incomplets : la facture ne peut pas encore être émise.</span
+          >
+          <a
+            class="r"
+            routerLink="/facturation/reglages"
+            i18n="Lien vers les réglages incomplets@@patientShell.close.billing.completeSettings"
+            >Compléter les réglages</a
+          >
+        </p>
+      }
       @if (paidNow()) {
         <div class="reveal">
           <div

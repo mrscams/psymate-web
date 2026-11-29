@@ -154,7 +154,7 @@ export class PatientShellApi {
    * Ce que le panneau de clôture montre de la facturation (fiche 38, Points d'entrée 2), trois
    * lectures en parallèle : GET /api/patients/{id}/billing (tarif commun en centimes, null si
    * rateSource vaut none), GET /api/me/billing-services (libellé de la prestation par défaut,
-   * celle que la ligne de facture reprend) et GET /api/me/billing-settings (modes acceptés).
+   * celle que la ligne de facture reprend) et GET /api/me/billing-settings (modes acceptés, réglages incomplets).
    * Aucun montant n'est calculé ici.
    */
   async closeBilling(patientId: string): Promise<CloseBillingContext> {
@@ -172,6 +172,7 @@ export class PatientShellApi {
       rate: hasRate ? billing.rate! : null,
       serviceLabel: service?.label?.trim() || null,
       modes: closeOfferedModes(settings.payment?.acceptedModes ?? []),
+      settingsIncomplete: (settings.missing ?? []).length > 0,
     };
   }
 

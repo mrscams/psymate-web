@@ -112,7 +112,12 @@ async function render(api: Partial<Api> = {}, url = '/patients/p-marie', duratio
     // Facturation à la clôture (M15-22) : un tarif, cases par défaut.
     closeBilling:
       api.closeBilling ??
-      vi.fn().mockResolvedValue({ rate: 6000, serviceLabel: null, modes: ['cash', 'other'] }),
+      vi.fn().mockResolvedValue({
+        rate: 6000,
+        serviceLabel: null,
+        modes: ['cash', 'other'],
+        settingsIncomplete: false,
+      }),
     dismissBillable: api.dismissBillable ?? vi.fn().mockResolvedValue(undefined),
     createSessionInvoice:
       api.createSessionInvoice ?? vi.fn().mockResolvedValue({ id: 'inv-1', nextNumber: 'F-1' }),
@@ -126,6 +131,7 @@ async function render(api: Partial<Api> = {}, url = '/patients/p-marie', duratio
           { path: 'patients', children: [] },
           { path: 'patients/:id', children: routesWithFakeOverview() },
           { path: 'facturation/a-facturer', children: [] },
+          { path: 'facturation', children: [] },
         ],
         withComponentInputBinding(),
       ),
@@ -505,6 +511,32 @@ describe('PatientShellPage', () => {
     warning.action!.handler();
     await settle(harness);
     expect(TestBed.inject(Router).url).toBe('/facturation/a-facturer');
+  });
+
+  it('M15-22 : facture restée en brouillon (émission puis suppression en échec) : avertissement avec le lien vers les brouillons', async () => {
+    const { el, harness } = await render({
+      current: vi.fn().mockResolvedValue(openSession()),
+      issuePaid: vi.fn().mockRejectedValue({ status: 422, code: 'EMPTY_INVOICE' }),
+      deleteDraft: vi.fn().mockRejectedValue({ status: 0, code: 'NETWORK_ERROR' }),
+    });
+    closeButton(el).click();
+    await settle(harness);
+    await vi.waitFor(() =>
+      expect(dialog().querySelector<HTMLInputElement>('#close-paid')).not.toBeNull(),
+    );
+    dialog().querySelector<HTMLInputElement>('#close-paid')!.click();
+    await settle(harness);
+    panelButton('Clôturer la séance').click();
+    await settle(harness);
+    await vi.waitFor(() => expect(document.querySelector('pm-close-session-panel')).toBeNull());
+    await settle(harness);
+    const warning = TestBed.inject(ToastService).toasts().at(-1)!;
+    expect(warning.level).toBe('warning');
+    expect(warning.message).toBe('Séance clôturée, mais sa facture est restée en brouillon.');
+    expect(warning.action?.label).toBe('Voir les brouillons');
+    warning.action!.handler();
+    await settle(harness);
+    expect(TestBed.inject(Router).url).toBe('/facturation?statut=draft');
   });
 
   it('M15-22 : cases par défaut : la clôture seule, un seul toast', async () => {
