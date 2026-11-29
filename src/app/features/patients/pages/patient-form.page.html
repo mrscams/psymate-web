@@ -442,22 +442,75 @@
                 [id]="fid('followUp.durationMin') + '-error'"
               />
             </div>
-            <div class="f">
-              <label
-                [for]="fid('followUp.fee')"
-                i18n="Champ de la fiche patient@@patients.field.fee"
-                >Tarif</label
-              >
-              <input
-                [id]="fid('followUp.fee')"
-                type="text"
-                dir="ltr"
-                class="mono"
-                formControlName="fee"
-                placeholder="70 €"
-                i18n-placeholder="Exemple du champ tarif@@patients.form.fee.placeholder"
-              />
-            </div>
+            @if (editing()) {
+              <!-- Tarif de la séance (M15-21) : billing-profile.rate, saisi en euros, jamais followUp.fee. -->
+              <div class="f">
+                <label [for]="fid('billing.rate')">{{ labels['billing.rate'] }}</label>
+                <div class="with-unit">
+                  <input
+                    [id]="fid('billing.rate')"
+                    type="text"
+                    inputmode="decimal"
+                    dir="ltr"
+                    class="mono"
+                    autocomplete="off"
+                    [formControl]="form.controls.billing.controls.rate"
+                    [attr.aria-invalid]="invalid(form.controls.billing.controls.rate)"
+                    [attr.aria-describedby]="
+                      fid('billing.rate') +
+                      '-unit ' +
+                      fid('billing.rate') +
+                      '-hint ' +
+                      (legacyFee() ? fid('billing.rate') + '-legacy ' : '') +
+                      (billingProfileState() ? 'billing-profile-state ' : '') +
+                      fid('billing.rate') +
+                      '-error'
+                    "
+                  />
+                  <span
+                    class="unit"
+                    [id]="fid('billing.rate') + '-unit'"
+                    i18n="
+                      Unité du tarif de la séance, euro (maquette
+                      facturation/06)@@patients.form.rate.unit"
+                    >€</span
+                  >
+                </div>
+                @if (serviceRate(); as amount) {
+                  <span
+                    class="hint"
+                    [id]="fid('billing.rate') + '-hint'"
+                    i18n="
+                      Aide du tarif de la fiche patient, avec le prix de la prestation par défaut
+                      (maquette facturation/06)@@patients.form.rate.hintAmount"
+                    >Vide : le tarif de la prestation par défaut s'applique (<span dir="ltr">{{
+                      amount
+                    }}</span
+                    >).</span
+                  >
+                } @else {
+                  <span
+                    class="hint"
+                    [id]="fid('billing.rate') + '-hint'"
+                    i18n="Aide du tarif de la fiche patient (fiche 38)@@patients.form.rate.hint"
+                    >Vide : le tarif de la prestation par défaut s'applique.</span
+                  >
+                }
+                @if (legacyFee(); as legacy) {
+                  <span
+                    class="hint"
+                    [id]="fid('billing.rate') + '-legacy'"
+                    i18n="
+                      Aide sous le tarif, ancienne valeur en texte libre
+                      (M15-21)@@patients.form.rate.legacy"
+                    >Ancienne valeur : <bdi>{{ legacy }}</bdi></span
+                  >
+                }
+                @if (rateMessage(); as error) {
+                  <p class="field-error" [id]="fid('billing.rate') + '-error'">{{ error }}</p>
+                }
+              </div>
+            }
             <div class="f">
               <label
                 [for]="fid('followUp.prescriber')"
@@ -478,6 +531,145 @@
           <p class="inline-note" i18n="Note sous le suivi@@patients.form.onCreate.session">
             Une séance d'accueil est créée avec le dossier : toute entrée se rattache à une séance.
           </p>
+          @if (!editing()) {
+            <p
+              class="inline-note"
+              i18n="
+                Note sous le suivi à la création : le profil de facturation vit avec un dossier
+                existant (M15-21)@@patients.form.onCreate.billing"
+            >
+              Le tarif de la séance et l'adresse de facturation se renseignent une fois le dossier
+              créé.
+            </p>
+          } @else {
+            <!-- Profil de facturation (fiche 38, maquette facturation/06) : adresse et tiers. -->
+            <div class="billing-fields">
+              @if (billingProfileState(); as state) {
+                <!-- Décrit aussi le tarif, inactif tant que le profil n'est pas lu (aria-describedby). -->
+                @if (state === 'error') {
+                  <pm-state
+                    id="billing-profile-state"
+                    kind="error"
+                    compact
+                    [title]="billingProfileError"
+                    [action]="billingProfileRetry"
+                  />
+                } @else {
+                  <pm-state id="billing-profile-state" kind="loading" [lines]="3" compact />
+                }
+              } @else {
+                <div class="f full">
+                  <label [for]="fid('billing.addressLines')">{{
+                    labels['billing.addressLines']
+                  }}</label>
+                  <textarea
+                    [id]="fid('billing.addressLines')"
+                    dir="auto"
+                    rows="3"
+                    [formControl]="form.controls.billing.controls.addressLines"
+                    [attr.aria-invalid]="invalid(form.controls.billing.controls.addressLines)"
+                    [attr.aria-describedby]="fid('billing.addressLines') + '-error'"
+                  ></textarea>
+                  <pm-field-errors
+                    [control]="form.controls.billing.controls.addressLines"
+                    [id]="fid('billing.addressLines') + '-error'"
+                  />
+                </div>
+                <div class="f full">
+                  <label [for]="fid('billing.thirdPartyName')">{{
+                    labels['billing.thirdPartyName']
+                  }}</label>
+                  <input
+                    [id]="fid('billing.thirdPartyName')"
+                    type="text"
+                    dir="auto"
+                    autocomplete="off"
+                    [formControl]="form.controls.billing.controls.thirdPartyName"
+                    [attr.aria-invalid]="invalid(form.controls.billing.controls.thirdPartyName)"
+                    [attr.aria-describedby]="fid('billing.thirdPartyName') + '-error'"
+                  />
+                  <pm-field-errors
+                    [control]="form.controls.billing.controls.thirdPartyName"
+                    [id]="fid('billing.thirdPartyName') + '-error'"
+                  />
+                </div>
+                <div class="f full">
+                  <label [for]="fid('billing.thirdPartyAddress')">{{
+                    labels['billing.thirdPartyAddress']
+                  }}</label>
+                  <textarea
+                    [id]="fid('billing.thirdPartyAddress')"
+                    dir="auto"
+                    rows="3"
+                    [formControl]="form.controls.billing.controls.thirdPartyAddress"
+                    [attr.aria-invalid]="invalid(form.controls.billing.controls.thirdPartyAddress)"
+                    [attr.aria-describedby]="fid('billing.thirdPartyAddress') + '-error'"
+                  ></textarea>
+                  <pm-field-errors
+                    [control]="form.controls.billing.controls.thirdPartyAddress"
+                    [id]="fid('billing.thirdPartyAddress') + '-error'"
+                  />
+                </div>
+              }
+            </div>
+
+            <!-- Ligne « Facturation » : seul montant de facturation hors du module (fiche 38). -->
+            <div class="billing-line" role="group" aria-labelledby="billing-line-title">
+              <svg class="doc-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2z" />
+                <path d="M9 8.5h6M9 12h6M9 15.5h4" />
+              </svg>
+              <div class="billing-text">
+                <div
+                  id="billing-line-title"
+                  i18n="
+                    Titre de la ligne Facturation de la fiche patient (fiche
+                    38)@@patients.billing.title"
+                >
+                  Facturation
+                </div>
+                @if (billingState(); as state) {
+                  @if (state === 'error') {
+                    <pm-state kind="error" compact [title]="billingError" [action]="billingRetry" />
+                  } @else {
+                    <pm-state kind="loading" [lines]="1" compact />
+                  }
+                } @else {
+                  @if (balanceAmount(); as amount) {
+                    <div
+                      class="balance"
+                      i18n="
+                        Ligne Facturation de la fiche patient, reste dû (fiche
+                        38)@@patients.billing.balance"
+                    >
+                      Reste dû : <span dir="ltr">{{ amount }}</span>
+                    </div>
+                  } @else {
+                    <div
+                      class="balance"
+                      i18n="
+                        Ligne Facturation de la fiche patient, rien à régler (fiche
+                        38)@@patients.billing.nothingDue"
+                    >
+                      Rien à régler
+                    </div>
+                  }
+                }
+              </div>
+              <a
+                class="pm-link-target invoices-link"
+                routerLink="/facturation"
+                [queryParams]="invoicesQuery()"
+                ><span
+                  i18n="
+                    Lien de la fiche patient vers ses factures (fiche 38)@@patients.billing.invoices"
+                  >Voir les factures</span
+                >
+                <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="m9 6 6 6-6 6" /></svg
+              ></a>
+            </div>
+          }
         </fieldset>
 
         <fieldset class="form-sect" id="section-drapeaux" [disabled]="readOnly()">

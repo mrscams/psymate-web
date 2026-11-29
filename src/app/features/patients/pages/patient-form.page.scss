@@ -359,6 +359,73 @@ input.mono {
   font: 400 12px/1.5 var(--font-ui);
 }
 
+// Message sous le tarif (même rendu que pm-field-errors).
+.field-error {
+  margin: 0;
+  color: var(--danger);
+  font: var(--mat-sys-body-small);
+}
+
+// Profil de facturation (M15-21, maquette facturation/06) : adresse, tiers, puis la ligne
+// « Facturation », sous le suivi ; 14 px entre les champs.
+.billing-fields {
+  display: grid;
+  gap: 14px;
+  margin-block-start: 14px;
+}
+
+// Ligne « Facturation » : une ligne de détail ordinaire (fiche 38, Tokens), filet au-dessus.
+.billing-line {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-block-start: 14px;
+  padding-block: 10px;
+  border-block-start: 1px solid var(--border-subtle);
+
+  .doc-icon,
+  .chevron {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .doc-icon {
+    color: var(--text-secondary);
+  }
+
+  .billing-text {
+    flex: 1;
+    min-width: 0;
+    font: 400 14px/1.4 var(--font-ui);
+  }
+
+  .balance {
+    color: var(--text-secondary);
+    font: 400 12px/16px var(--font-ui);
+  }
+
+  .invoices-link {
+    display: inline-flex;
+    gap: 4px;
+    align-items: center;
+    margin-inline-start: auto;
+    color: var(--primary);
+    font: 400 14px/1.4 var(--font-ui);
+    white-space: nowrap;
+  }
+
+  // Chevron dans le sens de lecture (arabe.md : flèches retournées).
+  .chevron:dir(rtl) {
+    transform: scaleX(-1);
+  }
+}
+
 // `.inline-note` : 12,5 px sur le fond de l'application, rayon 8, 8 × 10 px.
 .inline-note {
   margin: 10px 0 0;

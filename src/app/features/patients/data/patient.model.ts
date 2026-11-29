@@ -122,7 +122,11 @@ export interface PatientContext {
   history: string | null;
 }
 
-/** Cadre du suivi (fiche 16) : clés de patient.follow_up ; since en AAAA-MM-JJ. */
+/**
+ * Cadre du suivi (fiche 16) : clés de patient.follow_up ; since en AAAA-MM-JJ. `fee` est l'ancien
+ * tarif en texte libre : lu seulement (aide « Ancienne valeur » et historique), plus jamais écrit
+ * depuis M15-21 (G Q87 : le tarif du patient vit dans billing-profile).
+ */
 export interface PatientFollowUp {
   since: string | null;
   rhythm: string | null;
@@ -148,6 +152,15 @@ export const FOLLOW_UP_KEYS = [
   'fee',
   'prescriber',
 ] as const satisfies readonly (keyof PatientFollowUp)[];
+
+/** Clés de followUp que le formulaire lit et écrit : toutes sauf l'ancien `fee` (M15-21). */
+export const FOLLOW_UP_FORM_KEYS = [
+  'since',
+  'rhythm',
+  'modality',
+  'durationMin',
+  'prescriber',
+] as const satisfies readonly (typeof FOLLOW_UP_KEYS)[number][];
 
 /** Fiche d'un patient telle que l'écran la lit (PatientDto). */
 export interface PatientView {
@@ -211,7 +224,6 @@ export interface PatientFormValue {
     rhythm: string;
     modality: string;
     durationMin: string;
-    fee: string;
     prescriber: string;
   };
   flags: {
@@ -302,7 +314,6 @@ export function emptyForm(defaultDurationMin: number | null): PatientFormValue {
       rhythm: '',
       modality: '',
       durationMin: defaultDurationMin === null ? '' : String(defaultDurationMin),
-      fee: '',
       prescriber: '',
     },
     flags: { watch: false, watchReason: '', risk: false, sharedCare: false },
@@ -333,7 +344,6 @@ export function toFormValue(patient: PatientView): PatientFormValue {
       modality: emptyText(patient.followUp.modality),
       durationMin:
         patient.followUp.durationMin === null ? '' : String(patient.followUp.durationMin),
-      fee: emptyText(patient.followUp.fee),
       prescriber: emptyText(patient.followUp.prescriber),
     },
     flags: {
@@ -350,7 +360,7 @@ export function monthToDate(month: string): string {
   return /^\d{4}-\d{2}$/.test(month) ? `${month}-01` : month;
 }
 
-function followUpValue(key: (typeof FOLLOW_UP_KEYS)[number], raw: string): string | number {
+function followUpValue(key: (typeof FOLLOW_UP_FORM_KEYS)[number], raw: string): string | number {
   if (key === 'since') return monthToDate(raw);
   if (key === 'durationMin') {
     const minutes = Number(raw);
@@ -384,7 +394,7 @@ export function toCreateInput(value: PatientFormValue, tags: string[]): PatientC
   }
   if (Object.keys(context).length > 0) input.context = context;
   const followUp: Record<string, string | number> = {};
-  for (const key of FOLLOW_UP_KEYS) {
+  for (const key of FOLLOW_UP_FORM_KEYS) {
     const text = value.followUp[key].trim();
     if (text) followUp[key] = followUpValue(key, text);
   }
@@ -428,7 +438,7 @@ export function diffPatient(
   }
   if (Object.keys(context).length > 0) patch['context'] = context;
   const followUp: Record<string, unknown> = {};
-  for (const key of FOLLOW_UP_KEYS) {
+  for (const key of FOLLOW_UP_FORM_KEYS) {
     const next = value.followUp[key].trim();
     if (next !== before.followUp[key].trim()) {
       followUp[key] = next === '' ? null : followUpValue(key, next);
