@@ -29,9 +29,11 @@ import { ApiProblem, FieldProblem } from '../../../core/http';
 import { PreferencesStore } from '../../../core/preferences';
 import {
   applyProblem,
+  clearServerErrors,
   fieldId,
   FieldErrorsComponent,
   firstInvalidField,
+  SERVER_ERROR,
 } from '../../../shared/forms';
 import {
   ConfirmDialogService,
@@ -45,6 +47,15 @@ import { DateFieldComponent, MonthFieldComponent, toIsoDate } from '../../../sha
 import { stateKind } from '../../../shared/util';
 import { CAPTURE_FOCUS_STATE } from '../../patient-shell';
 import { PatientListStore } from '../data/patient-list.store';
+import {
+  billingChanges,
+  BillingFormValue,
+  BillingProfileView,
+  EMPTY_BILLING_FORM,
+  formatAmount,
+  toBillingFormValue,
+  toBillingRequest,
+} from '../data/patient-billing.model';
 import {
   diffPatient,
   emptyForm,
@@ -64,7 +75,13 @@ import { PatientVersionsPanel, PatientVersionsPanelData } from '../panels/versio
 import { PatientExportMenuComponent } from '../ui/export-menu.component';
 import { FlagFieldsComponent } from '../ui/flag-fields.component';
 import { HeaderPreviewComponent } from '../ui/header-preview.component';
-import { buildPatientForm, readPatientForm, toFormProblem } from '../ui/patient-form';
+import {
+  buildPatientForm,
+  readBillingForm,
+  readPatientForm,
+  toBillingFormProblem,
+  toFormProblem,
+} from '../ui/patient-form';
 import {
   archiveConfirmLabel,
   archivedMessage,
@@ -182,9 +199,12 @@ export class PatientFormPage {
       'followUp.rhythm',
       'followUp.modality',
       'followUp.durationMin',
-      'followUp.fee',
       'followUp.prescriber',
       'flags.watchReason',
+      'billing.rate',
+      'billing.addressLines',
+      'billing.thirdPartyName',
+      'billing.thirdPartyAddress',
     ].map((field) => [field, fieldLabel(field)]),
   );
   protected readonly sectionLabels = SECTION_LABELS;
@@ -198,6 +218,60 @@ export class PatientFormPage {
     stateKind(this.store.versions(), (versions) => versions.length === 0),
   );
   protected readonly readOnly = computed(() => this.store.archived());
+
+  /**
+   * Profil de facturation (M15-21, fiche 38 Points d'entrée 1) : sur une fiche existante seulement.
+   * Ses champs ne s'activent qu'une fois le profil lu ; un échec de lecture laisse le reste de la
+   * fiche modifiable.
+   */
+  protected readonly billingProfileState = computed(() =>
+    stateKind(this.store.billingProfile(), () => false),
+  );
+  /** Ligne « Facturation » : reste dû de GET /api/patients/{id}/billing, jamais recalculé. */
+  protected readonly billingState = computed(() => stateKind(this.store.billing(), () => false));
+  protected readonly billingRetry: StateAction = {
+    label: $localize`:Bouton de l'état erreur@@state.error.retry:Réessayer`,
+    handler: () => void this.retryBilling(),
+  };
+  protected readonly billingProfileRetry: StateAction = {
+    label: $localize`:Bouton de l'état erreur@@state.error.retry:Réessayer`,
+    handler: () => void this.retryBillingProfile(),
+  };
+  protected readonly billingProfileError = $localize`:Erreur de lecture du profil de facturation dans la fiche patient (M15-21)@@patients.billing.profileError:Impossible de charger le tarif et l'adresse de facturation`;
+  protected readonly billingError = $localize`:Erreur de lecture de la facturation dans la fiche patient (M15-21)@@patients.billing.loadError:Impossible de lire la facturation de ce dossier`;
+  /**
+   * Reste dû servi par l'API, formaté (« 60,00 € ») ; null à zéro (« Rien à régler »). Le texte est
+   * dans le gabarit, le montant isolé en dir="ltr" (arabe.md).
+   */
+  protected readonly balanceAmount = computed(() => {
+    const billing = this.store.billing().data;
+    return billing && billing.balanceDue !== 0
+      ? formatAmount(billing.balanceDue, this.locale)
+      : null;
+  });
+  /**
+   * Prix de la prestation par défaut pour l'aide du tarif (maquette facturation/06 : « Vide : le tarif
+   * de la prestation par défaut s'applique (60,00 €). ») : le tarif commun que sert l'API quand il
+   * vient de la prestation (rateSource service) ; null sinon, la phrase s'en passe.
+   */
+  protected readonly serviceRate = computed(() => {
+    const billing = this.store.billing().data;
+    return billing?.rateSource === 'service' && billing.rate !== null
+      ? formatAmount(billing.rate, this.locale)
+      : null;
+  });
+  /**
+   * Ancien tarif en texte libre (followUp.fee, plus écrit depuis M15-21) : montré en aide sous le
+   * champ (« Ancienne valeur : … ») tant qu'aucun tarif n'est enregistré dans le profil.
+   */
+  protected readonly legacyFee = computed(() => {
+    const fee = this.patient()?.followUp.fee?.trim();
+    const profile = this.store.billingProfile().data;
+    return !fee || !profile || profile.rate !== null ? null : fee;
+  });
+  /** Lien « Voir les factures » : la liste du module filtrée sur ce patient (fiche 38). */
+  protected readonly invoicesQuery = computed(() => ({ patient: this.id() }));
+  private readonly formEvents = toSignal(this.form.events, { initialValue: null });
 
   protected readonly title = computed(() => {
     const patient = this.patient();
@@ -270,7 +344,9 @@ export class PatientFormPage {
       ...changes.flagsToClear,
       ...changes.flagsToSet.map((flag) => flag.kind),
     ]);
-    return leafCount(changes.patch) + flags.size + (changes.tags ? 1 : 0);
+    return (
+      leafCount(changes.patch) + flags.size + (changes.tags ? 1 : 0) + this.billingChangeCount()
+    );
   });
 
   /** Liens du rail : sections et décompte des champs renseignés (proposition 16). */
@@ -286,7 +362,8 @@ export class PatientFormPage {
       value.email,
     ]);
     const context = filled(Object.values(value.context ?? {}));
-    const followUp = filled(Object.values(value.followUp ?? {}));
+    const billing = this.store.billingProfile().data ? Object.values(value.billing ?? {}) : [];
+    const followUp = filled([...Object.values(value.followUp ?? {}), ...billing]);
     const flags = [value.flags?.watch, value.flags?.risk, value.flags?.sharedCare].filter(
       Boolean,
     ).length;
@@ -369,6 +446,11 @@ export class PatientFormPage {
       const id = this.id();
       untracked(() => void this.load(id));
     });
+    // Le profil de facturation arrive à part de la fiche (M15-21) : ses champs le suivent.
+    effect(() => {
+      const profile = this.store.billingProfile().data;
+      untracked(() => this.fillBilling(profile));
+    });
     this.followScroll();
   }
 
@@ -377,6 +459,48 @@ export class PatientFormPage {
     await this.store.load(id);
     const patient = this.store.current();
     if (patient) this.fill(patient);
+  }
+
+  /** « Réessayer » du profil de facturation : relu ; l'effet du constructeur remplit ses champs. */
+  protected retryBillingProfile(): void {
+    const id = this.patient()?.id;
+    if (id) void this.store.loadBillingProfile(id);
+  }
+
+  /**
+   * Champs de facturation remis sur le profil lu (à sa lecture, après un PUT réussi) et activés,
+   * sauf dossier archivé ; inactifs tant qu'aucun profil n'est lu.
+   */
+  private fillBilling(profile: BillingProfileView | null): void {
+    const billing = this.form.controls.billing;
+    if (!profile) {
+      billing.disable();
+      return;
+    }
+    billing.reset(toBillingFormValue(profile, this.locale));
+    if (this.store.archived()) billing.disable();
+    else billing.enable();
+  }
+
+  protected retryBilling(): void {
+    const id = this.patient()?.id;
+    if (id) void this.store.loadBilling(id);
+  }
+
+  /**
+   * Message sous le tarif : celui du serveur d'abord, puis la forme de la saisie (montant lisible,
+   * supérieur à zéro). Rien tant que le champ n'a été ni touché ni modifié.
+   */
+  protected rateMessage(): string | null {
+    this.formEvents();
+    const control = this.form.controls.billing.controls.rate;
+    if (!this.invalid(control) || !control.errors) return null;
+    const errors = control.errors;
+    if (typeof errors[SERVER_ERROR] === 'string') return errors[SERVER_ERROR];
+    if (errors['ratePositive']) {
+      return $localize`:Erreur sous le tarif nul (M15-21)@@patients.form.rate.error.positive:Indiquez un montant supérieur à zéro.`;
+    }
+    return $localize`:Erreur sous le tarif illisible (M15-21)@@patients.form.rate.error.format:Indiquez un montant en euros, par exemple 60,00.`;
   }
 
   protected invalid(control: AbstractControl): boolean {
@@ -397,6 +521,8 @@ export class PatientFormPage {
     this.serverErrors.set([]);
     this.unmatchedFields.set([]);
     this.form.controls.flags.controls.watchReason.updateValueAndValidity();
+    // Un refus du profil de facturation (409, réseau) n'empêche pas de réessayer tel quel.
+    clearServerErrors(this.form.controls.billing);
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       this.focusFirstInvalid();
@@ -415,12 +541,22 @@ export class PatientFormPage {
         return;
       }
     } else {
+      // La fiche d'abord (PATCH, drapeaux, tags), puis le profil de facturation s'il a changé (PUT).
+      // Un refus du profil ne défait rien de la fiche enregistrée et garde la saisie de facturation.
+      const billing = readBillingForm(this.form);
+      const billingDirty = this.billingChangeCount() > 0;
       const saved = await this.store.update(diffPatient(patient, value, this.tags()));
       if (saved) {
-        this.fill(this.store.current() ?? patient);
-        this.toasts.success(
-          $localize`:Toast après enregistrement de la fiche@@patients.form.saved:Fiche enregistrée`,
-        );
+        const billingSaved =
+          !billingDirty || (await this.store.saveBillingProfile(toBillingRequest(billing)));
+        this.fill(this.store.current() ?? patient, billingSaved ? undefined : billing);
+        if (billingSaved) {
+          this.toasts.success(
+            $localize`:Toast après enregistrement de la fiche@@patients.form.saved:Fiche enregistrée`,
+          );
+        } else {
+          this.showBillingProblem(this.store.billingProblem());
+        }
         return;
       }
     }
@@ -549,11 +685,49 @@ export class PatientFormPage {
     if (id) void this.store.loadVersions(id);
   }
 
-  private fill(patient: PatientView): void {
-    this.form.reset(toFormValue(patient));
+  /**
+   * Remet le formulaire sur la fiche lue et sur le profil de facturation lu ; `billing` garde à la
+   * place une saisie de facturation refusée par le serveur. Les champs de facturation restent
+   * inactifs tant que le profil n'est pas lu (ou en création).
+   */
+  private fill(patient: PatientView, billing?: BillingFormValue): void {
+    const profile = this.store.billingProfile().data;
+    const billingValue =
+      billing ?? (profile ? toBillingFormValue(profile, this.locale) : EMPTY_BILLING_FORM);
+    this.form.reset({ ...toFormValue(patient), billing: billingValue });
     if (patient.archivedAt) this.form.disable();
     else this.form.enable();
+    if (!profile) this.form.controls.billing.disable();
     this.tags.set(patient.tags.map((tag) => tag.label));
+  }
+
+  /** Champs de facturation modifiés depuis la lecture du profil (0 sans profil lu). */
+  private billingChangeCount(): number {
+    this.value();
+    const profile = this.store.billingProfile().data;
+    if (!profile || this.form.controls.billing.disabled) return 0;
+    return billingChanges(profile, readBillingForm(this.form));
+  }
+
+  /**
+   * Refus de PUT …/billing-profile : un 422 se pose sous ses champs ; tout autre refus (409
+   * PATIENT_ARCHIVED, réseau) s'affiche sous le tarif. Dans les deux cas le résumé en tête le
+   * reprend avec un lien vers le champ.
+   */
+  private showBillingProblem(problem: ApiProblem | null): void {
+    if (!problem) return;
+    const formProblem: ApiProblem =
+      problem.status === 422 && problem.errors?.length
+        ? toBillingFormProblem(problem)
+        : {
+            ...problem,
+            errors: [
+              { field: 'billing.rate', code: problem.code, message: billingWriteMessage(problem) },
+            ],
+          };
+    const { unmatched } = applyProblem(this.form, formProblem);
+    this.unmatchedFields.set(unmatched.map((error) => error.field));
+    this.serverErrors.set(formProblem.errors ?? []);
   }
 
   private showProblem(problem: ApiProblem | null): void {
@@ -627,6 +801,14 @@ const SECTION_LABELS: Record<SectionId, () => string> = {
   tags: () => $localize`:Lien du rail vers les tags@@patients.rail.tags:Tags`,
   archivage: () => $localize`:Lien du rail vers l'archivage@@patients.rail.archive:Archivage`,
 };
+
+/** Refus du profil de facturation sans champ (409, réseau) : sous le tarif. */
+function billingWriteMessage(problem: ApiProblem): string {
+  if (problem.code === 'PATIENT_ARCHIVED') {
+    return $localize`:Refus du profil de facturation, dossier archivé (M15-21)@@patients.billing.archived:Ce dossier est archivé : le tarif et l'adresse de facturation ne peuvent plus être modifiés.`;
+  }
+  return $localize`:Échec de l'enregistrement du profil de facturation (M15-21)@@patients.billing.saveError:Le tarif et l'adresse de facturation n'ont pas été enregistrés. Réessayez.`;
+}
 
 /** Message d'une erreur sans champ : celui du serveur (déjà dans la langue), sinon générique. */
 function problemText(problem: ApiProblem | null): string {
