@@ -1,0 +1,234 @@
+<table class="table" [class.refreshing]="refreshing()" [attr.aria-busy]="refreshing()">
+  <thead>
+    <tr>
+      <th
+        scope="col"
+        class="col-date"
+        i18n="Colonne du journal des paiements (fiche 37)@@billing.payments.col.received"
+      >
+        Reçu le
+      </th>
+      <th
+        scope="col"
+        class="col-patient"
+        i18n="Colonne du journal des paiements (fiche 37)@@billing.payments.col.patient"
+      >
+        Patient
+      </th>
+      <th
+        scope="col"
+        i18n="Colonne du journal des paiements (fiche 37)@@billing.payments.col.invoice"
+      >
+        Facture
+      </th>
+      <th scope="col" i18n="Colonne du journal des paiements (fiche 37)@@billing.payments.col.mode">
+        Mode
+      </th>
+      <th
+        scope="col"
+        i18n="Colonne du journal des paiements (fiche 37)@@billing.payments.col.reference"
+      >
+        Référence
+      </th>
+      <th
+        scope="col"
+        class="num"
+        i18n="Colonne du journal des paiements (fiche 37)@@billing.payments.col.amount"
+      >
+        Montant
+      </th>
+      <th scope="col" class="col-acts">
+        <span
+          class="sr-only"
+          i18n="Colonne des actions du journal des paiements@@billing.payments.col.actions"
+          >Actions</span
+        >
+      </th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (row of view(); track row.payment.id) {
+      <tr [class.cancelled]="row.cancelled" [attr.data-kind]="row.payment.kind">
+        <td class="mono s" [class.void]="row.cancelled">
+          <span dir="ltr">{{ row.date }}</span>
+        </td>
+        <td>
+          <span class="who">
+            <span class="av sm" aria-hidden="true">{{ row.initials }}</span>
+            <span class="nm" [class.void]="row.cancelled" dir="auto">{{
+              row.payment.patient.displayName
+            }}</span>
+          </span>
+        </td>
+        <td class="invoice">
+          <a class="mono" [class.void]="row.cancelled" [routerLink]="row.link" dir="ltr">{{
+            row.payment.invoiceNumber
+          }}</a>
+          @if (row.refund) {
+            &ngsp;<span class="sub"
+              ><span aria-hidden="true">· </span><span class="sr-only">, </span
+              ><ng-container
+                i18n="
+                  Ligne du journal : remboursement d'un avoir (fiche 37)@@billing.payments.refund"
+                >remboursement</ng-container
+              ></span
+            >
+          } @else if (row.partial && !row.cancelled) {
+            &ngsp;<span class="sub"
+              ><span aria-hidden="true">· </span><span class="sr-only">, </span
+              ><ng-container
+                i18n="Ligne du journal : paiement partiel (fiche 37)@@billing.payments.partial"
+                >partiel</ng-container
+              ></span
+            >
+          }
+          @if (row.cancelled) {
+            &ngsp;<span class="sub cancelled-tag"
+              ><span aria-hidden="true">· </span><span class="sr-only">, </span
+              ><ng-container
+                i18n="
+                  Ligne du journal : paiement annulé (fiche 37, lu et
+                  écrit)@@billing.payments.cancelled"
+                >annulé</ng-container
+              ></span
+            >
+          }
+        </td>
+        <td>
+          <span class="mode" [class.void]="row.cancelled">
+            @if (row.payment.mode === 'other') {
+              <span class="noicon" aria-hidden="true"></span>
+            } @else {
+              <pm-mode-icon [mode]="row.payment.mode" />
+            }
+            {{ row.mode }}
+          </span>
+        </td>
+        <td [class.muted]="!row.payment.reference" [class.void]="row.cancelled">
+          @if (row.payment.reference; as reference) {
+            <span dir="auto">{{ reference }}</span>
+          } @else {
+            <span aria-hidden="true">—</span>
+          }
+        </td>
+        <td class="num" [class.void]="row.cancelled">
+          @if (row.amountSpoken; as spoken) {
+            <span aria-hidden="true" dir="ltr">{{ row.amount }}</span>
+            <span class="sr-only">{{ spoken }}</span>
+          } @else {
+            <span dir="ltr">{{ row.amount }}</span>
+          }
+        </td>
+        <td class="col-acts">
+          <span class="acts">
+            <button
+              type="button"
+              class="icon-btn"
+              [attr.aria-label]="receiptLabel(row)"
+              [attr.title]="receiptTitle"
+              (click)="receipt.emit(row.payment)"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 19.5h14" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              class="icon-btn"
+              [attr.aria-label]="moreLabel(row)"
+              [attr.title]="moreTitle"
+              [matMenuTriggerFor]="rowMenu"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <circle cx="5" cy="12" r="1" />
+                <circle cx="12" cy="12" r="1" />
+                <circle cx="19" cy="12" r="1" />
+              </svg>
+            </button>
+            <mat-menu #rowMenu="matMenu" xPosition="before">
+              <a mat-menu-item [routerLink]="row.link">
+                <svg class="menu-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M6 3.5h8l4 4v13H6z" />
+                  <path d="M14 3.5v4h4M9 12h6M9 15.5h6" />
+                </svg>
+                <span
+                  i18n="
+                    Entrée du menu d'une ligne du journal (fiche 37)@@billing.payments.menu.open"
+                  >Ouvrir la facture</span
+                >
+              </a>
+              @if (!row.cancelled) {
+                <button mat-menu-item type="button" (click)="cancelPayment.emit(row.payment)">
+                  <svg class="menu-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <circle cx="12" cy="12" r="8.5" />
+                    <path d="m8.5 8.5 7 7" />
+                  </svg>
+                  <span
+                    i18n="
+                      Entrée du menu d'une ligne du journal (fiche 37)@@billing.payments.menu.cancel"
+                    >Annuler le paiement</span
+                  >
+                </button>
+              }
+            </mat-menu>
+          </span>
+        </td>
+      </tr>
+    }
+  </tbody>
+  <tfoot>
+    <tr>
+      <th
+        scope="row"
+        colspan="5"
+        i18n="Pied du tableau du journal des paiements (fiche 37)@@billing.payments.total"
+      >
+        Total de la période
+      </th>
+      <td class="num">
+        <span dir="ltr">{{ totalText() }}</span>
+      </td>
+      <td></td>
+    </tr>
+  </tfoot>
+</table>
+
+<!-- Sous 600 px (maquette 05 mobile) : une carte d'une ligne par paiement, qui ouvre la facture. -->
+<ul class="cards" [class.refreshing]="refreshing()">
+  @for (row of view(); track row.payment.id) {
+    <li class="m-pay" [class.cancelled]="row.cancelled">
+      <span class="mono s muted" [class.void]="row.cancelled" dir="ltr">{{ row.dateShort }}</span>
+      <a class="strong card-link" [class.void]="row.cancelled" [routerLink]="row.link"
+        ><span dir="auto">{{ row.payment.patient.displayName }}</span
+        ><span class="sr-only"
+          >, {{ row.payment.invoiceNumber }}
+          @if (row.cancelled) {
+            ,
+            <ng-container
+              i18n="
+                Ligne du journal : paiement annulé (fiche 37, lu et
+                écrit)@@billing.payments.cancelled"
+              >annulé</ng-container
+            >
+          }
+        </span></a
+      >
+      <span class="mode" [class.void]="row.cancelled">
+        @if (row.payment.mode === 'other') {
+          <span class="noicon" aria-hidden="true"></span>
+        } @else {
+          <pm-mode-icon [mode]="row.payment.mode" />
+        }
+        {{ row.mode }}
+      </span>
+      <span class="num" [class.void]="row.cancelled">
+        @if (row.amountSpoken; as spoken) {
+          <span aria-hidden="true" dir="ltr">{{ row.amount }}</span>
+          <span class="sr-only">{{ spoken }}</span>
+        } @else {
+          <span dir="ltr">{{ row.amount }}</span>
+        }
+      </span>
+    </li>
+  }
+</ul>

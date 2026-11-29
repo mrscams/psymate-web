@@ -1,0 +1,301 @@
+// Maquette facturation/05 `.table.nw` : en-têtes 12 px semi-gras, cellules 8 × 12 px, lignes de
+// 52 px ; montants du côté de fin, chiffres tabulaires ; dates et numéros en chasse fixe. Pied :
+// filet border-strong au-dessus, Body 1 Strong (fiche 37, Tokens). Annulé : barré, text-secondary.
+// Propriétés logiques seulement (design/arabe.md).
+:host {
+  display: block;
+  overflow-x: auto;
+  // Bloc conteneur des libellés .sr-only en position absolue.
+  position: relative;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--text-primary);
+  font: 400 14px/20px var(--font-ui);
+
+  &.refreshing {
+    background: var(--surface-ground);
+    cursor: progress;
+  }
+}
+
+thead th {
+  padding: 8px 12px;
+  border-block-end: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font: 600 12px/16px var(--font-ui);
+  text-align: start;
+  white-space: nowrap;
+
+  &.num {
+    text-align: end;
+  }
+}
+
+.col-date {
+  width: 120px;
+}
+
+.col-patient {
+  width: 22%;
+}
+
+td {
+  height: 52px;
+  box-sizing: border-box;
+  padding: 8px 12px;
+  border-block-end: 1px solid var(--border-subtle);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+tbody tr:last-child td {
+  border-block-end: 0;
+}
+
+tbody tr:hover td,
+tbody tr:focus-within td {
+  background: color-mix(in srgb, var(--primary-tint) 45%, transparent);
+}
+
+tfoot th,
+tfoot td {
+  height: 44px;
+  box-sizing: border-box;
+  padding: 8px 12px;
+  border-block-start: 1px solid var(--border-strong);
+  font: 600 14px/20px var(--font-ui);
+  text-align: start;
+  white-space: nowrap;
+}
+
+tfoot td.num {
+  text-align: end;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.s {
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.muted {
+  color: var(--text-secondary);
+}
+
+.strong {
+  font-weight: 600;
+}
+
+.num {
+  text-align: end;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.sub {
+  color: var(--text-secondary);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.who {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.nm {
+  font-weight: 600;
+}
+
+.av {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--surface-sunken);
+  color: var(--text-secondary);
+  font: 700 12px/1 var(--font-ui);
+
+  &.sm {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+.invoice a {
+  color: var(--primary);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.mode {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.noicon {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+}
+
+// Paiement annulé (maquette 05, cadre 3) : texte secondaire barré, « annulé » écrit à côté.
+.void,
+.invoice a.void {
+  color: var(--text-secondary);
+  text-decoration: line-through;
+}
+
+.col-acts {
+  width: 1%;
+  text-align: end;
+}
+
+// Actions révélées au survol et au focus de la ligne.
+.acts {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  justify-content: flex-end;
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+
+tbody tr:hover .acts,
+tbody tr:focus-within .acts {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .acts {
+    opacity: 1;
+  }
+}
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+
+  &:hover,
+  &[aria-expanded='true'] {
+    background: var(--surface-sunken);
+    color: var(--text-primary);
+  }
+
+  svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+.menu-ic {
+  width: 18px;
+  height: 18px;
+  margin-inline-end: 8px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: middle;
+}
+
+// Cartes mobiles (maquette `.m-pay`) : date, patient, mode, montant ; masquées au-dessus de 600 px.
+.cards {
+  display: none;
+  margin: 0;
+  padding: 0 14px;
+  list-style: none;
+
+  &.refreshing {
+    background: var(--surface-ground);
+  }
+}
+
+.m-pay {
+  position: relative;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto 84px;
+  gap: 10px;
+  align-items: center;
+  min-height: 44px;
+  border-block-end: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  font: 400 14px/20px var(--font-ui);
+
+  &:last-child {
+    border-block-end: 0;
+  }
+
+  .mode {
+    color: var(--text-secondary);
+    font-size: 12px;
+  }
+}
+
+.card-link {
+  overflow: hidden;
+  color: var(--text-primary);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  // La carte entière ouvre la facture.
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+
+  &:focus-visible::after {
+    outline: 2px solid var(--primary);
+    outline-offset: -2px;
+  }
+}
+
+@media (max-width: 600px) {
+  :host {
+    overflow-x: visible;
+  }
+
+  .table {
+    display: none;
+  }
+
+  .cards {
+    display: block;
+  }
+}

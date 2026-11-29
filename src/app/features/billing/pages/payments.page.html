@@ -1,0 +1,129 @@
+<pm-payments-toolbar
+  [period]="filters().period"
+  [mode]="filters().mode"
+  [showOther]="store.showOther()"
+  (shift)="onShift($event)"
+  (scopeChange)="onScope($event)"
+  (modeChange)="onMode($event)"
+  (exportJournal)="openExport()"
+/>
+
+@if (kind() === 'loading') {
+  <div class="panel summary summary-state">
+    <pm-state kind="loading" skeleton="block" [lines]="2" compact />
+  </div>
+} @else if (store.totals(); as totals) {
+  <!-- Le résumé est celui de la dernière lecture : la période et le mode lus par le store. -->
+  <pm-payments-summary
+    class="summary"
+    [totals]="totals"
+    [period]="store.filters()?.period ?? filters().period"
+  />
+}
+
+<section class="journal" aria-labelledby="pm-payments-title">
+  <h2
+    id="pm-payments-title"
+    class="sr-only"
+    i18n="Titre caché du journal des paiements@@billing.payments.title"
+  >
+    Paiements
+  </h2>
+
+  @if (staleError()) {
+    <div class="banner" role="alert">
+      <span>{{ messages.errorTitle }}</span>
+      <button type="button" class="btn outline sm" (click)="store.reload()">
+        {{ retry.label }}
+      </button>
+    </div>
+  }
+
+  @if (warning(); as message) {
+    <p class="warning" role="alert">
+      <svg class="warning-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M12 3 2 21h20L12 3z" />
+        <path d="M12 10v5" />
+        <circle cx="12" cy="18" r="0.6" />
+      </svg>
+      <strong>{{ messages.warning }}</strong>
+      <span>{{ message }}</span>
+    </p>
+  }
+
+  <div class="panel">
+    @if (kind(); as state) {
+      @switch (state) {
+        @case ('loading') {
+          <pm-state kind="loading" skeleton="row" [lines]="6" />
+        }
+        @case ('error') {
+          <pm-state
+            kind="error"
+            [title]="messages.errorTitle"
+            [message]="errorMessage"
+            [action]="retry"
+          />
+        }
+        @case ('empty') {
+          @if (emptyFiltered()) {
+            <pm-state kind="empty" [title]="emptyTitle()" [action]="allModes" />
+          } @else {
+            <pm-state kind="empty" [title]="emptyTitle()" />
+          }
+        }
+      }
+    } @else {
+      <pm-payments-table
+        [rows]="store.items()"
+        [total]="store.totals()?.amount ?? 0"
+        [refreshing]="refreshing()"
+        (receipt)="downloadReceipt($event)"
+        (cancelPayment)="cancelPayment($event)"
+      />
+      <nav
+        class="foot"
+        aria-label="Pages du journal des paiements"
+        i18n-aria-label="
+          Étiquette de la pagination du journal des paiements@@billing.payments.pager.label"
+      >
+        <span
+          class="shown"
+          role="status"
+          i18n="
+            Pied du journal des paiements (fiche 37 : sans « sur m »)@@billing.payments.footer.shown"
+          >{store.items().length, plural,
+            =1 {1 paiement affiché}
+            other {{{ store.items().length }} paiements affichés}
+          }</span
+        >
+        <span class="pager">
+          <button
+            type="button"
+            class="pg"
+            [disabled]="!store.hasPrevious() || refreshing()"
+            (click)="store.previousPage()"
+          >
+            <span aria-hidden="true">‹</span>
+            <ng-container
+              i18n="Page précédente du journal des paiements@@billing.payments.pager.previous"
+              >Précédent</ng-container
+            >
+          </button>
+          <span class="sep" aria-hidden="true">·</span>
+          <button
+            type="button"
+            class="pg"
+            [disabled]="!store.hasNext() || refreshing()"
+            (click)="store.next()"
+          >
+            <ng-container i18n="Page suivante du journal des paiements@@billing.payments.pager.next"
+              >Suivant</ng-container
+            >
+            <span aria-hidden="true">›</span>
+          </button>
+        </span>
+      </nav>
+    }
+  </div>
+</section>

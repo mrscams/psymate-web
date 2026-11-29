@@ -1,0 +1,114 @@
+// Dialogue « Exporter le journal » (maquette facturation/05, cadre 2) : Du et Au côte à côte, format
+// en deux puces à choix (`.pick`), identité en deux cartes à choix unique (`.rcard`, primary-tint et
+// bord primary une fois choisie, fiche 37 Tokens). Propriétés logiques seulement.
+@use '../invoice/dialog';
+
+.body {
+  gap: 20px;
+}
+
+.dates {
+  margin-block-start: 8px;
+}
+
+.dfield {
+  position: relative;
+
+  > label {
+    position: absolute;
+    z-index: 1;
+    inset-inline-start: 8px;
+    top: -9px;
+    padding: 0 4px;
+    background: var(--surface-raised);
+    color: var(--text-secondary);
+    font: 400 12px/16px var(--font-ui);
+    white-space: nowrap;
+  }
+}
+
+.picks {
+  display: flex;
+  gap: 8px;
+}
+
+.pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  box-sizing: border-box;
+  padding: 0 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface-raised);
+  color: var(--text-secondary);
+  font: 500 14px/1 var(--font-ui);
+  white-space: nowrap;
+  cursor: pointer;
+
+  &[aria-pressed='true'] {
+    border-color: var(--primary);
+    background: var(--primary-tint);
+    color: var(--primary-hover);
+    font-weight: 600;
+  }
+}
+
+.rcards {
+  display: grid;
+  gap: 10px;
+}
+
+.rcard {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 2px 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface-raised);
+  cursor: pointer;
+
+  input {
+    grid-row: 1 / span 2;
+    width: 16px;
+    height: 16px;
+    margin: 2px 0 0;
+    accent-color: var(--primary);
+  }
+
+  b {
+    font-weight: 600;
+  }
+
+  .d {
+    grid-column: 2;
+    color: var(--text-secondary);
+    font-size: 12px;
+    line-height: 16px;
+  }
+
+  &.on {
+    border-color: var(--primary);
+    background: var(--primary-tint);
+  }
+}
+
+.btn-ic {
+  width: 16px;
+  height: 16px;
+  margin-inline-end: 6px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: -3px;
+}
+
+@media (max-width: 600px) {
+  .fgrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

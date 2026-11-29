@@ -1,0 +1,121 @@
+<div class="quick">
+  <div class="period-row">
+    <div
+      class="seg period"
+      role="group"
+      aria-label="Période"
+      i18n-aria-label="
+        Étiquette du groupe de la période du journal (maquette 05)@@billing.payments.group.period"
+    >
+      <button
+        type="button"
+        class="arrow"
+        [attr.aria-label]="arrows().previous"
+        [attr.title]="arrows().previous"
+        (click)="shift.emit(-1)"
+      >
+        <svg class="ic pm-flip-rtl" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="m14.5 6-6 6 6 6" />
+        </svg>
+      </button>
+      <span class="current" aria-live="polite">{{ label() }}</span>
+      <button
+        type="button"
+        class="arrow"
+        [attr.aria-label]="arrows().next"
+        [attr.title]="arrows().next"
+        (click)="shift.emit(1)"
+      >
+        <svg class="ic pm-flip-rtl" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="m9.5 6 6 6-6 6" />
+        </svg>
+      </button>
+    </div>
+    <button
+      type="button"
+      class="icon-btn narrow"
+      [attr.aria-label]="moreLabel"
+      [attr.title]="moreLabel"
+      [matMenuTriggerFor]="moreMenu"
+    >
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <circle cx="5" cy="12" r="1" />
+        <circle cx="12" cy="12" r="1" />
+        <circle cx="19" cy="12" r="1" />
+      </svg>
+    </button>
+    <mat-menu #moreMenu="matMenu" xPosition="before">
+      <button mat-menu-item type="button" (click)="exportJournal.emit()">
+        <svg class="menu-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 19.5h14" />
+        </svg>
+        <span>{{ exportLabel }}</span>
+      </button>
+    </mat-menu>
+  </div>
+
+  <div
+    class="seg scope"
+    role="group"
+    aria-label="Étendue"
+    i18n-aria-label="
+      Étiquette du groupe de l'étendue du journal (maquette 05)@@billing.payments.group.scope"
+    (keydown)="onSegmentKeydown($event)"
+  >
+    @for (scope of scopes; track scope.key) {
+      <button
+        type="button"
+        [attr.aria-pressed]="period().scope === scope.key"
+        (click)="chooseScope(scope.key)"
+      >
+        {{ scope.label }}
+      </button>
+    }
+  </div>
+
+  <div
+    class="seg modes wide"
+    role="group"
+    aria-label="Mode de paiement"
+    i18n-aria-label="
+      Étiquette du groupe des modes du journal (maquette 05)@@billing.payments.group.mode"
+    (keydown)="onSegmentKeydown($event)"
+  >
+    @for (button of modes(); track button.key) {
+      <button
+        type="button"
+        [attr.aria-pressed]="modePressed(button.key)"
+        (click)="chooseMode(button.key)"
+      >
+        {{ button.label }}
+      </button>
+    }
+  </div>
+
+  <div class="mf narrow" data-focus-ring="container">
+    <label
+      for="pm-payments-mode"
+      i18n="Liste des modes du journal sous 600 px (maquette 05)@@billing.payments.modeField"
+      >Mode de paiement</label
+    >
+    <select id="pm-payments-mode" (change)="onModeSelect($event)">
+      @for (button of modes(); track button.key) {
+        <option [value]="button.key" [selected]="modePressed(button.key)">
+          {{ button.label }}
+        </option>
+      }
+    </select>
+    <svg class="ic suffix" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  </div>
+
+  <span class="spacer wide"></span>
+
+  <button type="button" class="btn outline wide" (click)="exportJournal.emit()">
+    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 19.5h14" />
+    </svg>
+    <span>{{ exportLabel }}</span>
+  </button>
+</div>
