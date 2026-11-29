@@ -100,6 +100,24 @@ jobs:
         # test-results/<passe>.
         run: node tools/e2e.mjs
 
+      # Les tests qui demandent un administrateur sont ignorés par la suite ci-dessus (aucune variable
+      # PSYMATE_E2E_ADMIN_*). Ils tournent ici, après elle, pour les fichiers vérifiés verts avec un
+      # administrateur ; les autres (README, « Administrateur e2e ») restent à corriger avant d'y entrer.
+      - name: Administrateur e2e (compte jetable de la base de ce job)
+        # Crée un administrateur par la commande de l'API, remplace son mot de passe à usage unique,
+        # active sa 2FA, puis passe PSYMATE_E2E_ADMIN_* à l'étape suivante (valeurs masquées).
+        run: node tools/e2e-admin.mjs --api-dir psymate-api --github-env
+      - name: e2e avec l'administrateur (fichiers vérifiés)
+        env:
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/admin
+        run: >-
+          pnpm exec playwright test --output=test-results/admin
+          e2e/facturation/facture.spec.ts
+          e2e/compte-suspendu
+          e2e/flux-10-admin/admin.spec.ts
+          e2e/flux-10-admin/mise-en-page.spec.ts
+          e2e/arabe/libelles-catalogue.spec.ts
+
       - if: failure()
         uses: actions/upload-artifact@v7
         with:

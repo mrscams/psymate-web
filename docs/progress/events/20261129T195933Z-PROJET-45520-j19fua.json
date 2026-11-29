@@ -1,0 +1,12 @@
+{
+  "at": "2026-11-29T19:59:33.518Z",
+  "task": "PROJET",
+  "agent": "claude",
+  "status": "merged",
+  "summary": "PR 159 fusionnée : suites de l'audit de l'API côté web, contrat 0.17.2",
+  "notes": "CI verte (checks et e2e) sur le dernier commit. G Q82, fiches 25 et 36.",
+  "next": "Donner un administrateur e2e à la CI ; désactiver Envoyer d'avance pour un compte non validé si souhaité",
+  "pr": "https://github.com/mrscams/psymate-web/pull/159",
+  "branch": "main",
+  "checkout": "psymate-web"
+}

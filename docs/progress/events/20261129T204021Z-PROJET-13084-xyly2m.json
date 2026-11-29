@@ -1,0 +1,11 @@
+{
+  "at": "2026-11-29T20:40:21.393Z",
+  "task": "PROJET",
+  "agent": "claude",
+  "status": "review",
+  "summary": "CI : administrateur e2e créé par le job, session partagée, étape des tests d'administration vérifiés",
+  "notes": "tools/e2e-admin.mjs ; e2e/support/admin.setup.ts (globalSetup) ; 22 tests de 5 fichiers rejoués avec l'administrateur après la suite ; 5 tests d'administration en échec sur base neuve laissés hors de la liste (README)",
+  "next": "CI de la PR (nouvelles étapes), puis fusion",
+  "branch": "ci/e2e-admin",
+  "checkout": "psymate-web"
+}

@@ -1,5 +1,8 @@
 # See https://docs.github.com/get-started/getting-started-with-git/ignoring-files for more about ignoring files.
 
+# Variables de l'administrateur e2e local (tools/e2e-admin.mjs --out)
+/.e2e-admin.env
+
 # Compiled output
 /dist
 /tmp
