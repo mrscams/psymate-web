@@ -82,7 +82,7 @@ describe('CreditNoteDialogComponent (« Créer un avoir », fiche 36)', () => {
   it('avoir partiel : la liste des lignes à cocher (groupe nommé) ; une ligne sans TVA donne son montant servi', () => {
     const { el, choose, fixture } = render();
     choose('lines');
-    const group = el.querySelector('ul[role="group"]')!;
+    const group = el.querySelector('div[role="group"]')!;
     expect(group.getAttribute('aria-label')).toBe('Lignes à annuler');
     expect(el.querySelector('.banner')).toBeNull();
     const boxes = group.querySelectorAll<HTMLInputElement>('input[type="checkbox"]');

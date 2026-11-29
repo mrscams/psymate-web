@@ -42,7 +42,9 @@ test.beforeEach(async ({ page }) => {
 async function openInvoice(page: Page, number: string, query = '') {
   await page.goto(`/fr/facturation/${number}${query}`);
   const view = invoicePage(page);
-  await expect(view.heading).toContainText(number);
+  // Avec `?panneau=`, le panneau latéral partagé met la page en aria-hidden : le titre se lit par le
+  // DOM, pas par l'arbre d'accessibilité. Le numéro vient de la réponse de l'API à l'émission.
+  await expect(page.locator('pm-invoice-page h1')).toContainText(number);
   return view;
 }
 

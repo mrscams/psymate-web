@@ -69,15 +69,14 @@
   </div>
 
   @if (scope() === 'lines') {
-    <div>
-      <ul
-        class="rows"
-        role="group"
-        aria-label="Lignes à annuler"
-        i18n-aria-label="
-          Nom du groupe des lignes d'un avoir partiel (proposé)@@billing.credit.lineGroup"
-        [attr.aria-describedby]="invalid(form.controls.lineIds) ? id('lineIds') + '-error' : null"
-      >
+    <div
+      role="group"
+      aria-label="Lignes à annuler"
+      i18n-aria-label="
+        Nom du groupe des lignes d'un avoir partiel (proposé)@@billing.credit.lineGroup"
+      [attr.aria-describedby]="invalid(form.controls.lineIds) ? id('lineIds') + '-error' : null"
+    >
+      <ul class="rows">
         @for (row of lines; track row.line.id) {
           <li>
             <label class="line">
