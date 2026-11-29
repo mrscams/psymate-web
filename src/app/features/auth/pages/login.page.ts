@@ -142,6 +142,7 @@ export class LoginPage {
       return;
     }
     this.passwordChanged.set(false);
+    this.emailConfirmed.set(false);
     const { email, password, otp, rememberMe } = this.form.getRawValue();
     const wasOtpRequired = this.store.otpRequired();
     const user = await this.store.submit({

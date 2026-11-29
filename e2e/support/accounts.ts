@@ -84,8 +84,9 @@ export async function confirmEmail(
   const token = await confirmationToken(api, email);
   const confirm = await api.post(`${API}/api/auth/email/confirm`, { data: { token } });
   expect(confirm.status(), await confirm.text()).toBe(204);
+  // Une session d'un autre compte (deux inscriptions dans le même contexte) ne compte pas.
   const me = await api.get(`${API}/api/auth/me`);
-  if (me.status() === 200) return;
+  if (me.status() === 200 && ((await me.json()) as { email?: string }).email === email) return;
   const login = await api.post(`${API}/api/auth/login`, { data: { email, password } });
   expect(login.status(), await login.text()).toBe(200);
 }

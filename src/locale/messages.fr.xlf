@@ -10515,7 +10515,8 @@
           <context context-type="sourcefile">src/app/features/auth/pages/login.page.html</context>
           <context context-type="linenumber">85,93</context>
         </context-group>
-        <note priority="1" from="description">Adresse confirmée par un lien suivi hors du navigateur de l&apos;inscription, invitation à se connecter</note>
+        <note priority="1" from="description">Adresse confirmée par un lien suivi hors du navigateur de l&apos;inscription, invitation à se
+            connecter</note>
       </trans-unit>
       <trans-unit id="auth.login.passwordChanged" datatype="html">
         <source> Mot de passe modifié. Toutes vos sessions ont été fermées : connectez-vous avec le nouveau. </source>

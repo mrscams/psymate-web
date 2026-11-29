@@ -30,7 +30,7 @@ export async function createAccount(
     },
   });
   expect(response.status(), await response.text()).toBe(201);
-  await confirmEmail(api, account.email);
+  await confirmEmail(api, account.email, account.password);
   return account;
 }
 
