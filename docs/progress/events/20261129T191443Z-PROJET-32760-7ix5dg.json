@@ -1,0 +1,11 @@
+{
+  "at": "2026-11-29T19:14:43.160Z",
+  "task": "PROJET",
+  "agent": "claude",
+  "status": "review",
+  "summary": "Web : suites de l'audit de l'API, contrat 0.17.2 (confirmation sans session, envoi refusé au compte non validé)",
+  "notes": "G Q82 ; fiches 25 et 36 ; 3 391 tests Vitest verts ; e2e ciblés verts en local (18 verts, 1 ignoré faute d'administrateur e2e)",
+  "next": "CI (checks et e2e), puis fusion",
+  "branch": "fix/audit-api-contract-0.17.2",
+  "checkout": "psymate-web"
+}
