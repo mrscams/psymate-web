@@ -248,7 +248,7 @@ test('M15-18 fiche 36 critère 7 : avoir partiel sur une ligne : numéro AV-…,
   await axeBothThemes(page);
   await view.credit.getByRole('button', { name: "Émettre l'avoir" }).click();
   await expect(view.credit).toBeHidden();
-  await expect(page.getByText(`Avoir ${expected} émis`)).toBeVisible();
+  await expect(page.locator('pm-toast-outlet').getByText(`Avoir ${expected} émis`)).toBeVisible();
   await expect(page.getByRole('button', { name: "Ouvrir l'avoir" })).toBeVisible();
 
   await expect
