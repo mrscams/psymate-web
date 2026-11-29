@@ -18,7 +18,7 @@ export interface ExportRequestedDto {
      */
     jobId?: string;
     /**
-     * URL relative de suivi (GET), qui porte un jeton token valable sans session. À interroger jusqu\'à ce que status vaille done ou failed.
+     * URL relative de suivi (GET). Pour un compte refusé ou suspendu, identifié par ses identifiants, elle porte un jeton token valable sans session ; pour un compte connecté elle n\'en porte pas, le suivi passe par la session. À interroger jusqu\'à ce que status vaille done ou failed.
      */
     statusUrl?: string;
 }

@@ -14,7 +14,7 @@
  */
 export interface ExportStatusDto { 
     /**
-     * URL relative signée du fichier zip (GET /api/me/export/{jobId}/file avec exp et sig). Renseignée seulement quand le job est terminé et le lien non expiré, null sinon.
+     * URL relative signée du fichier zip (GET /api/me/export/{jobId}/file avec exp et sig), valable une heure : relire le statut pour en obtenir une nouvelle. Renseignée seulement quand le job est terminé et le fichier encore conservé, null sinon.
      */
     downloadUrl?: string;
     /**
@@ -22,7 +22,7 @@ export interface ExportStatusDto {
      */
     error?: string;
     /**
-     * Échéance du lien de téléchargement, 7 jours après la fin. Null tant que le job n\'est pas terminé.
+     * Échéance du fichier, 7 jours après la fin : au-delà il n\'est plus téléchargeable. Null tant que le job n\'est pas terminé.
      */
     expiresAt?: string;
     /**
@@ -38,7 +38,7 @@ export interface ExportStatusDto {
      */
     requestedAt?: string;
     /**
-     * État du job : queued = en attente ; running = en cours de génération ; done = terminé, fichier téléchargeable tant que le lien n\'a pas expiré ; failed = échec (voir error).
+     * État du job : queued = en attente ; running = en cours de génération ; done = terminé, fichier téléchargeable jusqu\'à expiresAt ; failed = échec (voir error).
      */
     status?: ExportStatusDtoStatusEnum;
 }

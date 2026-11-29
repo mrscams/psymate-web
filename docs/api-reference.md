@@ -1,6 +1,6 @@
 # Référence de l'API PsyMate
 
-Généré depuis le contrat OpenAPI (`PsyMate API`, info.version 0.17.0). 133 chemins, 250 schémas.
+Généré depuis le contrat OpenAPI (`PsyMate API`, info.version 0.17.2). 133 chemins, 245 schémas.
 
 Toutes les routes `/api/**` exigent une session (cookie posé par `POST /api/auth/login`), sauf celles marquées publiques dans leur description (`/api/auth/*`, `/api/public/**`, `/api/me/appeal`, `/api/me/export`). Erreurs : `application/problem+json` avec `code` et `errors[]`.
 
@@ -546,12 +546,13 @@ Corps (`application/json`) : [EmailChangeRequest](#schema-emailchangerequest)
 | 202 | — | Demande acceptée ; l'adresse n'est changée que si les conditions sont réunies. |
 | 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VALIDATION_FAILED avec errors[] : INVALID_FIELD (password ou newEmail absent, email absent sans session, newEmail mal formé, champ trop long) ; INVALID_PASSWORD (champ password, variante avec session : mot de passe faux). |
 | 423 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | ACCOUNT_LOCKED : verrouillage après 5 mots de passe faux (15 min), par compte avec session, par e-mail + IP sans ; retryAfterSeconds et en-tête Retry-After. |
+| 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : plus de 10 demandes par heure depuis la même adresse IP. |
 
 ### `POST /api/auth/email/confirm`
 
 **Confirme un lien reçu par e-mail : adresse du compte ou changement d'adresse**
 
-Public. Consomme le jeton reçu par e-mail (usage unique, valable 24 h). Jeton d'inscription : le compte passe de email_pending à docs_pending, la confirmation est journalisée et une session est ouverte (cookie SESSION HttpOnly posé dans la réponse, 12 h d'inactivité). Jeton de changement d'adresse (POST /api/auth/email/change) : l'adresse de connexion bascule vers la nouvelle (l'ancienne ne permet plus de se connecter), email_changed est journalisé, les sessions du compte sont révoquées sauf celle qui porte l'appel si elle appartient à ce compte (aucune session n'est ouverte), et l'ancienne adresse reçoit un e-mail d'information. Un jeton déjà utilisé, expiré, inconnu ou remplacé par un renvoi donne 410.
+Public. Consomme le jeton reçu par e-mail (usage unique, valable 24 h). Jeton d'inscription : le compte passe de email_pending à docs_pending et la confirmation est journalisée. Une session n'est ouverte (cookie SESSION HttpOnly posé dans la réponse, 12 h d'inactivité) que si la requête porte le cookie PSYMATE_REGISTRATION posé par l'inscription de ce compte, c'est-à-dire dans le navigateur qui s'est inscrit ; dans un autre navigateur l'adresse est confirmée sans session, et le praticien se connecte avec son mot de passe. Celui qui suit le lien n'est ainsi jamais connecté à un compte dont un autre a choisi le mot de passe. Jeton de changement d'adresse (POST /api/auth/email/change) : l'adresse de connexion bascule vers la nouvelle (l'ancienne ne permet plus de se connecter), email_changed est journalisé, les sessions du compte sont révoquées sauf celle qui porte l'appel si elle appartient à ce compte (aucune session n'est ouverte), et l'ancienne adresse reçoit un e-mail d'information. Un jeton déjà utilisé, expiré, inconnu ou remplacé par un renvoi donne 410.
 
 operationId : `confirmEmail`
 
@@ -559,9 +560,10 @@ Corps (`application/json`) : [EmailConfirmRequest](#schema-emailconfirmrequest)
 
 | Réponse | Contenu | Description |
 | --- | --- | --- |
-| 204 | — | Adresse confirmée ; pour une inscription, session ouverte (cookie SESSION), pour un changement d'adresse aucune session n'est ouverte. |
+| 204 | — | Adresse confirmée ; pour une inscription suivie dans le navigateur qui s'est inscrit, session ouverte (cookie SESSION) ; dans un autre navigateur, ou pour un changement d'adresse, aucune session n'est ouverte. |
 | 410 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | TOKEN_INVALID_OR_EXPIRED : jeton inconnu, déjà utilisé, expiré ou remplacé. |
 | 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VALIDATION_FAILED avec errors[] : INVALID_FIELD (token absent, vide ou de plus de 200 caractères). |
+| 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : plus de 30 appels par heure aux routes de lien e-mail depuis la même adresse IP. |
 
 ### `POST /api/auth/email/resend`
 
@@ -596,6 +598,7 @@ Corps (`application/json`) : [LoginRequest](#schema-loginrequest)
 | 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse non confirmée ; ACCOUNT_SUSPENDED : compte refusé (rejected), suspendu (suspended) ou clos (closed), sessions révoquées (un recours via POST /api/me/appeal n'est possible que pour un compte refusé ou suspendu, pas pour un compte clos) ; PASSWORD_CHANGE_REQUIRED : mot de passe à usage unique à remplacer d'abord via POST /api/auth/password/change. |
 | 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VALIDATION_FAILED avec errors[] : INVALID_FIELD (email ou password absent ou trop long, otp de plus de 32 caractères). |
 | 423 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | ACCOUNT_LOCKED : verrouillage après 5 échecs pour cet e-mail et cette IP (15 min) ; retryAfterSeconds et en-tête Retry-After. |
+| 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : plus de 30 tentatives de connexion en 5 minutes depuis la même adresse IP. |
 
 ### `POST /api/auth/logout`
 
@@ -638,6 +641,7 @@ Corps (`application/json`) : [PasswordResetConfirmRequest](#schema-passwordreset
 | 204 | — | Mot de passe remplacé, sessions révoquées. |
 | 410 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | TOKEN_INVALID_OR_EXPIRED : jeton inconnu, déjà utilisé, expiré ou remplacé. |
 | 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PASSWORD_POLICY avec errors[] sur le champ password et les codes PASSWORD_TOO_SHORT, PASSWORD_CASE, PASSWORD_COMPROMISED, PASSWORD_CONTAINS_PERSONAL_DATA ; VALIDATION_FAILED avec errors[] : INVALID_FIELD (token ou password absent ou trop long). |
+| 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : plus de 10 essais par heure depuis la même adresse IP. |
 
 ### `POST /api/auth/password-reset/request`
 
@@ -653,6 +657,7 @@ Corps (`application/json`) : [PasswordResetRequest](#schema-passwordresetrequest
 | --- | --- | --- |
 | 202 | — | Demande acceptée ; un e-mail part seulement si le compte existe. |
 | 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VALIDATION_FAILED avec errors[] : INVALID_FIELD (email absent, mal formé ou de plus de 254 caractères). |
+| 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : plus de 10 demandes par heure depuis la même adresse IP, ou plus de 3 par heure pour la même adresse e-mail (que le compte existe ou non) ; le lien déjà envoyé reste valable. |
 
 ### `POST /api/auth/password/change`
 
@@ -672,12 +677,13 @@ Corps (`application/json`) : [PasswordChangeRequest](#schema-passwordchangereque
 | 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse non confirmée ; ACCOUNT_SUSPENDED : compte refusé, suspendu ou clos. |
 | 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PASSWORD_POLICY avec errors[] sur le champ password et les codes PASSWORD_TOO_SHORT, PASSWORD_CASE, PASSWORD_COMPROMISED, PASSWORD_CONTAINS_PERSONAL_DATA ; VALIDATION_FAILED avec errors[] : PASSWORD_UNCHANGED (newPassword identique au mot de passe actuel), INVALID_FIELD (champ du corps absent ou trop long). |
 | 423 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | ACCOUNT_LOCKED : verrouillage après 5 échecs pour cet e-mail et cette IP (15 min) ; retryAfterSeconds et en-tête Retry-After. |
+| 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : plus de 10 demandes par heure depuis la même adresse IP. |
 
 ### `POST /api/auth/register`
 
 **Inscription d'un praticien (ouverte, sans code d'invitation)**
 
-Public, sans session. Crée un compte au statut email_pending et envoie un e-mail de confirmation (lien valable 24 h) ; la réponse est identique que l'adresse soit déjà inscrite ou non (anti-énumération : dans ce cas l'adresse reçoit un e-mail « compte existant »). Aucune session n'est ouverte : confirmer l'adresse via POST /api/auth/email/confirm. Les consentements CGU et confidentialité (consents) sont obligatoires et consignés. Langue des e-mails : en-tête Accept-Language (anglais si préféré, français sinon).
+Public, sans session. Crée un compte au statut email_pending et envoie un e-mail de confirmation (lien valable 24 h) ; la réponse est identique que l'adresse soit déjà inscrite ou non (anti-énumération : dans ce cas l'adresse reçoit un e-mail « compte existant »). Aucune session n'est ouverte : confirmer l'adresse via POST /api/auth/email/confirm. La réponse pose le cookie PSYMATE_REGISTRATION (HttpOnly, 7 jours), qui marque le navigateur de l'inscription : le lien de confirmation n'ouvre une session que dans ce navigateur. Les consentements CGU et confidentialité (consents) sont obligatoires et consignés. Langue des e-mails : en-tête Accept-Language (anglais si préféré, français sinon).
 
 operationId : `register`
 
@@ -691,6 +697,7 @@ Corps (`application/json`) : [RegisterRequest](#schema-registerrequest)
 | --- | --- | --- |
 | 201 | [RegisterResponse](#schema-registerresponse) (*/*) | Inscription enregistrée (ou adresse déjà connue : réponse identique), e-mail envoyé. |
 | 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VALIDATION_FAILED avec errors[] {field, code, message} ; codes de champ : INVALID_FIELD (champ du corps absent, trop long, e-mail mal formé, profession hors liste, consents.terms ou consents.privacy différent de true), PHONE_INVALID (phone), ADDRESS_REQUIRED (address, sauf remoteOnly), REQUIRED (address.street, address.city), POSTAL_CODE_INVALID (address.postalCode) ; PASSWORD_POLICY avec errors[] sur le champ password et les codes PASSWORD_TOO_SHORT, PASSWORD_CASE, PASSWORD_COMPROMISED, PASSWORD_CONTAINS_PERSONAL_DATA. |
+| 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : plus de 10 inscriptions par heure depuis la même adresse IP. |
 
 ### `GET /api/auth/session`
 
@@ -738,6 +745,7 @@ Corps (`application/json`) : [RegisterRequest](#schema-registerrequest)
 | --- | --- | --- |
 | 201 | [RegisterResponse](#schema-registerresponse) (*/*) | Inscription enregistrée (ou adresse déjà connue : réponse identique), e-mail envoyé. |
 | 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VALIDATION_FAILED avec errors[] {field, code, message} ; codes de champ : INVALID_FIELD (champ du corps absent, trop long, e-mail mal formé, profession hors liste, consents.terms ou consents.privacy différent de true), PHONE_INVALID (phone), ADDRESS_REQUIRED (address, sauf remoteOnly), REQUIRED (address.street, address.city), POSTAL_CODE_INVALID (address.postalCode) ; PASSWORD_POLICY avec errors[] sur le champ password et les codes PASSWORD_TOO_SHORT, PASSWORD_CASE, PASSWORD_COMPROMISED, PASSWORD_CONTAINS_PERSONAL_DATA. |
+| 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : plus de 10 inscriptions par heure depuis la même adresse IP. |
 
 ## <a id="tag-chronologie"></a>Chronologie
 
@@ -1037,7 +1045,7 @@ Corps (`application/json`) : [CreateEntryRequest](#schema-createentryrequest)
 
 **Lance l'export asynchrone de tous les patients du compte**
 
-Public pour la chaîne de sécurité, contrôle fait par la route : compte approuvé connecté (session praticien, corps ignoré), ou compte refusé ou suspendu sans session, qui fournit {email, password, otp?} dans le corps. Un seul export en cours par compte. Réponse 202 asynchrone : jobId et statusUrl à interroger (GET /api/me/export/{jobId}), ou otpRequired sans création de job si la double authentification est active et que otp manque. Le zip (patients.md, puis un .md et un .pdf par patient) est conservé chiffré et téléchargeable 7 jours. Ses documents sont en français quelle que soit la langue demandée : quand Accept-Language demande l'arabe (ar), ils sont rendus en français (G Q102) ; le passage à l'arabe est proposé pour un second temps. Verrouillage de 15 minutes après 5 échecs d'authentification (423 Retry-After).
+Public pour la chaîne de sécurité, contrôle fait par la route : compte approuvé connecté (session praticien, corps ignoré), ou compte refusé ou suspendu sans session, qui fournit {email, password, otp?} dans le corps. Un seul export en cours par compte. Réponse 202 asynchrone : jobId et statusUrl à interroger (GET /api/me/export/{jobId}), ou otpRequired sans création de job si la double authentification est active et que otp manque. Le statusUrl ne porte un jeton que pour un compte identifié par ses identifiants ; un compte connecté suit et télécharge avec sa session. Le zip (patients.md, puis un .md et un .pdf par patient) est conservé chiffré 7 jours. Ses documents sont en français quelle que soit la langue demandée : quand Accept-Language demande l'arabe (ar), ils sont rendus en français (G Q102) ; le passage à l'arabe est proposé pour un second temps. Verrouillage de 15 minutes après 5 échecs d'authentification (423 Retry-After).
 
 operationId : `requestAccountExport`
 
@@ -1045,18 +1053,19 @@ Corps (`application/json`) : [AccountExportRequest](#schema-accountexportrequest
 
 | Réponse | Contenu | Description |
 | --- | --- | --- |
-| 202 | [requestAccountExport_202_response](#schema-requestaccountexport_202_response) (application/json) | Deux corps possibles : {jobId, statusUrl} quand le job est créé ; {otpRequired: true} quand le code de double authentification manque (aucun job créé). |
+| 202 | object (application/json) | Deux corps possibles : {jobId, statusUrl} quand le job est créé ; {otpRequired: true} quand le code de double authentification manque (aucun job créé). |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | INVALID_CREDENTIALS : identifiants incorrects ou code 2FA faux. |
 | 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
 | 409 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EXPORT_IN_PROGRESS : un export de ce compte est déjà en file ou en cours ; ACCOUNT_NOT_SUSPENDED : le compte n'est ni refusé ni suspendu (approuvé, en cours de vérification ou clos) : se connecter normalement. |
 | 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VALIDATION_FAILED avec errors[] : email et password REQUIRED quand il n'y a ni session ni identifiants dans le corps. |
 | 423 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | ACCOUNT_LOCKED : 5 échecs d'identification en 15 minutes, réessayer après Retry-After. |
+| 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : plus de 10 demandes par heure depuis la même adresse IP. |
 
 ### `GET /api/me/export/{jobId}`
 
 **Donne le statut d'un export de compte**
 
-Public pour la chaîne de sécurité : praticien connecté propriétaire du job, ou porteur du paramètre token du statusUrl (compte suspendu sans session). À interroger jusqu'à ce que status vaille done ou failed. downloadUrl n'est renseigné que si le job est terminé et le lien non expiré (7 jours). Un job inconnu, d'un autre praticien ou un jeton faux donnent le même 404, pour ne rien révéler.
+Public pour la chaîne de sécurité : praticien connecté propriétaire du job, ou porteur du paramètre token du statusUrl si le compte est refusé ou suspendu (sans session) ; pour un compte qui peut se connecter, le jeton seul ne suffit pas. À interroger jusqu'à ce que status vaille done ou failed. downloadUrl n'est renseigné que si le job est terminé et le fichier encore conservé (7 jours) ; le lien lui-même ne vaut qu'une heure, chaque lecture du statut en donne un nouveau. Un job inconnu, d'un autre praticien ou un jeton faux donnent le même 404, pour ne rien révéler.
 
 operationId : `getAccountExport`
 
@@ -1074,7 +1083,7 @@ operationId : `getAccountExport`
 
 **Télécharge le zip d'un export de compte par son URL signée**
 
-Public pour la chaîne de sécurité : l'autorisation est la signature (paramètres exp et sig) de la downloadUrl renvoyée par GET /api/me/export/{jobId}, valable 7 jours. Renvoie le zip déchiffré en pièce jointe (Content-Disposition attachment, nom export-psymate-AAAAMMJJ.zip). Passé l'échéance ou une fois le fichier purgé : 410.
+Public pour la chaîne de sécurité : l'autorisation est la signature (paramètres exp et sig) de la downloadUrl renvoyée par GET /api/me/export/{jobId}, valable une heure, et, pour un compte qui peut se connecter, la session de son propriétaire en plus (un compte refusé ou suspendu n'a que le lien). Renvoie le zip déchiffré en pièce jointe (Content-Disposition attachment, nom export-psymate-AAAAMMJJ.zip). Passé l'échéance ou une fois le fichier purgé : 410.
 
 operationId : `downloadAccountExport`
 
@@ -1087,8 +1096,8 @@ operationId : `downloadAccountExport`
 | Réponse | Contenu | Description |
 | --- | --- | --- |
 | 200 | string (binary) (application/zip) | Zip en pièce jointe : patients.md, puis un .md et un .pdf par patient. |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | SIGNED_URL_INVALID : signature ou échéance absente, falsifiée ou illisible, job inconnu ou non terminé. |
-| 410 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EXPORT_EXPIRED : échéance passée ou fichier purgé. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | SIGNED_URL_INVALID : signature ou échéance absente, falsifiée ou illisible, job inconnu ou non terminé, lien de plus d'une heure (relire le statut pour en obtenir un nouveau), ou session du propriétaire absente pour un compte qui peut se connecter. |
+| 410 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EXPORT_EXPIRED : échéance du fichier passée (7 jours) ou fichier purgé. |
 
 ## <a id="tag-export-patient"></a>Export patient
 
@@ -1390,7 +1399,7 @@ Corps (`application/json`) : [SendInvoiceRequest](#schema-sendinvoicerequest)
 | 202 | — | E-mail remis au serveur d'envoi. |
 | 400 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | MALFORMED_REQUEST : identifiant qui n'est pas un UUID, ou corps JSON illisible. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
-| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
+| 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | ACCOUNT_NOT_APPROVED : le dossier professionnel du compte n'est pas validé ; rien n'est envoyé (le PDF reste téléchargeable). EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | INVOICE_NOT_FOUND : document inexistant ou d'un autre praticien. |
 | 409 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | INVOICE_NOT_ISSUED : un brouillon ne s'envoie pas. |
 | 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VALIDATION_FAILED avec errors[] : to EMAIL_INVALID (absente, mal formée, plusieurs adresses, plus de 320 caractères) ; subject REQUIRED, OUT_OF_RANGE (200) ou INVALID_VALUE (saut de ligne) ; body REQUIRED ou OUT_OF_RANGE (5000) ; template REQUIRED ou INVALID_VALUE ; UNKNOWN_FIELD. |
@@ -2496,7 +2505,7 @@ Session praticien. Requête multipart/form-data avec la partie file : image JPEG
 
 operationId : `uploadPhoto`
 
-Corps (`multipart/form-data`) : [uploadPhoto_request](#schema-uploadphoto_request)
+Corps (`multipart/form-data`) : object
 
 | Réponse | Contenu | Description |
 | --- | --- | --- |
@@ -2693,6 +2702,7 @@ Corps (`application/json`) : [AppealRequest](#schema-appealrequest)
 | 409 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | ACCOUNT_NOT_SUSPENDED : identifiants corrects mais le compte n'est ni refusé ni suspendu ; APPEAL_NOT_ALLOWED : aucune décision de refus ou de suspension à contester ; APPEAL_ALREADY_OPEN : un recours est déjà en attente ; APPEAL_ALREADY_USED : la décision contestée a déjà fait l'objet d'un recours examiné. |
 | 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VALIDATION_FAILED avec errors[] {field, code, message} ; codes de champ : REQUIRED (email, password, message), TOO_SHORT (message, moins de 20 caractères), TOO_LONG (message, plus de 4000 caractères). |
 | 423 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | ACCOUNT_LOCKED : 5 échecs d'identification en 15 minutes ; réessayer après retryAfterSeconds. |
+| 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : plus de 10 dépôts par heure depuis la même adresse IP. |
 
 ## <a id="tag-rendez-vous"></a>Rendez-vous
 
@@ -3216,7 +3226,7 @@ operationId : `uploadDocument`
 | `issuer` | query | string | non | Établissement ou organisme émetteur, 200 caractères au maximum. Facultatif. |
 | `year` | query | string | non | Année d'obtention, entier de 1950 à 2100. Facultatif. |
 
-Corps (`multipart/form-data`) : [uploadDocument_request](#schema-uploaddocument_request)
+Corps (`multipart/form-data`) : object
 
 | Réponse | Contenu | Description |
 | --- | --- | --- |
@@ -3443,7 +3453,7 @@ Détail d'un compte : mêmes champs que dans la liste, plus l'historique des dé
 | `role` | `practitioner` \| `admin` | non | Rôle du compte : practitioner ou admin. |
 | `suspendedAt` | string (date-time) | non | Date-heure UTC (ISO 8601) de la suspension ou du refus ; null si le compte n'est ni suspendu ni refusé (effacée à la réactivation). |
 | `twoFactorEnabled` | boolean | non | Vrai si la double authentification est activée sur le compte. |
-| `verification` | object | non | État de vérification du compte. |
+| `verification` | [AccountVerificationDto](#schema-accountverificationdto) | non | État de vérification du compte. |
 
 ### <a id="schema-accountexportrequest"></a>AccountExportRequest
 
@@ -3472,7 +3482,7 @@ Compte d'un praticien ou d'un administrateur dans la liste d'administration.
 | `role` | `practitioner` \| `admin` | non | Rôle du compte : practitioner ou admin. |
 | `suspendedAt` | string (date-time) | non | Date-heure UTC (ISO 8601) de la suspension ou du refus ; null si le compte n'est ni suspendu ni refusé (effacée à la réactivation). |
 | `twoFactorEnabled` | boolean | non | Vrai si la double authentification est activée sur le compte. |
-| `verification` | object | non | État de vérification du compte. |
+| `verification` | [AccountVerificationDto](#schema-accountverificationdto) | non | État de vérification du compte. |
 
 ### <a id="schema-accountlistdto"></a>AccountListDto
 
@@ -3738,11 +3748,11 @@ Rendez-vous du praticien. Dates UTC ISO 8601.
 | `createdAt` | string (date-time) | non | Instant de création UTC. |
 | `durationMin` | integer (int32) | non | Durée en minutes (fin moins début). |
 | `endsAt` | string (date-time) | non | Fin du rendez-vous, UTC ISO 8601. |
-| `guest` | object | non | Invité du rendez-vous (G Q60) : personne sans fiche patient. Null pour un rendez-vous patient. |
+| `guest` | [GuestDto](#schema-guestdto) | non | Invité du rendez-vous (G Q60) : personne sans fiche patient. Null pour un rendez-vous patient. |
 | `id` | string (uuid) | non | Identifiant du rendez-vous. |
 | `modality` | `in_person` \| `video` \| `phone` | non | Modalité du rendez-vous. |
 | `origin` | `practitioner` \| `online` | non | Origine (G Q74) : practitioner (posé par le praticien, seule valeur d'un rendez-vous créé par POST /api/appointments) ou online (demande en ligne d'un visiteur). Fixée par le serveur, jamais modifiable. |
-| `patient` | object | non | Patient du rendez-vous. Null pour un rendez-vous invité. |
+| `patient` | [AppointmentPatientDto](#schema-appointmentpatientdto) | non | Patient du rendez-vous. Null pour un rendez-vous invité. |
 | `planningNote` | string | non | Note de planification, visible seulement dans l'agenda. Null si aucune. |
 | `seriesId` | string (uuid) | non | Série de répétition. Null pour un rendez-vous isolé. |
 | `sessionEntryId` | string (uuid) | non | Séance rattachée (entrée de type session). Null sinon. |
@@ -3775,7 +3785,7 @@ Rendez-vous modifié et chevauchements de son créneau (jamais bloquants).
 
 | Champ | Type | Requis | Description |
 | --- | --- | --- | --- |
-| `appointment` | object | non | Rendez-vous après modification. |
+| `appointment` | [AppointmentDto](#schema-appointmentdto) | non | Rendez-vous après modification. |
 | `conflicts` | [ConflictDto](#schema-conflictdto)[] | non | Rendez-vous actifs du praticien qui chevauchent ; vide sinon. |
 
 ### <a id="schema-attachpatientrequest"></a>AttachPatientRequest
@@ -3816,9 +3826,9 @@ Séances à facturer d'un patient, par date.
 
 | Champ | Type | Requis | Description |
 | --- | --- | --- | --- |
-| `lastInvoice` | object | non | Dernière facture émise du patient ; null s'il n'en a pas. |
+| `lastInvoice` | [BillingLastInvoiceDto](#schema-billinglastinvoicedto) | non | Dernière facture émise du patient ; null s'il n'en a pas. |
 | `openDraftCount` | integer (int32) | non | Nombre de brouillons de facture en cours pour ce patient. |
-| `patient` | object | non | Patient du groupe. |
+| `patient` | [BillingPatientRefDto](#schema-billingpatientrefdto) | non | Patient du groupe. |
 | `rate` | integer (int32) | non | Tarif commun du patient en centimes d'euro : son tarif, sinon le prix de la prestation par défaut. Null s'il n'y en a aucun. Ne tient pas compte d'un montant fixé sur une séance (voir amount et rateSource de chaque séance). |
 | `rateSource` | `session` \| `patient` \| `service` \| `none` | non | session si au moins une séance du groupe a un montant fixé à la main ; sinon l'origine de rate : patient, service ou none (G Q87). |
 | `sessions` | [BillableSessionDto](#schema-billablesessiondto)[] | non | Séances à facturer du patient, de la plus ancienne à la plus récente. |
@@ -4189,7 +4199,7 @@ Coordonnées professionnelles du praticien, vues par l'administration.
 
 | Champ | Type | Requis | Description |
 | --- | --- | --- | --- |
-| `address` | object | non | Adresse du cabinet ; ses champs sont null si non renseignés. |
+| `address` | [AdminAddressDto](#schema-adminaddressdto) | non | Adresse du cabinet ; ses champs sont null si non renseignés. |
 | `phone` | string | non | Téléphone professionnel ; null si non renseigné. |
 | `professionalNumber` | string | non | Numéro professionnel (RPPS, ADELI ou équivalent) ; null si non renseigné. |
 | `remoteOnly` | boolean | non | Vrai si le praticien exerce uniquement à distance. |
@@ -4201,11 +4211,11 @@ Création d'un rendez-vous, ou d'une série si recurrence est présent. Exacteme
 | Champ | Type | Requis | Description |
 | --- | --- | --- | --- |
 | `durationMin` | integer (int32) | oui | Durée en minutes, de 5 à 600. Obligatoire. |
-| `guest` | object | non | Invité : personne qui n'a pas encore de fiche patient (G Q60). Exclusif de patientId ; recopié sur chaque occurrence d'une série. |
+| `guest` | [GuestRequest](#schema-guestrequest) | non | Invité : personne qui n'a pas encore de fiche patient (G Q60). Exclusif de patientId ; recopié sur chaque occurrence d'une série. |
 | `modality` | `in_person` \| `video` \| `phone` | oui | Modalité. Obligatoire. |
 | `patientId` | string (uuid) | non | Patient du praticien, non archivé. Obligatoire sauf pour un rendez-vous invité (guest). |
 | `planningNote` | string | non | Note de planification, 2 000 caractères au plus. Facultative. |
-| `recurrence` | object | non | Répétition (G Q55) : une ligne par occurrence, même seriesId, même statut, même note. Absente : un seul rendez-vous. |
+| `recurrence` | [RecurrenceRequest](#schema-recurrencerequest) | non | Répétition (G Q55) : une ligne par occurrence, même seriesId, même statut, même note. Absente : un seul rendez-vous. |
 | `startsAt` | string (date-time) | oui | Début du rendez-vous, UTC ISO 8601. Obligatoire. |
 | `tentative` | boolean | non | true pour « À confirmer » (statut tentative, appliqué à toutes les occurrences). Défaut : false. |
 | `tz` | string | non | Fuseau IANA dans lequel les occurrences d'une série gardent la même heure locale et dans lequel until est lu (INVALID_VALUE si inconnu). Défaut : Europe/Paris. |
@@ -4266,11 +4276,11 @@ Création d'une entrée. Champs minimaux par type : note = body ; event = title 
 | Champ | Type | Requis | Description |
 | --- | --- | --- | --- |
 | `body` | string | non | Texte (obligatoire pour note). Refusé pour une séance (NOT_ALLOWED_ON_CREATE) : le compte rendu se donne à la clôture. |
-| `feeling` | object | non | Détail du ressenti, pour le type feeling uniquement. |
+| `feeling` | [EntryFeelingRequest](#schema-entryfeelingrequest) | non | Détail du ressenti, pour le type feeling uniquement. |
 | `links` | [EntryLinkRequest](#schema-entrylinkrequest)[] | non | Liens à poser avec l'entrée, 20 au plus (OUT_OF_RANGE au-delà), tout ou rien : un lien refusé annule la création. Refusé pour une séance (NOT_ALLOWED_ON_CREATE). |
-| `medication` | object | non | Détail du médicament, pour le type medication uniquement. |
-| `occurred` | object | non | Moment auquel l'entrée a eu lieu. Absent : l'instant de saisie (obligatoire pour une situation). |
-| `session` | object | non | Détail de la séance, pour le type session uniquement. |
+| `medication` | [EntryMedicationRequest](#schema-entrymedicationrequest) | non | Détail du médicament, pour le type medication uniquement. |
+| `occurred` | [EntryOccurredRequest](#schema-entryoccurredrequest) | non | Moment auquel l'entrée a eu lieu. Absent : l'instant de saisie (obligatoire pour une situation). |
+| `session` | [EntrySessionRequest](#schema-entrysessionrequest) | non | Détail de la séance, pour le type session uniquement. |
 | `sessionId` | string (uuid) | non | Séance de rattachement, qui doit être une séance de ce patient (SESSION_INVALID sinon). Absent : la séance courante du patient (SESSION_REQUIRED s'il n'en a aucune). Interdit pour une séance (SESSION_NOT_ALLOWED). |
 | `status` | `draft` \| `final` | non | Statut : draft ou final (défaut final). Autre valeur : INVALID_VALUE. Ignoré pour une séance, toujours finale. |
 | `tags` | string[] | non | Libellés de tags existants du praticien (UNKNOWN_TAG sur tags[i] sinon). Refusé pour une séance (NOT_ALLOWED_ON_CREATE). |
@@ -4407,7 +4417,7 @@ Séance écartée : mêmes champs qu'une séance à facturer, plus son patient. 
 | `durationMin` | integer (int32) | non | Durée retenue à la clôture, en minutes. Null si inconnue. |
 | `modality` | string | non | Modalité : in_person, video, phone ou email. |
 | `occurredOn` | string (date) | non | Jour de la séance (AAAA-MM-JJ), au fuseau Europe/Paris. |
-| `patient` | object | non | Patient de la séance. |
+| `patient` | [BillingPatientRefDto](#schema-billingpatientrefdto) | non | Patient de la séance. |
 | `rateSource` | `session` \| `patient` \| `service` \| `none` | non | Origine du tarif (G Q87) : session, patient, service ou none. |
 | `serviceId` | string (uuid) | non | Prestation retenue : celle choisie pour la séance, sinon la prestation par défaut. Null sans prestation. |
 | `serviceLabel` | string | non | Libellé de la prestation retenue. Null sans prestation. |
@@ -4444,7 +4454,7 @@ Dossier complet d'un praticien pour la vérification : identité, coordonnées, 
 
 | Champ | Type | Requis | Description |
 | --- | --- | --- | --- |
-| `contact` | object | non | Coordonnées professionnelles. |
+| `contact` | [ContactDto](#schema-contactdto) | non | Coordonnées professionnelles. |
 | `createdAt` | string (date-time) | non | Date-heure UTC (ISO 8601) de création du compte. |
 | `decisions` | [DecisionItemDto](#schema-decisionitemdto)[] | non | Historique des décisions sur ce compte, du plus récent au plus ancien. |
 | `displayName` | string | non | Nom d'affichage. |
@@ -4468,7 +4478,7 @@ Brouillons et séance ouverte.
 | Champ | Type | Requis | Description |
 | --- | --- | --- | --- |
 | `count` | integer (int32) | non | Nombre d'entrées en brouillon non archivées. |
-| `openSession` | object | non | Séance non clôturée la plus récente ; null s'il n'y en a pas. |
+| `openSession` | [OpenSessionDto](#schema-opensessiondto) | non | Séance non clôturée la plus récente ; null s'il n'y en a pas. |
 
 ### <a id="schema-emailchangerequest"></a>EmailChangeRequest
 
@@ -4528,15 +4538,15 @@ Entrée clinique complète (version courante, détail selon le type, tags). Une 
 | `archivedAt` | string (date-time) | non | Instant d'archivage UTC. Null si l'entrée n'est pas archivée. |
 | `authorType` | `practitioner` | non | Provenance de l'entrée. Lecture seule : vaut toujours practitioner en V1, jamais acceptée en écriture (422 UNKNOWN_FIELD). |
 | `body` | string | non | Texte de la version courante. Null si la version n'en a pas. |
-| `feeling` | object | non | Détail du ressenti. Renseigné pour le type feeling, null sinon. |
+| `feeling` | [EntryFeelingDto](#schema-entryfeelingdto) | non | Détail du ressenti. Renseigné pour le type feeling, null sinon. |
 | `id` | string (uuid) | non | Identifiant de l'entrée. |
 | `linkCount` | integer (int32) | non | Nombre de liens acceptés portant sur l'entrée. |
 | `links` | [EntryLinkDto](#schema-entrylinkdto)[] | non | Liens posés à la création, dans leur sens réel. Renseigné uniquement dans la réponse 201 de POST /api/patients/{id}/entries (liste vide si aucun lien demandé) ; null partout ailleurs (utiliser GET /api/entries/{id}/links). |
-| `medication` | object | non | Détail du médicament. Renseigné pour le type medication, null sinon. |
-| `occurred` | object | non | Moment auquel l'entrée a eu lieu, avec sa précision. |
+| `medication` | [EntryMedicationDto](#schema-entrymedicationdto) | non | Détail du médicament. Renseigné pour le type medication, null sinon. |
+| `occurred` | [EntryOccurredDto](#schema-entryoccurreddto) | non | Moment auquel l'entrée a eu lieu, avec sa précision. |
 | `patientId` | string (uuid) | non | Identifiant du patient du dossier. |
 | `recordedAt` | string (date-time) | non | Instant d'enregistrement de l'entrée, UTC ISO 8601. |
-| `session` | object | non | Détail de la séance. Renseigné pour le type session, null sinon. |
+| `session` | [EntrySessionDto](#schema-entrysessiondto) | non | Détail de la séance. Renseigné pour le type session, null sinon. |
 | `sessionId` | string (uuid) | non | Identifiant de la séance à laquelle l'entrée appartient. Null pour une séance (une séance n'est rattachée à aucune séance). |
 | `status` | `draft` \| `final` | non | Statut : draft = brouillon ; final = définitive. L'archivage n'est pas un statut, il est porté par archivedAt. |
 | `tags` | string[] | non | Libellés des tags actifs de l'entrée, triés sans tenir compte de la casse. Liste vide s'il n'y en a pas. |
@@ -4699,11 +4709,11 @@ Page de résultats d'une recherche : entrées, facettes et requête interprété
 | --- | --- | --- | --- |
 | `approximateCount` | integer (int32) | non | Nombre de résultats approchés dans items (page 1 seulement, et seulement s'il y a moins de 3 résultats exacts, avec un texte sans exclusion -mot ; 0 sinon). |
 | `exactCount` | integer (int32) | non | Nombre de résultats exacts dans items. |
-| `facets` | object | non | Facettes calculées sur les résultats exacts. |
+| `facets` | [EntrySearchFacetsDto](#schema-entrysearchfacetsdto) | non | Facettes calculées sur les résultats exacts. |
 | `items` | [EntrySearchItemDto](#schema-entrysearchitemdto)[] | non | Résultats de la page : exacts d'abord (par pertinence, puis date décroissante), puis approchés (par similarité). Sans texte : par date décroissante. |
 | `page` | integer (int32) | non | Numéro de la page renvoyée, à partir de 1. |
 | `pageSize` | integer (int32) | non | Taille de page, fixe : 20. |
-| `query` | object | non | Requête telle que le serveur l'a interprétée. |
+| `query` | [EntrySearchQueryDto](#schema-entrysearchquerydto) | non | Requête telle que le serveur l'a interprétée. |
 | `tookMs` | integer (int64) | non | Durée de traitement côté serveur, en millisecondes. |
 | `total` | integer (int64) | non | Nombre total de résultats exacts sur toutes les pages, hors résultats approchés. |
 
@@ -4790,7 +4800,7 @@ Réponse 202 : export asynchrone mis en file.
 | Champ | Type | Requis | Description |
 | --- | --- | --- | --- |
 | `jobId` | string (uuid) | non | Identifiant du job d'export. |
-| `statusUrl` | string | non | URL relative de suivi (GET), qui porte un jeton token valable sans session. À interroger jusqu'à ce que status vaille done ou failed. |
+| `statusUrl` | string | non | URL relative de suivi (GET). Pour un compte refusé ou suspendu, identifié par ses identifiants, elle porte un jeton token valable sans session ; pour un compte connecté elle n'en porte pas, le suivi passe par la session. À interroger jusqu'à ce que status vaille done ou failed. |
 
 ### <a id="schema-exportstatusdto"></a>ExportStatusDto
 
@@ -4798,13 +4808,13 @@ Statut d'un export de compte.
 
 | Champ | Type | Requis | Description |
 | --- | --- | --- | --- |
-| `downloadUrl` | string | non | URL relative signée du fichier zip (GET /api/me/export/{jobId}/file avec exp et sig). Renseignée seulement quand le job est terminé et le lien non expiré, null sinon. |
+| `downloadUrl` | string | non | URL relative signée du fichier zip (GET /api/me/export/{jobId}/file avec exp et sig), valable une heure : relire le statut pour en obtenir une nouvelle. Renseignée seulement quand le job est terminé et le fichier encore conservé, null sinon. |
 | `error` | string | non | Message d'erreur, renseigné seulement quand status vaut failed. |
-| `expiresAt` | string (date-time) | non | Échéance du lien de téléchargement, 7 jours après la fin. Null tant que le job n'est pas terminé. |
+| `expiresAt` | string (date-time) | non | Échéance du fichier, 7 jours après la fin : au-delà il n'est plus téléchargeable. Null tant que le job n'est pas terminé. |
 | `finishedAt` | string (date-time) | non | Instant de fin du job, UTC ISO 8601. Null tant qu'il n'est pas fini. |
 | `jobId` | string (uuid) | non | Identifiant du job d'export. |
 | `requestedAt` | string (date-time) | non | Instant de la demande, UTC ISO 8601. |
-| `status` | `queued` \| `running` \| `done` \| `failed` | non | État du job : queued = en attente ; running = en cours de génération ; done = terminé, fichier téléchargeable tant que le lien n'a pas expiré ; failed = échec (voir error). |
+| `status` | `queued` \| `running` \| `done` \| `failed` | non | État du job : queued = en attente ; running = en cours de génération ; done = terminé, fichier téléchargeable jusqu'à expiresAt ; failed = échec (voir error). |
 
 ### <a id="schema-facetcount"></a>FacetCount
 
@@ -4901,8 +4911,8 @@ Ce qui entoure un créneau avant de le créer ou d'y déplacer un rendez-vous : 
 | Champ | Type | Requis | Description |
 | --- | --- | --- | --- |
 | `conflicts` | [ConflictDto](#schema-conflictdto)[] | non | Rendez-vous actifs (planned, tentative) qui chevauchent le créneau, triés par début. Vide si le créneau est libre. |
-| `next` | object | non | Premier rendez-vous actif commençant au plus tôt à la fin du créneau, le même jour calendaire (fuseau tz). Null s'il n'y en a pas. |
-| `previous` | object | non | Dernier rendez-vous actif terminé au plus tard au début du créneau, le même jour calendaire (fuseau tz). Null s'il n'y en a pas. |
+| `next` | [AppointmentDto](#schema-appointmentdto) | non | Premier rendez-vous actif commençant au plus tôt à la fin du créneau, le même jour calendaire (fuseau tz). Null s'il n'y en a pas. |
+| `previous` | [AppointmentDto](#schema-appointmentdto) | non | Dernier rendez-vous actif terminé au plus tard au début du créneau, le même jour calendaire (fuseau tz). Null s'il n'y en a pas. |
 
 ### <a id="schema-graphdto"></a>GraphDto
 
@@ -5006,7 +5016,7 @@ Brouillon créé pour un patient. Total en centimes d'euro entiers.
 | Champ | Type | Requis | Description |
 | --- | --- | --- | --- |
 | `id` | string (uuid) | non | Identifiant du brouillon. |
-| `patient` | object | non | Patient du brouillon. |
+| `patient` | [BillingPatientRefDto](#schema-billingpatientrefdto) | non | Patient du brouillon. |
 | `total` | integer (int64) | non | Total du brouillon en centimes. |
 
 ### <a id="schema-invoicecreditnoterefdto"></a>InvoiceCreditNoteRefDto
@@ -5027,7 +5037,7 @@ Facture ou avoir, avec ses lignes, son émetteur, son destinataire et son histor
 | Champ | Type | Requis | Description |
 | --- | --- | --- | --- |
 | `balanceDue` | integer (int64) | non | Reste dû en centimes, jamais négatif ; 0 pour un avoir. |
-| `cancels` | object | non | Pour un avoir : la facture annulée. Null sinon. |
+| `cancels` | [InvoiceRefDto](#schema-invoicerefdto) | non | Pour un avoir : la facture annulée. Null sinon. |
 | `cancelsNumber` | string | non | Pour un avoir : numéro de la facture annulée. Null sinon. |
 | `creditNoteNumber` | string | non | Numéro du dernier avoir émis sur cette facture. Null sans avoir. |
 | `creditNotes` | [InvoiceCreditNoteRefDto](#schema-invoicecreditnoterefdto)[] | non | Avoirs émis sur cette facture, par date d'émission puis numéro. |
@@ -5038,7 +5048,7 @@ Facture ou avoir, avec ses lignes, son émetteur, son destinataire et son histor
 | `history` | [InvoiceHistoryDto](#schema-invoicehistorydto)[] | non | Historique, du plus ancien au plus récent. |
 | `id` | string (uuid) | non | Identifiant de la facture. |
 | `issueDate` | string (date) | non | Date d'émission (AAAA-MM-JJ) ; pour un brouillon, la date d'émission prévue. |
-| `issuer` | object | non | Émetteur. |
+| `issuer` | [InvoiceIssuerDto](#schema-invoiceissuerdto) | non | Émetteur. |
 | `kind` | `invoice` \| `credit_note` | non | Nature : invoice (facture) ou credit_note (avoir). |
 | `lastPaymentMode` | string | non | Mode du dernier paiement non annulé. Null sans paiement. |
 | `lines` | [InvoiceLineDto](#schema-invoicelinedto)[] | non | Lignes, par position. |
@@ -5047,14 +5057,14 @@ Facture ou avoir, avec ses lignes, son émetteur, son destinataire et son histor
 | `overdue` | boolean | non | En retard : facture émise, échéance passée (au jour de Europe/Paris), reste dû positif. |
 | `overdueDays` | integer (int32) | non | Jours de retard. Null sans retard. |
 | `paid` | integer (int64) | non | Total payé en centimes, paiements annulés exclus ; pour un avoir, total remboursé. |
-| `patient` | object | non | Patient de la facture. |
+| `patient` | [BillingPatientRefDto](#schema-billingpatientrefdto) | non | Patient de la facture. |
 | `payments` | [BillingPaymentDto](#schema-billingpaymentdto)[] | non | Paiements (M15-10) ; vide tant qu'il n'y en a pas. |
 | `reasonCode` | `session_cancelled` \| `wrong_amount` \| `wrong_recipient` \| `other` | non | Pour un avoir : motif, session_cancelled, wrong_amount, wrong_recipient ou other. Null pour une facture. |
 | `reasonText` | string | non | Pour un avoir : texte du motif. Null sans texte et pour une facture. |
-| `recipient` | object | non | Destinataire. |
+| `recipient` | [InvoiceRecipientDto](#schema-invoicerecipientdto) | non | Destinataire. |
 | `refundDue` | integer (int64) | non | Pour un avoir : montant encore à rembourser en centimes, positif : ce que l'avoir dépassait du reste dû de la facture à son émission, remboursements non annulés déduits. 0 pour une facture. |
 | `status` | `draft` \| `due` \| `partial` \| `paid` \| `void` \| `issued` | non | Statut calculé : draft, due, partial, paid, void ; issued pour un avoir. |
-| `subject` | object | non | Ce que la facture couvre. |
+| `subject` | [InvoiceSubjectDto](#schema-invoicesubjectdto) | non | Ce que la facture couvre. |
 | `subtotal` | integer (int64) | non | Sous-total (somme des lignes) en centimes ; négatif pour un avoir. |
 | `total` | integer (int64) | non | Total en centimes ; négatif pour un avoir (il retire ce montant de la facture annulée). |
 | `updatedAt` | string (date-time) | non | Dernière modification, ISO 8601 UTC. |
@@ -5185,9 +5195,9 @@ Facture ou avoir dans la liste. Montants en centimes d'euro entiers (6000 = 60,0
 | `number` | string | non | Numéro attribué à l'émission. Null pour un brouillon. |
 | `overdue` | boolean | non | En retard : facture émise dont l'échéance est passée (au jour de Europe/Paris) et dont le reste dû est positif. |
 | `overdueDays` | integer (int32) | non | Jours de retard (aujourd'hui moins l'échéance). Null sans retard. |
-| `patient` | object | non | Patient de la facture. |
+| `patient` | [BillingPatientRefDto](#schema-billingpatientrefdto) | non | Patient de la facture. |
 | `status` | `draft` \| `due` \| `partial` \| `paid` \| `void` \| `issued` | non | Statut calculé : draft (brouillon), due (à payer), partial (en partie payée ou créditée), paid (soldée), void (annulée par un avoir) ; issued pour un avoir. |
-| `subject` | object | non | Ce que la facture couvre. |
+| `subject` | [InvoiceSubjectDto](#schema-invoicesubjectdto) | non | Ce que la facture couvre. |
 | `total` | integer (int64) | non | Total en centimes (sous-total plus TVA). Pour un brouillon, TVA calculée avec les réglages du moment. Négatif pour un avoir. |
 
 ### <a id="schema-issueinvoicerequest"></a>IssueInvoiceRequest
@@ -5196,7 +5206,7 @@ Facture ou avoir dans la liste. Montants en centimes d'euro entiers (6000 = 60,0
 
 | Champ | Type | Requis | Description |
 | --- | --- | --- | --- |
-| `alreadyPaid` | object | non | Facture déjà réglée : un paiement du total est enregistré dans la même transaction que l'émission. Absent ou null : aucun paiement. |
+| `alreadyPaid` | [InvoiceAlreadyPaidRequest](#schema-invoicealreadypaidrequest) | non | Facture déjà réglée : un paiement du total est enregistré dans la même transaction que l'émission. Absent ou null : aucun paiement. |
 | `expectedNumber` | string | oui | Numéro que le praticien a vu (nextNumberPreview du brouillon). S'il n'est plus le suivant de la suite : 409 INVOICE_NUMBER_CHANGED, rien n'est émis. |
 
 ### <a id="schema-item"></a>Item
@@ -5240,7 +5250,7 @@ Ligne du journal d'administration : une décision ou un événement de sécurit�
 
 | Champ | Type | Requis | Description |
 | --- | --- | --- | --- |
-| `actor` | object | non | Administrateur auteur de l'acte ; null si l'événement n'est pas l'acte d'un administrateur (praticien lui-même ou système). |
+| `actor` | [ActorDto](#schema-actordto) | non | Administrateur auteur de l'acte ; null si l'événement n'est pas l'acte d'un administrateur (praticien lui-même ou système). |
 | `actorType` | `admin` \| `practitioner` \| `system` | non | Nature de l'auteur : admin (un administrateur a agi), practitioner (le compte concerné lui-même) ou system (ni l'un ni l'autre). |
 | `at` | string (date-time) | non | Date-heure UTC (ISO 8601) de l'événement. |
 | `details` | object | non | Détails structurés de l'événement (clés et valeurs JSON variables selon kind, par exemple reason, previousStatus, newStatus, decisionId, appealId) ; objet vide s'il n'y en a pas. |
@@ -5339,7 +5349,7 @@ Sécurité du compte : sessions actives et dernière connexion.
 
 | Champ | Type | Requis | Description |
 | --- | --- | --- | --- |
-| `lastLogin` | object | non | Connexion précédente : la dernière connexion réussie (POST /api/auth/login) antérieure à l'ouverture de la session courante, sans compter celle-ci. null à la toute première connexion du compte (une session ouverte par confirmation d'e-mail n'est pas une connexion et lit la dernière connexion antérieure) ou pour une session ouverte avant cette fonction. |
+| `lastLogin` | [LastLoginResponse](#schema-lastloginresponse) | non | Connexion précédente : la dernière connexion réussie (POST /api/auth/login) antérieure à l'ouverture de la session courante, sans compter celle-ci. null à la toute première connexion du compte (une session ouverte par confirmation d'e-mail n'est pas une connexion et lit la dernière connexion antérieure) ou pour une session ouverte avant cette fonction. |
 | `sessions` | [ActiveSessionResponse](#schema-activesessionresponse)[] | non | Sessions non expirées du praticien (les siennes uniquement), la plus récemment utilisée d'abord. Contient toujours la session courante. |
 
 ### <a id="schema-mergeemotionrequest"></a>MergeEmotionRequest
@@ -5414,16 +5424,16 @@ Synthèse clinique d'un patient pour une fenêtre (30d, 90d ou 12m) : faits clé
 | --- | --- | --- | --- |
 | `activeSituations` | [ActiveSituationDto](#schema-activesituationdto)[] | non | Situations en cours (sans fin connue), triées par nombre de liens décroissant ; liste vide s'il n'y en a pas. |
 | `computedAt` | string (date-time) | non | Date-heure du calcul de la projection, UTC ISO 8601 (jamais d'un jour UTC antérieur à aujourd'hui). |
-| `drafts` | object | non | Brouillons en attente et séance ouverte. |
-| `emotions` | object | non | Émotions dominantes de la fenêtre. |
-| `facts` | object | non | Faits clés du dossier, indépendants de la fenêtre. |
-| `feelings` | object | non | Ressentis réels de la fenêtre : un point par ressenti, une série par émotion. |
-| `narrative` | object | non | Résumé « En bref » rédigé par règles (sans IA), dans la langue d'Accept-Language. Quand Accept-Language demande l'arabe (ar), ce texte est rendu en français (G Q102) ; le passage à l'arabe est proposé pour un second temps. |
+| `drafts` | [DraftsDto](#schema-draftsdto) | non | Brouillons en attente et séance ouverte. |
+| `emotions` | [EmotionsDto](#schema-emotionsdto) | non | Émotions dominantes de la fenêtre. |
+| `facts` | [OverviewFactsDto](#schema-overviewfactsdto) | non | Faits clés du dossier, indépendants de la fenêtre. |
+| `feelings` | [FeelingsDto](#schema-feelingsdto) | non | Ressentis réels de la fenêtre : un point par ressenti, une série par émotion. |
+| `narrative` | [NarrativeDto](#schema-narrativedto) | non | Résumé « En bref » rédigé par règles (sans IA), dans la langue d'Accept-Language. Quand Accept-Language demande l'arabe (ar), ce texte est rendu en français (G Q102) ; le passage à l'arabe est proposé pour un second temps. |
 | `recentActivity` | [RecentActivityItemDto](#schema-recentactivityitemdto)[] | non | 10 dernières entrées non archivées saisies ou corrigées, de la plus récente à la plus ancienne, lues en direct (hors projection) ; entrées privées incluses. |
 | `recentSessions` | [RecentSessionDto](#schema-recentsessiondto)[] | non | 5 dernières séances non archivées, de la plus récente à la plus ancienne ; la plus récente porte son compte rendu entier. |
-| `sinceLastSession` | object | non | Entrées saisies depuis la dernière séance clôturée. |
+| `sinceLastSession` | [SinceLastSessionDto](#schema-sincelastsessiondto) | non | Entrées saisies depuis la dernière séance clôturée. |
 | `sourceRev` | integer (int64) | non | Révision du dossier (patient.clinical_rev) au moment du calcul : compteur croissant, utile pour détecter un changement. |
-| `trend` | object | non | Courbe d'intensité et repères de la fenêtre. |
+| `trend` | [TrendDto](#schema-trenddto) | non | Courbe d'intensité et repères de la fenêtre. |
 | `window` | `30d` \| `90d` \| `12m` | non | Fenêtre appliquée à trend, emotions et feelings. |
 
 ### <a id="schema-overviewfactsdto"></a>OverviewFactsDto
@@ -5483,11 +5493,11 @@ Correction partielle d'une entrée : un champ absent est inchangé ; occurred et
 | Champ | Type | Requis | Description |
 | --- | --- | --- | --- |
 | `body` | string | non | Nouveau texte. Une note ne peut pas perdre son texte (REQUIRED). |
-| `feeling` | object | non | Détail du ressenti à fusionner (entrée de type feeling). |
-| `medication` | object | non | Détail du médicament à fusionner (entrée de type medication). |
-| `occurred` | object | non | Nouveau moment de l'entrée, remplacé en entier. |
+| `feeling` | [EntryFeelingRequest](#schema-entryfeelingrequest) | non | Détail du ressenti à fusionner (entrée de type feeling). |
+| `medication` | [EntryMedicationRequest](#schema-entrymedicationrequest) | non | Détail du médicament à fusionner (entrée de type medication). |
+| `occurred` | [EntryOccurredRequest](#schema-entryoccurredrequest) | non | Nouveau moment de l'entrée, remplacé en entier. |
 | `reason` | string | non | Motif de la correction, conservé sur la nouvelle version. Sans effet quand la modification est faite en place pendant la fenêtre de grâce. |
-| `session` | object | non | Détail de la séance à fusionner (entrée de type session). |
+| `session` | [EntrySessionRequest](#schema-entrysessionrequest) | non | Détail de la séance à fusionner (entrée de type session). |
 | `status` | `draft` \| `final` | non | Nouveau statut : draft ou final. Autre valeur : INVALID_VALUE. |
 | `tags` | string[] | non | Nouveaux libellés de tags, remplaçant la liste actuelle (UNKNOWN_TAG sur tags[i] si un libellé n'existe pas). Un changement de tags seul ne crée jamais de version. |
 | `title` | string | non | Nouveau titre. Un event ou une situation ne peut pas perdre son titre (REQUIRED). |
@@ -5512,7 +5522,7 @@ Rendez-vous actifs d'un patient à partir d'un instant, et les valeurs à prére
 | Champ | Type | Requis | Description |
 | --- | --- | --- | --- |
 | `appointments` | [AppointmentDto](#schema-appointmentdto)[] | non | Rendez-vous actifs (planned, tentative) du praticien courant pour ce patient, non terminés à l'instant from, triés par début. |
-| `defaults` | object | non | Défauts de création d'un rendez-vous pour ce patient. |
+| `defaults` | [AppointmentDefaultsDto](#schema-appointmentdefaultsdto) | non | Défauts de création d'un rendez-vous pour ce patient. |
 
 ### <a id="schema-patientbillingdto"></a>PatientBillingDto
 
@@ -5524,10 +5534,10 @@ Où en est la facturation d'un patient. Montants en centimes d'euro entiers ; re
 | `billableCount` | integer (int32) | non | Nombre de ses séances à facturer. |
 | `dueInvoiceCount` | integer (int32) | non | Nombre de ses factures émises avec un reste dû. |
 | `nextDueOn` | string (date) | non | Échéance la plus proche d'une facture avec un reste dû (la plus ancienne, donc une échéance passée si une facture est en retard). Null sans reste dû. |
-| `patient` | object | non | Le patient. |
+| `patient` | [BillingPatientRefDto](#schema-billingpatientrefdto) | non | Le patient. |
 | `rate` | integer (int32) | non | Tarif commun en centimes : son tarif, sinon le prix de la prestation par défaut. Null si rateSource vaut none. |
 | `rateSource` | `patient` \| `service` \| `none` | non | Origine du tarif : patient, service ou none (session n'apparaît pas ici : aucun montant fixé sur une séance n'entre dans le tarif commun). |
-| `recipient` | object | non | Destinataire par défaut d'une nouvelle facture. |
+| `recipient` | [PatientBillingRecipientDto](#schema-patientbillingrecipientdto) | non | Destinataire par défaut d'une nouvelle facture. |
 
 ### <a id="schema-patientbillingrecipientdto"></a>PatientBillingRecipientDto
 
@@ -5609,7 +5619,7 @@ Paiement ou remboursement du journal, avec son patient et partial. Montant en ce
 | `mode` | string | non | Mode : cash, cheque, transfer, card ou other. |
 | `note` | string | non | Note. Null sans note. |
 | `partial` | boolean | non | true : paiement qui ne solde pas la facture (montant inférieur à ce qui restait dû juste avant lui : total moins avoirs moins les paiements non annulés reçus avant lui). Toujours false pour un remboursement. |
-| `patient` | object | non | Patient de la facture. |
+| `patient` | [BillingPatientRefDto](#schema-billingpatientrefdto) | non | Patient de la facture. |
 | `receivedOn` | string (date) | non | Date de réception (AAAA-MM-JJ). |
 | `reference` | string | non | Référence (numéro de chèque…). Null sans référence. |
 
@@ -5630,7 +5640,7 @@ Une page du journal : date de réception décroissante, puis identifiant décroi
 | --- | --- | --- | --- |
 | `items` | [PaymentJournalItemDto](#schema-paymentjournalitemdto)[] | non | Paiements et remboursements de la page, annulés compris. |
 | `nextCursor` | string | non | Curseur opaque de la page suivante (paramètre cursor). Null sur la dernière page. |
-| `totals` | object | non | Totaux de toute la période. |
+| `totals` | [PaymentTotalsDto](#schema-paymenttotalsdto) | non | Totaux de toute la période. |
 
 ### <a id="schema-paymenttotalsdto"></a>PaymentTotalsDto
 
@@ -5677,7 +5687,7 @@ Corps de toute réponse d'erreur (application/problem+json, RFC 9457). Les champ
 
 | Champ | Type | Requis | Description |
 | --- | --- | --- | --- |
-| `allowedLinkTypes` | [ProblemDetail_allowedLinkTypes_inner](#schema-problemdetail_allowedlinktypes_inner)[] | non | Types de lien autorisés pour ce couple d'entrées ; présent quand le code de champ est LINK_TYPE_NOT_ALLOWED. Objets {code, label} sur les routes de liens (POST /api/entries/{id}/links, PATCH /api/links/{id}) ; simples codes (chaînes) dans le 422 de POST /api/patients/{id}/entries. |
+| `allowedLinkTypes` | object[] | non | Types de lien autorisés pour ce couple d'entrées ; présent quand le code de champ est LINK_TYPE_NOT_ALLOWED. Objets {code, label} sur les routes de liens (POST /api/entries/{id}/links, PATCH /api/links/{id}) ; simples codes (chaînes) dans le 422 de POST /api/patients/{id}/entries. |
 | `code` | string | oui | Code d'erreur stable, en MAJUSCULES_SOULIGNÉES, indépendant de la langue : c'est lui que le client teste. Codes transverses dans la description générale, codes métier sur chaque opération. |
 | `detail` | string | oui | Explication lisible destinée à l'utilisateur ; générique pour les erreurs 5xx (jamais de message interne). |
 | `errors` | [FieldProblem](#schema-fieldproblem)[] | non | Erreurs par champ ; présentes sur les 422 (VALIDATION_FAILED ou code métier de champ comme SESSION_REQUIRED), sur les 400 de paramètre (BAD_REQUEST, INVALID_PARAMETERS, SEARCH_BAD_REQUEST, OVERVIEW_BAD_REQUEST) et sur le 409 ENTRY_ARCHIVED des liens ; absentes sinon. |
@@ -5692,28 +5702,13 @@ Corps de toute réponse d'erreur (application/problem+json, RFC 9457). Les champ
 | `type` | string (uri) | oui | Type de problème (RFC 9457) ; toujours about:blank dans PsyMate. |
 | `usedByPublishedProfiles` | integer (int32) | non | Nombre de fiches publiées qui utilisent encore l'entrée de vocabulaire ; présent sur 409 VOCABULARY_IN_USE. |
 
-### <a id="schema-problemdetail_allowedlinktypes_inner"></a>ProblemDetail_allowedLinkTypes_inner
-
-Un type de lien autorisé : objet {code, label} sur les routes de liens, simple code (chaîne) sur la création d'entrée.
-
-Type : object
-
-### <a id="schema-problemdetail_allowedlinktypes_inner_oneof"></a>ProblemDetail_allowedLinkTypes_inner_oneOf
-
-Type de lien avec son libellé.
-
-| Champ | Type | Requis | Description |
-| --- | --- | --- | --- |
-| `code` | string | non | Code du type de lien. |
-| `label` | string | non | Libellé du type de lien. |
-
 ### <a id="schema-professionalinfodto"></a>ProfessionalInfoDto
 
 Informations professionnelles du praticien, telles qu'enregistrées.
 
 | Champ | Type | Requis | Description |
 | --- | --- | --- | --- |
-| `address` | object | non | Adresse du cabinet ; ses champs valent null si absents. |
+| `address` | [AddressDto](#schema-addressdto) | non | Adresse du cabinet ; ses champs valent null si absents. |
 | `phone` | string | non | Téléphone, tel que saisi ; null si non renseigné. |
 | `professionalNumber` | string | non | Numéro professionnel (ADELI, RPPS ou autre) ; null si non renseigné. |
 | `remoteOnly` | boolean | non | true si le praticien exerce uniquement à distance (visio) : l'adresse n'est pas exigée. |
@@ -5724,7 +5719,7 @@ Mise à jour partielle des informations professionnelles : un champ absent ou nu
 
 | Champ | Type | Requis | Description |
 | --- | --- | --- | --- |
-| `address` | object | non | Adresse du cabinet, champ par champ (200 caractères au maximum chacun). Absente : adresse inchangée. |
+| `address` | [AddressDto](#schema-addressdto) | non | Adresse du cabinet, champ par champ (200 caractères au maximum chacun). Absente : adresse inchangée. |
 | `phone` | string | non | Téléphone : 6 à 30 caractères parmi chiffres, + espace ( ) . et tiret. Vide : effacé. |
 | `professionalNumber` | string | non | Numéro professionnel : 4 à 20 caractères parmi lettres, chiffres, espace et tiret. Vide : effacé. |
 | `remoteOnly` | boolean | non | true pour exercer uniquement à distance. Absent ou null : inchangé. |
@@ -5975,8 +5970,8 @@ Inscription ouverte d'un praticien (sans code d'invitation). L'adresse e-mail se
 
 | Champ | Type | Requis | Description |
 | --- | --- | --- | --- |
-| `address` | object | non | Adresse du cabinet ; obligatoire sauf si remoteOnly vaut true (422 ADDRESS_REQUIRED sinon). |
-| `consents` | object | oui | Consentements CGU et confidentialité, tous deux à true. |
+| `address` | [Address](#schema-address) | non | Adresse du cabinet ; obligatoire sauf si remoteOnly vaut true (422 ADDRESS_REQUIRED sinon). |
+| `consents` | [Consents](#schema-consents) | oui | Consentements CGU et confidentialité, tous deux à true. |
 | `email` | string (email) | oui | Adresse e-mail du compte (254 caractères au maximum). |
 | `firstName` | string | oui | Prénom (100 caractères au maximum). |
 | `lastName` | string | oui | Nom de famille (100 caractères au maximum). |
@@ -6024,7 +6019,7 @@ Page de résultats de la recherche dans l'annuaire public.
 
 | Champ | Type | Requis | Description |
 | --- | --- | --- | --- |
-| `facets` | object | non | Facettes du lot filtré, toutes pages confondues. |
+| `facets` | [Facets](#schema-facets) | non | Facettes du lot filtré, toutes pages confondues. |
 | `items` | [Card](#schema-card)[] | non | Fiches de la page, au plus 20, dans l'ordre du tri demandé. |
 | `page` | integer (int32) | non | Numéro de la page rendue, à partir de 1. |
 | `pageSize` | integer (int32) | non | Taille de page, toujours 20. |
@@ -6196,11 +6191,11 @@ Entrée allégée de la chronologie : de quoi dessiner une ligne sans charger l'
 | Champ | Type | Requis | Description |
 | --- | --- | --- | --- |
 | `authorType` | `practitioner` | non | Provenance de l'entrée. Lecture seule : vaut toujours practitioner en V1. |
-| `emotion` | object | non | Émotion du ressenti. Renseignée pour le type feeling, null sinon. |
+| `emotion` | [TimelineEmotionDto](#schema-timelineemotiondto) | non | Émotion du ressenti. Renseignée pour le type feeling, null sinon. |
 | `id` | string (uuid) | non | Identifiant de l'entrée. |
 | `intensity` | integer (int32) | non | Intensité du ressenti, de 0 à 10. Null pour les autres types. |
 | `linkCount` | integer (int32) | non | Nombre de liens acceptés portant sur l'entrée. |
-| `occurred` | object | non | Moment auquel l'entrée a eu lieu, avec sa précision. |
+| `occurred` | [EntryOccurredDto](#schema-entryoccurreddto) | non | Moment auquel l'entrée a eu lieu, avec sa précision. |
 | `ongoing` | boolean | non | Vrai pour une situation sans fin (occurred.to nul), toujours en cours. Faux pour tout autre élément. |
 | `recordedAt` | string (date-time) | non | Instant d'enregistrement de l'entrée, UTC ISO 8601. |
 | `sessionId` | string (uuid) | non | Identifiant de la séance de l'entrée. Null pour une séance (une séance n'est rattachée à aucune séance). |
@@ -6216,7 +6211,7 @@ Page de chronologie, triée par début d'occurrence décroissant (puis identifia
 
 | Champ | Type | Requis | Description |
 | --- | --- | --- | --- |
-| `facets` | object | non | Facettes de toute la fenêtre filtrée. |
+| `facets` | [TimelineFacetsDto](#schema-timelinefacetsdto) | non | Facettes de toute la fenêtre filtrée. |
 | `items` | [TimelineItemDto](#schema-timelineitemdto)[] | non | Entrées de la page, de la plus récente à la plus ancienne. |
 | `nextCursor` | string | non | Curseur opaque à renvoyer tel quel dans le paramètre cursor pour obtenir la page suivante. Null sur la dernière page. |
 | `ongoingSituations` | [TimelineItemDto](#schema-timelineitemdto)[] | non | Situations non archivées dont la plage chevauche la fenêtre, y compris celles commencées avant from et toujours en cours. Seuls les filtres de fenêtre, de brouillon et de visibilité s'appliquent (pas types, emotions ni tags) ; indépendantes de la pagination. |
@@ -6319,9 +6314,9 @@ Modification partielle : un champ absent reste inchangé ; planningNote à null 
 | Champ | Type | Requis | Description |
 | --- | --- | --- | --- |
 | `durationMin` | integer (int32) | non | Nouvelle durée en minutes, de 5 à 600 ; le début est conservé. |
-| `guest` | object | non | Correction de l'identité de l'invité (G Q60) : lastName obligatoire et remplacé ; firstName et phone absents ou null restent inchangés, une chaîne vide les efface. 422 INVALID_VALUE si le rendez-vous vise un patient ou si l'invité est purgé. |
+| `guest` | [GuestRequest](#schema-guestrequest) | non | Correction de l'identité de l'invité (G Q60) : lastName obligatoire et remplacé ; firstName et phone absents ou null restent inchangés, une chaîne vide les efface. 422 INVALID_VALUE si le rendez-vous vise un patient ou si l'invité est purgé. |
 | `modality` | `in_person` \| `video` \| `phone` | non | Nouvelle modalité. |
-| `planningNote` | string | non | Nouvelle note de planification (2 000 caractères au plus) ; null l'efface. |
+| `planningNote` | string,null | non | Nouvelle note de planification (2 000 caractères au plus) ; null l'efface. |
 | `startsAt` | string (date-time) | non | Nouveau début, UTC ISO 8601 ; la durée est conservée si elle n'est pas fournie. |
 
 ### <a id="schema-updatebillablesessionrequest"></a>UpdateBillableSessionRequest
@@ -6330,8 +6325,8 @@ Tarif ou prestation de cette séance seulement. Un champ absent reste inchangé 
 
 | Champ | Type | Requis | Description |
 | --- | --- | --- | --- |
-| `amount` | integer (int32) | non | Montant fixé sur la séance, en centimes d'euro, entier strictement positif ; null rend le tarif calculé (tarif du patient, sinon prix de la prestation). |
-| `serviceId` | string (uuid) | non | Prestation de la séance, non archivée, du praticien ; null revient à la prestation par défaut. |
+| `amount` | integer,null (int32) | non | Montant fixé sur la séance, en centimes d'euro, entier strictement positif ; null rend le tarif calculé (tarif du patient, sinon prix de la prestation). |
+| `serviceId` | string,null (uuid) | non | Prestation de la séance, non archivée, du praticien ; null revient à la prestation par défaut. |
 
 ### <a id="schema-updatebillingservicerequest"></a>UpdateBillingServiceRequest
 
@@ -6339,7 +6334,7 @@ Modification partielle : un champ absent ou null reste inchangé ; durationMin �
 
 | Champ | Type | Requis | Description |
 | --- | --- | --- | --- |
-| `durationMin` | integer (int32) | non | Nouvelle durée en minutes, de 1 à 600 ; null l'efface. |
+| `durationMin` | integer,null (int32) | non | Nouvelle durée en minutes, de 1 à 600 ; null l'efface. |
 | `isDefault` | boolean | non | true : devient la prestation par défaut. false sur la prestation par défaut est refusé (INVALID_VALUE) : il faut désigner une autre prestation par défaut. |
 | `label` | string | non | Nouveau libellé, non vide, 120 caractères au plus. |
 | `price` | integer (int32) | non | Nouveau prix en centimes d'euro, entier strictement positif. |
@@ -6350,13 +6345,13 @@ Modification partielle d'un brouillon : un champ absent reste inchangé. lines r
 
 | Champ | Type | Requis | Description |
 | --- | --- | --- | --- |
-| `dueOn` | string (date) | non | Date d'échéance (AAAA-MM-JJ), seulement avec l'échéance date, au plus tôt la date d'émission ; null l'efface. |
+| `dueOn` | string,null (date) | non | Date d'échéance (AAAA-MM-JJ), seulement avec l'échéance date, au plus tôt la date d'émission ; null l'efface. |
 | `dueTerm` | `on_receipt` \| `days_15` \| `days_30` \| `date` | non | Échéance : on_receipt, days_15, days_30, ou date (dueOn obligatoire). |
-| `footerNote` | string | non | Mention de bas de page, 500 caractères au plus ; null ou vide l'efface. |
+| `footerNote` | string,null | non | Mention de bas de page, 500 caractères au plus ; null ou vide l'efface. |
 | `issueDate` | string (date) | non | Date d'émission prévue (AAAA-MM-JJ). |
 | `lines` | [InvoiceLineRequest](#schema-invoicelinerequest)[] | non | Toutes les lignes, dans l'ordre (remplacement complet) : 100 lignes libres et 200 lignes de séance au plus. Les lignes sont recréées (leur id change). |
 | `patientId` | string (uuid) | non | Nouveau patient, tant que le brouillon n'a aucune ligne de séance (sinon 422 INVALID_VALUE) ; le destinataire repasse à celui du nouveau patient, sauf si recipient est donné. |
-| `recipient` | object | non | Destinataire ; null revient au destinataire par défaut du patient. |
+| `recipient` | [InvoiceRecipientRequest](#schema-invoicerecipientrequest) | non | Destinataire ; null revient au destinataire par défaut du patient. |
 
 ### <a id="schema-updatepatientprofileitemrequest"></a>UpdatePatientProfileItemRequest
 
@@ -6409,7 +6404,7 @@ Dossier professionnel du praticien : état de la vérification, justificatifs ac
 | `documents` | [DocumentDto](#schema-documentdto)[] | non | Justificatifs actifs du dossier (20 au maximum), retirés exclus. |
 | `missing` | string[] | non | Types de justificatifs obligatoires encore absents (diploma, identity) ; le dossier ne peut être soumis que si la liste est vide. |
 | `profession` | `psychologist` \| `psychiatrist` \| `coach` | non | Profession du praticien : psychologist, psychiatrist ou coach. |
-| `professionalInfo` | object | non | Informations professionnelles enregistrées. |
+| `professionalInfo` | [ProfessionalInfoDto](#schema-professionalinfodto) | non | Informations professionnelles enregistrées. |
 | `recommended` | string[] | non | Types de justificatifs conseillés encore absents (registration pour un psychologue ou un psychiatre, certification pour un coach) ; jamais bloquant. |
 | `status` | `email_pending` \| `docs_pending` \| `under_review` \| `approved` \| `needs_more` \| `rejected` \| `suspended` \| `closed` | non | État du dossier : email_pending = e-mail non confirmé ; docs_pending = justificatifs à déposer ; under_review = dossier soumis, en cours d'examen ; approved = praticien vérifié ; needs_more = pièces complémentaires demandées ; rejected = dossier refusé ; suspended = compte suspendu ; closed = compte clos. Le dossier n'est modifiable qu'en docs_pending et needs_more. |
 | `submittedAt` | string (date-time) | non | Date-heure de la dernière soumission du dossier, en UTC ; null s'il n'a jamais été soumis. |
@@ -6425,19 +6420,3 @@ Instantané de la fiche après une modification par PATCH. La création (version
 | `reason` | string | non | Motif de la modification fourni par le champ reason du PATCH ; null si absent. |
 | `snapshot` | object | non | État de la fiche après la modification : objet JSON avec displayName, firstName, lastName, birthDate (AAAA-MM-JJ ou null), pronoun, phone, email, context et followUp. |
 | `version` | integer (int32) | non | Numéro de la version produite par la modification. |
-
-### <a id="schema-requestaccountexport_202_response"></a>requestAccountExport_202_response
-
-Type : object
-
-### <a id="schema-uploaddocument_request"></a>uploadDocument_request
-
-| Champ | Type | Requis | Description |
-| --- | --- | --- | --- |
-| `file` | string (binary) | non | Fichier du justificatif : PDF, JPEG ou PNG, 10 Mo au maximum. Obligatoire. |
-
-### <a id="schema-uploadphoto_request"></a>uploadPhoto_request
-
-| Champ | Type | Requis | Description |
-| --- | --- | --- | --- |
-| `file` | string (binary) | oui | Image JPEG ou PNG, 5 Mo et 25 millions de pixels au plus. |
