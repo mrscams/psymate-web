@@ -23325,15 +23325,6 @@
         </context-group>
         <note priority="1" from="description">Champ de la fiche patient</note>
       </trans-unit>
-      <trans-unit id="patients.form.fee.placeholder" datatype="html">
-        <source>70 €</source>
-        <target state="translated">70 €</target>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/features/patients/pages/patient-form.page.html</context>
-          <context context-type="linenumber">435</context>
-        </context-group>
-        <note priority="1" from="description">Exemple du champ tarif</note>
-      </trans-unit>
       <trans-unit id="patients.field.prescriber" datatype="html">
         <source>Médecin / prescripteur</source>
         <target state="translated">الطبيب الواصف</target>
@@ -35955,6 +35946,190 @@
           <context context-type="linenumber">35</context>
         </context-group>
         <note priority="1" from="description">Barre de sélection, lot trop grand (proposé)</note>
+      </trans-unit>
+      <trans-unit id="patients.form.rate.unit" datatype="html">
+        <source>€</source>
+        <target state="translated">€</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/patients/pages/patient-form.page.html</context>
+          <context context-type="linenumber">476,479</context>
+        </context-group>
+        <note priority="1" from="description">Unité du tarif de la séance, euro (maquette
+                      facturation/06)</note>
+      </trans-unit>
+      <trans-unit id="patients.form.rate.hintAmount" datatype="html">
+        <source>Vide : le tarif de la prestation par défaut s&apos;applique (<x id="START_TAG_SPAN" ctype="x-span" equiv-text="&lt;span dir=&quot;ltr&quot;&gt;"/><x id="INTERPOLATION" equiv-text="{{
+                      amount
+                    }}"/><x id="CLOSE_TAG_SPAN" ctype="x-span" equiv-text="&lt;/span
+                    &gt;"/>).</source>
+        <target state="translated">Vide : le tarif de la prestation par défaut s&apos;applique (<x id="START_TAG_SPAN" ctype="x-span" equiv-text="&lt;span dir=&quot;ltr&quot;&gt;"/><x id="INTERPOLATION" equiv-text="{{
+                      amount
+                    }}"/><x id="CLOSE_TAG_SPAN" ctype="x-span" equiv-text="&lt;/span
+                    &gt;"/>).</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/patients/pages/patient-form.page.html</context>
+          <context context-type="linenumber">485,489</context>
+        </context-group>
+        <note priority="1" from="description">Aide du tarif de la fiche patient, avec le prix de la prestation par défaut
+                      (maquette facturation/06)</note>
+      </trans-unit>
+      <trans-unit id="patients.form.rate.hint" datatype="html">
+        <source>Vide : le tarif de la prestation par défaut s&apos;applique.</source>
+        <target state="translated">Vide : le tarif de la prestation par défaut s&apos;applique.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/patients/pages/patient-form.page.html</context>
+          <context context-type="linenumber">495,498</context>
+        </context-group>
+        <note priority="1" from="description">Aide du tarif de la fiche patient (fiche 38)</note>
+      </trans-unit>
+      <trans-unit id="patients.form.rate.legacy" datatype="html">
+        <source>Ancienne valeur : <x id="START_TAG_BDI" ctype="x-bdi" equiv-text="&lt;bdi&gt;"/><x id="INTERPOLATION" equiv-text="{{ legacy }}"/><x id="CLOSE_TAG_BDI" ctype="x-bdi" equiv-text="&lt;/bdi&gt;"/></source>
+        <target state="translated">Ancienne valeur : <x id="START_TAG_BDI" ctype="x-bdi" equiv-text="&lt;bdi&gt;"/><x id="INTERPOLATION" equiv-text="{{ legacy }}"/><x id="CLOSE_TAG_BDI" ctype="x-bdi" equiv-text="&lt;/bdi&gt;"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/patients/pages/patient-form.page.html</context>
+          <context context-type="linenumber">505,506</context>
+        </context-group>
+        <note priority="1" from="description">Aide sous le tarif, ancienne valeur en texte libre
+                      (M15-21)</note>
+      </trans-unit>
+      <trans-unit id="patients.form.onCreate.billing" datatype="html">
+        <source> Le tarif de la séance et l&apos;adresse de facturation se renseignent une fois le dossier créé. </source>
+        <target state="translated"> Le tarif de la séance et l&apos;adresse de facturation se renseignent une fois le dossier créé. </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/patients/pages/patient-form.page.html</context>
+          <context context-type="linenumber">540,544</context>
+        </context-group>
+        <note priority="1" from="description">Note sous le suivi à la création : le profil de facturation vit avec un dossier
+                existant (M15-21)</note>
+      </trans-unit>
+      <trans-unit id="patients.billing.title" datatype="html">
+        <source> Facturation </source>
+        <target state="translated"> الفوترة </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/patients/pages/patient-form.page.html</context>
+          <context context-type="linenumber">626,629</context>
+        </context-group>
+        <note priority="1" from="description">Titre de la ligne Facturation de la fiche patient (fiche
+                    38)</note>
+      </trans-unit>
+      <trans-unit id="patients.billing.balance" datatype="html">
+        <source> Reste dû : <x id="START_TAG_SPAN" ctype="x-span" equiv-text="&lt;span dir=&quot;ltr&quot;&gt;"/><x id="INTERPOLATION" equiv-text="{{ amount }}"/><x id="CLOSE_TAG_SPAN" ctype="x-span" equiv-text="&lt;/span&gt;"/></source>
+        <target state="translated"> Reste dû : <x id="START_TAG_SPAN" ctype="x-span" equiv-text="&lt;span dir=&quot;ltr&quot;&gt;"/><x id="INTERPOLATION" equiv-text="{{ amount }}"/><x id="CLOSE_TAG_SPAN" ctype="x-span" equiv-text="&lt;/span&gt;"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/patients/pages/patient-form.page.html</context>
+          <context context-type="linenumber">642,643</context>
+        </context-group>
+        <note priority="1" from="description">Ligne Facturation de la fiche patient, reste dû (fiche
+                        38)</note>
+      </trans-unit>
+      <trans-unit id="patients.billing.nothingDue" datatype="html">
+        <source> Rien à régler </source>
+        <target state="translated"> Rien à régler </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/patients/pages/patient-form.page.html</context>
+          <context context-type="linenumber">651,657</context>
+        </context-group>
+        <note priority="1" from="description">Ligne Facturation de la fiche patient, rien à régler (fiche
+                        38)</note>
+      </trans-unit>
+      <trans-unit id="patients.billing.invoices" datatype="html">
+        <source>Voir les factures</source>
+        <target state="translated">Voir les factures</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/patients/pages/patient-form.page.html</context>
+          <context context-type="linenumber">663,665</context>
+        </context-group>
+        <note priority="1" from="description">Lien de la fiche patient vers ses factures (fiche 38)</note>
+      </trans-unit>
+      <trans-unit id="patients.billing.profileError" datatype="html">
+        <source>Impossible de charger le tarif et l&apos;adresse de facturation</source>
+        <target state="translated">Impossible de charger le tarif et l&apos;adresse de facturation</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/patients/pages/patient-form.page.ts</context>
+          <context context-type="linenumber">240</context>
+        </context-group>
+        <note priority="1" from="description">Erreur de lecture du profil de facturation dans la fiche patient (M15-21)</note>
+      </trans-unit>
+      <trans-unit id="patients.billing.loadError" datatype="html">
+        <source>Impossible de lire la facturation de ce dossier</source>
+        <target state="translated">Impossible de lire la facturation de ce dossier</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/patients/pages/patient-form.page.ts</context>
+          <context context-type="linenumber">241</context>
+        </context-group>
+        <note priority="1" from="description">Erreur de lecture de la facturation dans la fiche patient (M15-21)</note>
+      </trans-unit>
+      <trans-unit id="patients.form.rate.error.positive" datatype="html">
+        <source>Indiquez un montant supérieur à zéro.</source>
+        <target state="translated">Indiquez un montant supérieur à zéro.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/patients/pages/patient-form.page.ts</context>
+          <context context-type="linenumber">501</context>
+        </context-group>
+        <note priority="1" from="description">Erreur sous le tarif nul (M15-21)</note>
+      </trans-unit>
+      <trans-unit id="patients.form.rate.error.format" datatype="html">
+        <source>Indiquez un montant en euros, par exemple 60,00.</source>
+        <target state="translated">Indiquez un montant en euros, par exemple 60,00.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/patients/pages/patient-form.page.ts</context>
+          <context context-type="linenumber">503</context>
+        </context-group>
+        <note priority="1" from="description">Erreur sous le tarif illisible (M15-21)</note>
+      </trans-unit>
+      <trans-unit id="patients.billing.archived" datatype="html">
+        <source>Ce dossier est archivé : le tarif et l&apos;adresse de facturation ne peuvent plus être modifiés.</source>
+        <target state="translated">Ce dossier est archivé : le tarif et l&apos;adresse de facturation ne peuvent plus être modifiés.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/patients/pages/patient-form.page.ts</context>
+          <context context-type="linenumber">808</context>
+        </context-group>
+        <note priority="1" from="description">Refus du profil de facturation, dossier archivé (M15-21)</note>
+      </trans-unit>
+      <trans-unit id="patients.billing.saveError" datatype="html">
+        <source>Le tarif et l&apos;adresse de facturation n&apos;ont pas été enregistrés. Réessayez.</source>
+        <target state="translated">Le tarif et l&apos;adresse de facturation n&apos;ont pas été enregistrés. Réessayez.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/patients/pages/patient-form.page.ts</context>
+          <context context-type="linenumber">810</context>
+        </context-group>
+        <note priority="1" from="description">Échec de l&apos;enregistrement du profil de facturation (M15-21)</note>
+      </trans-unit>
+      <trans-unit id="patients.field.rate" datatype="html">
+        <source>Tarif de la séance</source>
+        <target state="translated">Tarif de la séance</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/patients/ui/patient-labels.ts</context>
+          <context context-type="linenumber">127</context>
+        </context-group>
+        <note priority="1" from="description">Champ de la fiche patient, tarif appliqué aux séances (fiche 38)</note>
+      </trans-unit>
+      <trans-unit id="patients.field.billingAddress" datatype="html">
+        <source>Adresse de facturation</source>
+        <target state="translated">Adresse de facturation</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/patients/ui/patient-labels.ts</context>
+          <context context-type="linenumber">129</context>
+        </context-group>
+        <note priority="1" from="description">Champ de la fiche patient, adresse de facturation (maquette facturation/06)</note>
+      </trans-unit>
+      <trans-unit id="patients.field.thirdPartyName" datatype="html">
+        <source>Destinataire tiers</source>
+        <target state="translated">Destinataire tiers</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/patients/ui/patient-labels.ts</context>
+          <context context-type="linenumber">131</context>
+        </context-group>
+        <note priority="1" from="description">Champ de la fiche patient, tiers à qui adresser la facture (maquette facturation/06)</note>
+      </trans-unit>
+      <trans-unit id="patients.field.thirdPartyAddress" datatype="html">
+        <source>Adresse du destinataire tiers</source>
+        <target state="translated">Adresse du destinataire tiers</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/patients/ui/patient-labels.ts</context>
+          <context context-type="linenumber">133</context>
+        </context-group>
+        <note priority="1" from="description">Champ de la fiche patient, adresse du tiers (maquette facturation/06)</note>
       </trans-unit>
     </body>
   </file>

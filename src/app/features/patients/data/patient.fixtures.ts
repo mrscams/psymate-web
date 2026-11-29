@@ -1,3 +1,4 @@
+import { BillingProfileView, PatientBillingView } from './patient-billing.model';
 import { PatientActivity, PatientVersion, PatientView, PractitionerTag } from './patient.model';
 
 // Données de test de features/patients (fichier à part : un spec n'importe pas un autre spec).
@@ -100,4 +101,20 @@ export function activity(overrides: Partial<PatientActivity> = {}): PatientActiv
     followedSince: '2025-03-01',
     ...overrides,
   };
+}
+
+/** Profil de facturation lu (M15-21) : rien d'enregistré par défaut. */
+export function billingProfile(overrides: Partial<BillingProfileView> = {}): BillingProfileView {
+  return {
+    rate: null,
+    addressLines: null,
+    thirdPartyName: null,
+    thirdPartyAddress: null,
+    ...overrides,
+  };
+}
+
+/** Facturation du patient (GET …/billing) : rien à régler, tarif de la prestation par défaut. */
+export function patientBilling(overrides: Partial<PatientBillingView> = {}): PatientBillingView {
+  return { balanceDue: 0, dueInvoiceCount: 0, rate: 6000, rateSource: 'service', ...overrides };
 }

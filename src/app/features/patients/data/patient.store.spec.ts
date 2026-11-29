@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 
 import { PatientApi } from './patient.api';
-import { patient, VERSIONS } from './patient.fixtures';
+import { billingProfile, patient, patientBilling, VERSIONS } from './patient.fixtures';
 import { PatientChanges } from './patient.model';
 import { PatientStore } from './patient.store';
 
@@ -192,5 +192,91 @@ describe('PatientStore', () => {
     void store.load('p-omar');
     expect(store.current()).toBeNull();
     expect(store.history()).toEqual([]);
+  });
+
+  // M15-21 : profil de facturation et facturation du patient, deux blocs indépendants de la fiche.
+  describe('facturation (M15-21)', () => {
+    const base = (overrides: Partial<PatientApi> = {}): Partial<PatientApi> => ({
+      get: vi.fn().mockResolvedValue(patient()),
+      versions: vi.fn().mockResolvedValue([]),
+      sessionCount: vi.fn().mockResolvedValue(0),
+      billingProfile: vi.fn().mockResolvedValue(billingProfile({ rate: 6000 })),
+      billing: vi.fn().mockResolvedValue(patientBilling({ balanceDue: 6000 })),
+      ...overrides,
+    });
+
+    it('load : profil et facturation demandés avec la fiche, sans la retarder', async () => {
+      const api = base({ billingProfile: vi.fn(() => new Promise<never>(() => undefined)) });
+      const store = setup(api);
+      await store.load('p-marie');
+      expect(store.patient().status).toBe('loaded');
+      expect(api.billingProfile).toHaveBeenCalledWith('p-marie');
+      expect(store.billingProfile().status).toBe('loading');
+      expect(api.billing).toHaveBeenCalledWith('p-marie');
+      await vi.waitFor(() => expect(store.billing().data?.balanceDue).toBe(6000));
+
+      TestBed.resetTestingModule();
+      const ok = setup(base());
+      await ok.load('p-marie');
+      await vi.waitFor(() => expect(ok.billingProfile().data?.rate).toBe(6000));
+    });
+
+    it('load : un échec du profil ou de la facturation laisse la fiche chargée', async () => {
+      const store = setup(
+        base({
+          billingProfile: vi.fn().mockRejectedValue({ status: 503 }),
+          billing: vi.fn().mockRejectedValue({ status: 404, code: 'PATIENT_NOT_FOUND' }),
+        }),
+      );
+      await store.load('p-marie');
+      expect(store.patient().status).toBe('loaded');
+      await vi.waitFor(() => expect(store.billingProfile().status).toBe('error'));
+      await vi.waitFor(() => expect(store.billing().status).toBe('error'));
+      expect(store.billing().problem?.code).toBe('PATIENT_NOT_FOUND');
+    });
+
+    it('fiche en erreur : ni profil ni facturation demandés', async () => {
+      const api = base({ get: vi.fn().mockRejectedValue({ status: 404 }) });
+      const store = setup(api);
+      await store.load('p-x');
+      expect(api.billingProfile).not.toHaveBeenCalled();
+      expect(api.billing).not.toHaveBeenCalled();
+    });
+
+    it('saveBillingProfile : profil de la réponse, facturation relue', async () => {
+      const saved = billingProfile({ rate: 7000, addressLines: '1 rue A' });
+      const billing = vi
+        .fn()
+        .mockResolvedValueOnce(patientBilling({ rate: 6000, rateSource: 'service' }))
+        .mockResolvedValueOnce(patientBilling({ rate: 7000, rateSource: 'patient' }));
+      const api = base({ billing, saveBillingProfile: vi.fn().mockResolvedValue(saved) });
+      const store = setup(api);
+      await store.load('p-marie');
+      await vi.waitFor(() => expect(store.billingProfile().status).toBe('loaded'));
+      const request = { ...saved };
+      const pending = store.saveBillingProfile(request);
+      expect(store.busy()).toBe(true);
+      expect(await pending).toBe(true);
+      expect(api.saveBillingProfile).toHaveBeenCalledWith('p-marie', request);
+      expect(store.billingProfile().data).toEqual(saved);
+      await vi.waitFor(() => expect(store.billing().data?.rateSource).toBe('patient'));
+      expect(billing).toHaveBeenCalledTimes(2);
+      expect(store.billingStatus()).toBe('idle');
+    });
+
+    it('saveBillingProfile refusé : problème gardé, profil lu inchangé, fiche intacte', async () => {
+      const api = base({
+        saveBillingProfile: vi.fn().mockRejectedValue({ status: 409, code: 'PATIENT_ARCHIVED' }),
+      });
+      const store = setup(api);
+      await store.load('p-marie');
+      await vi.waitFor(() => expect(store.billingProfile().status).toBe('loaded'));
+      expect(await store.saveBillingProfile(billingProfile({ rate: 8000 }))).toBe(false);
+      expect(store.billingStatus()).toBe('error');
+      expect(store.billingProblem()?.code).toBe('PATIENT_ARCHIVED');
+      expect(store.billingProfile().data?.rate).toBe(6000);
+      expect(store.current()?.displayName).toBe('Marie D.');
+      expect(api.billing).toHaveBeenCalledTimes(1);
+    });
   });
 });

@@ -8,7 +8,7 @@ import { PreferencesStore } from '../../../core/preferences';
 import { ConfirmDialogService, SidePanelService, ToastService } from '../../../shared/ui';
 import { PatientApi } from '../data/patient.api';
 import { PatientExportApi } from '../data/patient-export.api';
-import { patient, TAGS, VERSIONS } from '../data/patient.fixtures';
+import { billingProfile, patient, patientBilling, TAGS, VERSIONS } from '../data/patient.fixtures';
 import { CAPTURE_FOCUS_STATE } from '../../patient-shell';
 import { PatientFormPage } from './patient-form.page';
 
@@ -35,6 +35,8 @@ async function render(api: Partial<PatientApi>, options: Options = {}) {
         useValue: {
           listTags: vi.fn().mockResolvedValue(TAGS),
           sessionCount: vi.fn().mockResolvedValue(31),
+          billingProfile: vi.fn().mockResolvedValue(billingProfile()),
+          billing: vi.fn().mockResolvedValue(patientBilling()),
           ...api,
         },
       },
@@ -184,8 +186,15 @@ describe('PatientFormPage', () => {
         'préférence du compte : 60 min',
       );
       // Exemples, pas de crochets.
-      expect(field(el, 'followUp-fee').placeholder).toBe('70 €');
       expect(field(el, 'phone').placeholder).toBe('06 12 34 56 78');
+      // M15-21 : plus d'ancien champ « Tarif » (followUp.fee) ; le tarif et l'adresse de facturation
+      // vivent avec un dossier existant (billing-profile), une note le dit à la création.
+      expect(field(el, 'followUp-fee')).toBeNull();
+      expect(field(el, 'billing-rate')).toBeNull();
+      expect(el.querySelector('.billing-line')).toBeNull();
+      expect(el.querySelector('#section-suivi')?.textContent).toContain(
+        "Le tarif de la séance et l'adresse de facturation se renseignent une fois le dossier créé.",
+      );
     });
 
     it('le rail suit la saisie : aperçu, décomptes des sections', async () => {
@@ -717,6 +726,306 @@ describe('PatientFormPage', () => {
       expect(field(el, 'displayName').disabled).toBe(false);
       expect(text(railLinks(el).at(-1)!)).toBe('Archivage');
       expect(toasts.toasts()[0].message).toBe('Marie D. restaurée');
+    });
+  });
+
+  // M15-21 : tarif, adresse de facturation et lien vers les factures (fiche 38, Points d'entrée 1).
+  describe('facturation (M15-21)', () => {
+    const base = (overrides: Partial<PatientApi> = {}) => ({
+      get: vi.fn().mockResolvedValue(patient()),
+      versions: vi.fn().mockResolvedValue([]),
+      billingProfile: vi
+        .fn()
+        .mockResolvedValue(
+          billingProfile({ rate: 6000, addressLines: '14 rue Saint-Maur\n75011 Paris' }),
+        ),
+      billing: vi.fn().mockResolvedValue(
+        patientBilling({
+          balanceDue: 6000,
+          dueInvoiceCount: 1,
+          rate: 6000,
+          rateSource: 'patient',
+        }),
+      ),
+      ...overrides,
+    });
+    /** Texte, espaces (insécables compris) ramenés à une espace simple. */
+    const squash = (node: Element | null | undefined) =>
+      (node?.textContent ?? '').replace(/[\s  ]+/g, ' ').trim();
+
+    it('données : tarif en euros, adresse, ligne « Facturation » (reste dû de l’API), lien vers les factures du patient', async () => {
+      const api = base();
+      const { el } = await render(api, { id: 'p-marie', locale: 'fr' });
+      expect(api.billingProfile).toHaveBeenCalledWith('p-marie');
+      expect(api.billing).toHaveBeenCalledWith('p-marie');
+      const rate = field(el, 'billing-rate');
+      expect(rate.value).toBe('60,00');
+      expect(rate.getAttribute('dir')).toBe('ltr');
+      expect(el.querySelector('label[for="field-billing-rate"]')?.textContent).toBe(
+        'Tarif de la séance',
+      );
+      expect(el.querySelector('#field-billing-rate-unit')?.textContent).toBe('€');
+      expect(squash(el.querySelector('#field-billing-rate-hint'))).toBe(
+        "Vide : le tarif de la prestation par défaut s'applique.",
+      );
+      expect(el.querySelector<HTMLTextAreaElement>('#field-billing-addressLines')!.value).toBe(
+        '14 rue Saint-Maur\n75011 Paris',
+      );
+      expect(field(el, 'billing-addressLines').getAttribute('dir')).toBe('auto');
+      expect(field(el, 'billing-thirdPartyName').value).toBe('');
+      expect(field(el, 'billing-thirdPartyName').getAttribute('dir')).toBe('auto');
+      expect(field(el, 'billing-thirdPartyAddress').value).toBe('');
+      expect(el.querySelector('label[for="field-billing-thirdPartyName"]')?.textContent).toBe(
+        'Destinataire tiers',
+      );
+      // Ligne « Facturation » : le reste dû servi par l'API, formaté, rien d'additionné.
+      const line = el.querySelector('#section-suivi .billing-line')!;
+      expect(squash(line.querySelector('.billing-text'))).toBe('Facturation Reste dû : 60,00 €');
+      expect(line.querySelector('.balance span')?.getAttribute('dir')).toBe('ltr');
+      const link = line.querySelector('a')!;
+      expect(squash(link)).toBe('Voir les factures');
+      expect(link.getAttribute('href')).toBe('/facturation?patient=p-marie');
+      // Le profil compte dans le décompte du rail (tarif, adresse) ; rien de modifié.
+      expect(text(railLinks(el)[2])).toBe('Suivi 6 champs renseignés');
+      expect(railNote(el)).toBe('Chaque enregistrement crée une version horodatée.');
+    });
+
+    it('rien à régler ; sans tarif du patient, l’aide donne le prix de la prestation par défaut', async () => {
+      const { el } = await render(
+        base({
+          billingProfile: vi.fn().mockResolvedValue(billingProfile()),
+          billing: vi.fn().mockResolvedValue(patientBilling({ rate: 6000, rateSource: 'service' })),
+        }),
+        { id: 'p-marie', locale: 'fr' },
+      );
+      expect(field(el, 'billing-rate').value).toBe('');
+      expect(squash(el.querySelector('#field-billing-rate-hint'))).toBe(
+        "Vide : le tarif de la prestation par défaut s'applique (60,00 €).",
+      );
+      expect(squash(el.querySelector('.billing-line .balance'))).toBe('Rien à régler');
+    });
+
+    it('ancien texte followUp.fee sans tarif enregistré : « Ancienne valeur : … » sous le champ ; jamais renvoyé', async () => {
+      const api = base({
+        get: vi
+          .fn()
+          .mockResolvedValue(
+            patient({ followUp: { ...patient().followUp, fee: '70 € la séance' } }),
+          ),
+        billingProfile: vi.fn().mockResolvedValue(billingProfile()),
+        patch: vi.fn().mockResolvedValue(patient({ currentVersion: 2 })),
+      });
+      const { fixture, el } = await render(api, { id: 'p-marie', locale: 'fr' });
+      const legacy = el.querySelector('#field-billing-rate-legacy')!;
+      expect(squash(legacy)).toBe('Ancienne valeur : 70 € la séance');
+      expect(legacy.querySelector('bdi')?.textContent).toBe('70 € la séance');
+      expect(field(el, 'billing-rate').getAttribute('aria-describedby')).toContain(
+        'field-billing-rate-legacy',
+      );
+      // Le PATCH ne porte jamais followUp.fee.
+      type(el, 'followUp-rhythm', 'monthly');
+      submit(el);
+      await settle(fixture);
+      expect(api.patch).toHaveBeenCalledWith('p-marie', { followUp: { rhythm: 'monthly' } });
+    });
+
+    it('ancien texte avec un tarif enregistré : pas d’« Ancienne valeur »', async () => {
+      const { el } = await render(
+        base({
+          get: vi
+            .fn()
+            .mockResolvedValue(patient({ followUp: { ...patient().followUp, fee: '70 €' } })),
+        }),
+        { id: 'p-marie', locale: 'fr' },
+      );
+      expect(el.querySelector('#field-billing-rate-legacy')).toBeNull();
+    });
+
+    it('enregistrer un tarif : PUT des quatre champs en centimes, sans PATCH ; profil et facturation relus ; toast', async () => {
+      const saved = billingProfile({ rate: 7550, addressLines: '14 rue Saint-Maur\n75011 Paris' });
+      const api = base({
+        patch: vi.fn(),
+        saveBillingProfile: vi.fn().mockResolvedValue(saved),
+      });
+      const { fixture, el, toasts } = await render(api, { id: 'p-marie', locale: 'fr' });
+      type(el, 'billing-rate', '75,5');
+      type(el, 'billing-thirdPartyName', '  ');
+      await settle(fixture);
+      expect(railNote(el)).toBe(
+        '1 champ modifié · chaque enregistrement crée une version horodatée.',
+      );
+      submit(el);
+      await settle(fixture);
+      expect(api.patch).not.toHaveBeenCalled();
+      expect(api.saveBillingProfile).toHaveBeenCalledWith('p-marie', {
+        rate: 7550,
+        addressLines: '14 rue Saint-Maur\n75011 Paris',
+        thirdPartyName: null,
+        thirdPartyAddress: null,
+      });
+      // Relecture après écriture : le champ montre le profil répondu, la facturation est relue.
+      expect(field(el, 'billing-rate').value).toBe('75,50');
+      expect(api.billing).toHaveBeenCalledTimes(2);
+      expect(toasts.toasts().map((t) => t.message)).toEqual(['Fiche enregistrée']);
+      expect(railNote(el)).toBe('Chaque enregistrement crée une version horodatée.');
+    });
+
+    it('vider le tarif : rate null (le tarif par défaut s’applique)', async () => {
+      const api = base({
+        saveBillingProfile: vi.fn().mockResolvedValue(billingProfile()),
+      });
+      const { fixture, el } = await render(api, { id: 'p-marie', locale: 'fr' });
+      type(el, 'billing-rate', '');
+      type(el, 'billing-addressLines', '');
+      submit(el);
+      await settle(fixture);
+      expect(api.saveBillingProfile).toHaveBeenCalledWith('p-marie', {
+        rate: null,
+        addressLines: null,
+        thirdPartyName: null,
+        thirdPartyAddress: null,
+      });
+    });
+
+    it('tarif illisible ou nul : message sous le champ, focus dessus, aucun appel', async () => {
+      const api = base({ patch: vi.fn(), saveBillingProfile: vi.fn() });
+      const { fixture, el } = await render(api, { id: 'p-marie', locale: 'fr' });
+      type(el, 'billing-rate', '60,005');
+      submit(el);
+      await settle(fixture);
+      expect(api.saveBillingProfile).not.toHaveBeenCalled();
+      expect(api.patch).not.toHaveBeenCalled();
+      expect(el.querySelector('#field-billing-rate-error')?.textContent).toBe(
+        'Indiquez un montant en euros, par exemple 60,00.',
+      );
+      expect(field(el, 'billing-rate').getAttribute('aria-invalid')).toBe('true');
+      expect(document.activeElement).toBe(field(el, 'billing-rate'));
+      type(el, 'billing-rate', '0');
+      await settle(fixture);
+      expect(el.querySelector('#field-billing-rate-error')?.textContent).toBe(
+        'Indiquez un montant supérieur à zéro.',
+      );
+    });
+
+    it('422 du profil après un PATCH réussi : la fiche reste enregistrée, l’erreur sous le tarif, la saisie gardée', async () => {
+      const api = base({
+        patch: vi
+          .fn()
+          .mockResolvedValue(
+            patient({ currentVersion: 2, followUp: { ...patient().followUp, rhythm: 'monthly' } }),
+          ),
+        saveBillingProfile: vi.fn().mockRejectedValue({
+          status: 422,
+          code: 'VALIDATION_FAILED',
+          errors: [
+            { field: 'rate', code: 'OUT_OF_RANGE', message: 'Le tarif dépasse le plafond.' },
+          ],
+        }),
+      });
+      const { fixture, el, toasts } = await render(api, { id: 'p-marie', locale: 'fr' });
+      type(el, 'followUp-rhythm', 'monthly');
+      type(el, 'billing-rate', '99999999');
+      submit(el);
+      await settle(fixture);
+      expect(api.patch).toHaveBeenCalledWith('p-marie', { followUp: { rhythm: 'monthly' } });
+      expect(api.saveBillingProfile).toHaveBeenCalledTimes(1);
+      // Rien de la fiche n'est perdu : le rythme enregistré, le tarif saisi toujours là.
+      expect(field(el, 'followUp-rhythm').value).toBe('monthly');
+      expect(field(el, 'billing-rate').value).toBe('99999999');
+      expect(el.querySelector('#field-billing-rate-error')?.textContent).toBe(
+        'Le tarif dépasse le plafond.',
+      );
+      const links = [...el.querySelectorAll<HTMLAnchorElement>('pm-form-errors a')];
+      expect(links.map((a) => [a.getAttribute('href'), a.textContent])).toEqual([
+        ['#field-billing-rate', 'Tarif de la séance'],
+      ]);
+      expect(toasts.toasts()).toEqual([]);
+      expect(railNote(el)).toBe(
+        '1 champ modifié · chaque enregistrement crée une version horodatée.',
+      );
+    });
+
+    it('refus sans champ (409 PATIENT_ARCHIVED) : message sous le tarif ; un nouvel essai renvoie le PUT', async () => {
+      const api = base({
+        saveBillingProfile: vi
+          .fn()
+          .mockRejectedValueOnce({ status: 409, code: 'PATIENT_ARCHIVED' })
+          .mockResolvedValueOnce(billingProfile({ rate: 8000 })),
+      });
+      const { fixture, el } = await render(api, { id: 'p-marie', locale: 'fr' });
+      type(el, 'billing-rate', '80');
+      submit(el);
+      await settle(fixture);
+      expect(el.querySelector('#field-billing-rate-error')?.textContent).toBe(
+        "Ce dossier est archivé : le tarif et l'adresse de facturation ne peuvent plus être modifiés.",
+      );
+      expect(field(el, 'billing-rate').value).toBe('80');
+      submit(el);
+      await settle(fixture);
+      expect(api.saveBillingProfile).toHaveBeenCalledTimes(2);
+      expect(el.querySelector('#field-billing-rate-error')).toBeNull();
+    });
+
+    it('profil en chargement puis en erreur : le reste de la fiche reste modifiable, Réessayer relit et active les champs', async () => {
+      const profile = vi
+        .fn()
+        .mockRejectedValueOnce({ status: 503 })
+        .mockResolvedValueOnce(billingProfile({ rate: 6500 }));
+      const api = base({ billingProfile: profile, saveBillingProfile: vi.fn(), patch: vi.fn() });
+      const { fixture, el } = await render(api, { id: 'p-marie', locale: 'fr' });
+      const block = el.querySelector('.billing-fields pm-state')!;
+      expect(block.querySelector('[role="alert"]')?.textContent).toContain(
+        "Impossible de charger le tarif et l'adresse de facturation",
+      );
+      expect(field(el, 'billing-rate').disabled).toBe(true);
+      expect(field(el, 'billing-addressLines')).toBeNull();
+      expect(field(el, 'displayName').disabled).toBe(false);
+      block.querySelector<HTMLButtonElement>('button')!.click();
+      await settle(fixture);
+      expect(profile).toHaveBeenCalledTimes(2);
+      expect(field(el, 'billing-rate').disabled).toBe(false);
+      expect(field(el, 'billing-rate').value).toBe('65,00');
+      expect(field(el, 'billing-addressLines')).not.toBeNull();
+    });
+
+    it('profil en chargement : squelette à la place des adresses, tarif inactif', async () => {
+      const { el } = await render(base({ billingProfile: vi.fn(never) }), { id: 'p-marie' });
+      expect(el.querySelector('.billing-fields pm-state [aria-busy="true"]')).not.toBeNull();
+      expect(field(el, 'billing-rate').disabled).toBe(true);
+    });
+
+    it('ligne « Facturation » : chargement, erreur avec Réessayer ; le lien reste', async () => {
+      const billing = vi
+        .fn()
+        .mockRejectedValueOnce({ status: 503 })
+        .mockResolvedValueOnce(patientBilling({ balanceDue: 12000 }));
+      const { fixture, el } = await render(base({ billing }), { id: 'p-marie', locale: 'fr' });
+      const line = el.querySelector('.billing-line')!;
+      expect(line.querySelector('[role="alert"]')?.textContent).toContain(
+        'Impossible de lire la facturation de ce dossier',
+      );
+      expect(line.querySelector('a')?.getAttribute('href')).toBe('/facturation?patient=p-marie');
+      line.querySelector<HTMLButtonElement>('pm-state button')!.click();
+      await settle(fixture);
+      expect(squash(el.querySelector('.billing-line .balance'))).toBe('Reste dû : 120,00 €');
+    });
+
+    it('ligne « Facturation » en chargement : squelette', async () => {
+      const { el } = await render(base({ billing: vi.fn(never) }), { id: 'p-marie' });
+      expect(el.querySelector('.billing-line pm-state [aria-busy="true"]')).not.toBeNull();
+    });
+
+    it('dossier archivé : profil et facturation lisibles, champs inactifs', async () => {
+      const { el } = await render(
+        base({ get: vi.fn().mockResolvedValue(patient({ archivedAt: '2026-11-05T10:00:00Z' })) }),
+        { id: 'p-marie', locale: 'fr' },
+      );
+      expect(field(el, 'billing-rate').value).toBe('60,00');
+      expect(field(el, 'billing-rate').disabled).toBe(true);
+      expect(field(el, 'billing-addressLines').disabled).toBe(true);
+      expect(el.querySelector('.billing-line a')?.getAttribute('href')).toBe(
+        '/facturation?patient=p-marie',
+      );
     });
   });
 });
