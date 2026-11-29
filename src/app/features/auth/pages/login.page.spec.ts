@@ -290,6 +290,23 @@ describe('LoginPage', () => {
     }
   });
 
+  it('arrivée après un lien de confirmation suivi dans un autre navigateur : message « adresse confirmée »', async () => {
+    history.replaceState({ emailConfirmed: true }, '');
+    try {
+      const { el } = await render(vi.fn());
+      const banner = el.querySelector('.banner--success[role=status]');
+      expect(banner?.textContent).toContain('Adresse e-mail confirmée. Connectez-vous');
+      expect(el.textContent).not.toContain('Mot de passe modifié');
+    } finally {
+      history.replaceState(null, '');
+    }
+  });
+
+  it('arrivée directe : aucun bandeau', async () => {
+    const { el } = await render(vi.fn());
+    expect(el.querySelector('.banner--success')).toBeNull();
+  });
+
   it('423 : compte à rebours, bouton désactivé', async () => {
     const login = vi
       .fn()

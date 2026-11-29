@@ -2,7 +2,8 @@ import { expect, Page, test } from '@playwright/test';
 
 import { createAccount, signIn } from '../preferences/accounts';
 import { uniqueEmail } from '../support/accounts';
-import { API } from '../support/env';
+import { ADMIN_AVAILABLE, ADMIN_MISSING, adminContext, approveAccount } from '../support/admin';
+import { API, MAILPIT } from '../support/env';
 import {
   axeBothThemes,
   billableIds,
@@ -342,12 +343,50 @@ test('M15-18 fiche 36 critère 8 : avoir total → Annulée, reste dans la liste
   await expect(view.button('Enregistrer un remboursement')).toHaveCount(0);
 });
 
+test('fiche 36 critère 9, compte dont le dossier n’est pas validé (contrat 0.17.2) : « Envoyer » répond que l’envoi attend la validation, rien n’est envoyé ni inscrit, le dialogue reste ouvert ; axe-core', async ({
+  page,
+  request,
+}) => {
+  test.setTimeout(150_000);
+  // Un compte tout juste inscrit est docs_pending : l'API refuse l'envoi (403 ACCOUNT_NOT_APPROVED).
+  const account = await createAccount(request, 'audit-m6.envoi', 'psychologist');
+  await completeSettings(request);
+  const email = uniqueEmail('audit-m6.patient');
+  const patient = await createPatientWithEmail(request, 'Léa Martin', email);
+  const invoice = await issue(request, await draft(request, patient, 6000));
+  await signIn(page, account);
+
+  const view = await openInvoice(page, invoice.number!);
+  await view.bar.getByRole('button', { name: 'Envoyer' }).click();
+  await expect(view.send).toBeVisible();
+  await expect(view.send.getByRole('textbox', { name: 'À', exact: true })).toHaveValue(email);
+  await view.send.getByRole('button', { name: 'Envoyer' }).click();
+  await expect(view.send.getByRole('alert')).toHaveText(
+    "L'envoi par e-mail est ouvert une fois votre dossier professionnel validé. D'ici là, téléchargez le PDF. Rien n'a été envoyé.",
+  );
+  await expect(view.send).toBeVisible();
+  await axeBothThemes(page);
+  expect((await readByNumber(request, invoice.number!)).history.map((e) => e.kind)).not.toContain(
+    'sent',
+  );
+  const search = await request.get(`${MAILPIT}/api/v1/search`, {
+    params: { query: `to:${email}` },
+  });
+  expect(((await search.json()) as { messages?: unknown[] }).messages ?? []).toHaveLength(0);
+});
+
 test('M15-18 fiche 36 critère 9 : « Envoyer » inscrit l’envoi dans l’historique, e-mail lu dans Mailpit (destinataire, PDF joint) ; sans adresse, « À » est vide et bloque l’envoi ; axe-core', async ({
   page,
   request,
 }) => {
+  // L'envoi demande un compte validé par l'administration (contrat 0.17.2) : sans administrateur
+  // e2e, ce test est ignoré, comme les autres tests qui en dépendent.
+  test.skip(!ADMIN_AVAILABLE, ADMIN_MISSING);
   test.setTimeout(180_000);
   const account = await createAccount(request, 'm15-18.envoi', 'psychologist');
+  const admin = await adminContext();
+  await approveAccount(admin, request);
+  await admin.dispose();
   await completeSettings(request);
   const email = uniqueEmail('m15-18.patient');
   const withEmail = await createPatientWithEmail(request, 'Léa Martin', email);

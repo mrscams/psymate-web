@@ -144,4 +144,17 @@ describe('SendDialogComponent (« Envoyer la facture », fiche 36)', () => {
     );
     expect(close).not.toHaveBeenCalled();
   });
+
+  it('403 ACCOUNT_NOT_APPROVED : le dialogue dit que l’envoi attend la validation du dossier, et reste ouvert', async () => {
+    const send = vi
+      .fn()
+      .mockResolvedValue({ ok: false, problem: { status: 403, code: 'ACCOUNT_NOT_APPROVED' } });
+    const { el, button, settle, close } = render(send);
+    button('Envoyer').click();
+    await settle();
+    expect(squash(el.querySelector('[role="alert"]')?.textContent)).toBe(
+      "L'envoi par e-mail est ouvert une fois votre dossier professionnel validé. D'ici là, téléchargez le PDF. Rien n'a été envoyé.",
+    );
+    expect(close).not.toHaveBeenCalled();
+  });
 });

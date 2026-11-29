@@ -22,6 +22,8 @@ interface RenderOptions {
   mode?: ConfirmEmailMode;
   token?: string;
   email?: string;
+  /** Aucune session après le lien : GET /api/auth/me répond 401 (autre navigateur, G Q82). */
+  anonymous?: boolean;
 }
 
 async function render(api: Partial<ConfirmEmailApi>, options: RenderOptions = {}) {
@@ -30,7 +32,14 @@ async function render(api: Partial<ConfirmEmailApi>, options: RenderOptions = {}
     providers: [
       provideRouter([]),
       { provide: ConfirmEmailApi, useValue: api },
-      { provide: SessionApi, useValue: { me: vi.fn().mockResolvedValue(alix) } },
+      {
+        provide: SessionApi,
+        useValue: {
+          me: options.anonymous
+            ? vi.fn().mockRejectedValue({ status: 401, code: 'UNAUTHENTICATED' })
+            : vi.fn().mockResolvedValue(alix),
+        },
+      },
     ],
   });
   const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
@@ -188,6 +197,20 @@ describe('ConfirmEmailPage · traitement du lien', () => {
     expect(confirm).toHaveBeenCalledWith('jeton-valide');
     expect(navigate).toHaveBeenCalledWith('/patients', { replaceUrl: true });
     expect(el.querySelector('h1')?.textContent).toContain('Confirmation de votre adresse');
+  });
+
+  it('204 sans session (lien suivi dans un autre navigateur) → /connexion avec l’état « adresse confirmée », jamais /patients', async () => {
+    const confirm = vi.fn().mockResolvedValue(undefined);
+    const { navigate } = await render(
+      { confirm },
+      { mode: 'token', token: 'jeton-valide', anonymous: true },
+    );
+    expect(confirm).toHaveBeenCalledWith('jeton-valide');
+    expect(navigate).toHaveBeenCalledWith('/connexion', {
+      replaceUrl: true,
+      state: { emailConfirmed: true },
+    });
+    expect(navigate).not.toHaveBeenCalledWith('/patients', expect.anything());
   });
 
   it('410 → /confirmer-email/expire, aucune session', async () => {
