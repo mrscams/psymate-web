@@ -2,7 +2,8 @@ import { expect, Page, test } from '@playwright/test';
 
 import { createAccount, signIn } from '../preferences/accounts';
 import { uniqueEmail } from '../support/accounts';
-import { ADMIN_AVAILABLE, ADMIN_MISSING, adminContext, approveAccount } from '../support/admin';
+import { adminApi } from '../flux-10-admin/helpers';
+import { ADMIN_AVAILABLE, ADMIN_MISSING, approveAccount } from '../support/admin';
 import { API, MAILPIT } from '../support/env';
 import {
   axeBothThemes,
@@ -403,7 +404,9 @@ test('M15-18 fiche 36 critère 9, compte validé : « Envoyer » inscrit l’env
   test.skip(!ADMIN_AVAILABLE, ADMIN_MISSING);
   test.setTimeout(180_000);
   const account = await createAccount(request, 'm15-18.envoi', 'psychologist');
-  const admin = await adminContext();
+  // adminApi : si un autre fichier vient de consommer le pas TOTP de l'administrateur, on attend
+  // le suivant.
+  const admin = await adminApi();
   await approveAccount(admin, request);
   await admin.dispose();
   await completeSettings(request);
