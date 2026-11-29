@@ -122,6 +122,15 @@ export function fieldLabel(field: string): string {
       $localize`:Champ de la fiche patient@@patients.field.prescriber:Médecin / prescripteur`,
     'flags.watchReason': () =>
       $localize`:Champ de la fiche patient@@patients.field.watchReason:Raison du drapeau`,
+    // Profil de facturation (M15-21, fiche 38 ; libellés de la maquette facturation/06).
+    'billing.rate': () =>
+      $localize`:Champ de la fiche patient, tarif appliqué aux séances (fiche 38)@@patients.field.rate:Tarif de la séance`,
+    'billing.addressLines': () =>
+      $localize`:Champ de la fiche patient, adresse de facturation (maquette facturation/06)@@patients.field.billingAddress:Adresse de facturation`,
+    'billing.thirdPartyName': () =>
+      $localize`:Champ de la fiche patient, tiers à qui adresser la facture (maquette facturation/06)@@patients.field.thirdPartyName:Destinataire tiers`,
+    'billing.thirdPartyAddress': () =>
+      $localize`:Champ de la fiche patient, adresse du tiers (maquette facturation/06)@@patients.field.thirdPartyAddress:Adresse du destinataire tiers`,
   };
   return labels[field]?.() ?? field;
 }

@@ -2,13 +2,18 @@ import { inject, Injectable, LOCALE_ID } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
 import {
+  BillingProfileDto,
+  BillingProfileRequest,
   CreatePatientRequest,
   CreatePatientRequestPronounEnum,
   EntreesService,
   EntryDto,
+  FacturationChiffresService,
+  FacturationProfilDuPatientService,
   FlagDto,
   FlagRequestKindEnum,
   OverviewDto,
+  PatientBillingDto,
   PatientDto,
   PatientsService,
   RecentSessionDtoKindEnum,
@@ -19,6 +24,7 @@ import {
 } from '../../../api';
 import { AppLocale, catalogLabel, formatLocale, toAppLocale } from '../../../core/i18n';
 import { CursorPage } from '../../../shared/util';
+import { BillingProfileView, PatientBillingView, RateSource } from './patient-billing.model';
 import {
   FlagKind,
   PATIENT_PAGE_SIZE,
@@ -44,6 +50,8 @@ export class PatientApi {
   private readonly tagsApi = inject(TagsService);
   private readonly overviews = inject(VueDensembleService);
   private readonly entries = inject(EntreesService);
+  private readonly billingProfiles = inject(FacturationProfilDuPatientService);
+  private readonly billingFigures = inject(FacturationChiffresService);
   private readonly localeId = inject(LOCALE_ID);
   private readonly locale = toAppLocale(this.localeId);
   /** Locale de formatage (Q73) : celle des mises en minuscules. */
@@ -149,6 +157,29 @@ export class PatientApi {
   /** PUT /api/patients/{id}/tags : remplace la liste (libellés de tags existants). */
   async replaceTags(id: string, labels: string[]): Promise<PatientView> {
     return toView(await firstValueFrom(this.patients.replacePatientTags(id, { tags: labels })));
+  }
+
+  /**
+   * GET /api/patients/{id}/billing-profile (M15-21) : tarif en centimes, adresse de facturation,
+   * destinataire tiers ; les quatre champs à null tant que rien n'est enregistré.
+   */
+  async billingProfile(id: string): Promise<BillingProfileView> {
+    return toBillingProfile(await firstValueFrom(this.billingProfiles.getBillingProfile(id)));
+  }
+
+  /**
+   * PUT /api/patients/{id}/billing-profile : remplace tout le profil, les quatre champs toujours
+   * envoyés (null efface). 409 PATIENT_ARCHIVED, 422 par champ. Répond le profil enregistré.
+   */
+  async saveBillingProfile(id: string, profile: BillingProfileView): Promise<BillingProfileView> {
+    // Le client généré type les champs en facultatifs : null est pourtant admis (il efface).
+    const body = { ...profile } as unknown as BillingProfileRequest;
+    return toBillingProfile(await firstValueFrom(this.billingProfiles.putBillingProfile(id, body)));
+  }
+
+  /** GET /api/patients/{id}/billing : reste dû et tarif commun servis par l'API (centimes). */
+  async billing(id: string): Promise<PatientBillingView> {
+    return toPatientBilling(await firstValueFrom(this.billingFigures.patientBilling(id)));
   }
 
   /** GET /api/tags : tags actifs du praticien, pour l'autocomplétion. */
@@ -326,6 +357,26 @@ export function toActivity(dto: OverviewDto, locale: AppLocale = 'fr'): PatientA
     situations: { count: situations.length, first: text(situations[0]?.title) },
     drafts: dto.drafts?.count ?? 0,
     followedSince: text(dto.facts?.followedSince),
+  };
+}
+
+const RATE_SOURCES: readonly RateSource[] = ['patient', 'service', 'none'];
+
+export function toBillingProfile(dto: BillingProfileDto): BillingProfileView {
+  return {
+    rate: typeof dto.rate === 'number' ? dto.rate : null,
+    addressLines: text(dto.addressLines),
+    thirdPartyName: text(dto.thirdPartyName),
+    thirdPartyAddress: text(dto.thirdPartyAddress),
+  };
+}
+
+export function toPatientBilling(dto: PatientBillingDto): PatientBillingView {
+  return {
+    balanceDue: dto.balanceDue ?? 0,
+    dueInvoiceCount: dto.dueInvoiceCount ?? 0,
+    rate: typeof dto.rate === 'number' ? dto.rate : null,
+    rateSource: oneOf<RateSource>(dto.rateSource, RATE_SOURCES) ?? 'none',
   };
 }
 

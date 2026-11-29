@@ -4,6 +4,7 @@ import { patchState, signalStore, withComputed, withMethods, withState } from '@
 import { ApiProblem, asProblem } from '../../../core/http';
 import { failed, idle, Loadable, loaded, loading } from '../../../shared/util';
 import { PatientApi } from './patient.api';
+import { BillingProfileView, PatientBillingView } from './patient-billing.model';
 import {
   PatientChanges,
   PatientCreateInput,
@@ -28,6 +29,16 @@ interface PatientState {
   /** Archivage ou restauration depuis la fiche. */
   archiveStatus: ActionStatus;
   archiveProblem: ApiProblem | null;
+  /**
+   * Profil de facturation du patient (M15-21 : tarif, adresse, destinataire tiers) et ce que l'API
+   * dit de sa facturation (reste dû, tarif commun) : deux blocs à trois états, indépendants de la
+   * fiche (un échec n'empêche ni de lire ni d'enregistrer le reste).
+   */
+  billingProfile: Loadable<BillingProfileView>;
+  billing: Loadable<PatientBillingView>;
+  /** Enregistrement du profil de facturation (PUT) : statut et problème (422 → champs). */
+  billingStatus: ActionStatus;
+  billingProblem: ApiProblem | null;
 }
 
 const initialState: PatientState = {
@@ -38,6 +49,10 @@ const initialState: PatientState = {
   saveProblem: null,
   archiveStatus: 'idle',
   archiveProblem: null,
+  billingProfile: idle(),
+  billing: idle(),
+  billingStatus: 'idle',
+  billingProblem: null,
 };
 
 /**
@@ -51,7 +66,12 @@ export const PatientStore = signalStore(
     current: computed(() => store.patient().data),
     archived: computed(() => !!store.patient().data?.archivedAt),
     history: computed(() => versionDiffs(store.versions().data ?? [])),
-    busy: computed(() => store.saveStatus() === 'busy' || store.archiveStatus() === 'busy'),
+    busy: computed(
+      () =>
+        store.saveStatus() === 'busy' ||
+        store.archiveStatus() === 'busy' ||
+        store.billingStatus() === 'busy',
+    ),
   })),
   withMethods((store, api = inject(PatientApi)) => {
     async function loadVersions(id: string): Promise<void> {
@@ -73,12 +93,44 @@ export const PatientStore = signalStore(
       }
     }
 
+    /** GET …/billing-profile : un échec laisse la fiche lisible et modifiable, sans ces champs. */
+    async function loadBillingProfile(id: string): Promise<void> {
+      patchState(store, { billingProfile: loading(store.billingProfile()) });
+      try {
+        const profile = await api.billingProfile(id);
+        if (store.patient().data?.id === id) patchState(store, { billingProfile: loaded(profile) });
+      } catch (error) {
+        patchState(store, { billingProfile: failed(asProblem(error), store.billingProfile()) });
+      }
+    }
+
+    /** GET …/billing : relu après chaque écriture du profil, jamais recalculé. */
+    async function loadBilling(id: string): Promise<void> {
+      patchState(store, { billing: loading(store.billing()) });
+      try {
+        const billing = await api.billing(id);
+        if (store.patient().data?.id === id) patchState(store, { billing: loaded(billing) });
+      } catch (error) {
+        patchState(store, { billing: failed(asProblem(error), store.billing()) });
+      }
+    }
+
     return {
-      /** GET /api/patients/{id} puis l'historique des versions et le nombre de séances. */
+      /**
+       * GET /api/patients/{id} puis l'historique des versions et le nombre de séances ; le profil de
+       * facturation et la facturation du patient sont demandés en même temps, sans être attendus.
+       */
       async load(id: string): Promise<void> {
         // Un autre dossier (même page, autre :id) : rien du précédent ne reste affiché.
         if (store.patient().data?.id !== id)
-          patchState(store, { patient: idle(), versions: idle(), sessionCount: null });
+          patchState(store, {
+            patient: idle(),
+            versions: idle(),
+            sessionCount: null,
+            billingProfile: idle(),
+            billing: idle(),
+            billingProblem: null,
+          });
         patchState(store, { patient: loading(store.patient()) });
         try {
           patchState(store, { patient: loaded(await api.get(id)) });
@@ -86,10 +138,34 @@ export const PatientStore = signalStore(
           patchState(store, { patient: failed(asProblem(error), store.patient()) });
           return;
         }
+        // Profil et facturation ne retardent pas la fiche : leurs blocs ont leurs propres états.
+        void loadBillingProfile(id);
+        void loadBilling(id);
         await Promise.all([loadVersions(id), loadSessionCount(id)]);
       },
 
       loadVersions,
+      loadBillingProfile,
+      loadBilling,
+
+      /**
+       * PUT /api/patients/{id}/billing-profile (les quatre champs) : le profil vient de la réponse,
+       * puis la facturation du patient est relue (tarif commun). false si refusé (billingProblem).
+       */
+      async saveBillingProfile(profile: BillingProfileView): Promise<boolean> {
+        const id = store.patient().data?.id;
+        if (!id) return false;
+        patchState(store, { billingStatus: 'busy', billingProblem: null });
+        try {
+          const saved = await api.saveBillingProfile(id, profile);
+          patchState(store, { billingStatus: 'idle', billingProfile: loaded(saved) });
+        } catch (error) {
+          patchState(store, { billingStatus: 'error', billingProblem: asProblem(error) });
+          return false;
+        }
+        void loadBilling(id);
+        return true;
+      },
 
       /** POST /api/patients ; la fiche créée, ou null (problème dans saveProblem). */
       async create(input: PatientCreateInput): Promise<PatientView | null> {

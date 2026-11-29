@@ -8,6 +8,12 @@ import {
 
 import { ApiProblem, FieldProblem } from '../../../core/http';
 import { PmValidators } from '../../../shared/forms';
+import {
+  BILLING_LIMITS,
+  BillingFormValue,
+  EMPTY_BILLING_FORM,
+  parseEuros,
+} from '../data/patient-billing.model';
 import { NAME_MAX_LENGTH, PatientFormValue } from '../data/patient.model';
 
 /** « À surveiller » coché exige une raison (fiche 16, contrat : flags[i].reason REQUIRED). */
@@ -21,6 +27,18 @@ function maxLengthIfEdited(max: number): ValidatorFn {
   return (control) => (control.pristine ? null : check(control));
 }
 
+/**
+ * Tarif saisi en euros (M15-21) : vide (le tarif par défaut s'applique), ou un montant lisible à deux
+ * décimales au plus et supérieur à zéro. Le serveur reste juge du plafond (OUT_OF_RANGE).
+ */
+export function rateShape(control: AbstractControl): ValidationErrors | null {
+  const value = String(control.value ?? '');
+  if (value.trim() === '') return null;
+  const cents = parseEuros(value);
+  if (cents === null) return { rateFormat: true };
+  return cents <= 0 ? { ratePositive: true } : null;
+}
+
 function watchReasonRequired(control: AbstractControl): ValidationErrors | null {
   const watch = control.parent?.get('watch')?.value === true;
   return watch && String(control.value ?? '').trim() === '' ? { required: true } : null;
@@ -32,7 +50,11 @@ function watchReasonRequired(control: AbstractControl): ValidationErrors | null 
  * sont du texte libre au contrat) ; le serveur reste
  * juge (120 ans, pronom, tags).
  */
-export function buildPatientForm(fb: NonNullableFormBuilder, initial: PatientFormValue) {
+export function buildPatientForm(
+  fb: NonNullableFormBuilder,
+  initial: PatientFormValue,
+  billing: BillingFormValue = EMPTY_BILLING_FORM,
+) {
   const name = maxLengthIfEdited(NAME_MAX_LENGTH);
   return fb.group({
     displayName: [initial.displayName, [PmValidators.trimmedRequired, name]],
@@ -54,8 +76,23 @@ export function buildPatientForm(fb: NonNullableFormBuilder, initial: PatientFor
       rhythm: [initial.followUp.rhythm],
       modality: [initial.followUp.modality],
       durationMin: [initial.followUp.durationMin, [Validators.pattern(/^\d{1,3}$/)]],
-      fee: [initial.followUp.fee],
       prescriber: [initial.followUp.prescriber],
+    }),
+    // Profil de facturation (M15-21) : envoyé par PUT …/billing-profile, jamais dans le PATCH.
+    billing: fb.group({
+      rate: [billing.rate, [rateShape]],
+      addressLines: [
+        billing.addressLines,
+        [PmValidators.maxLengthTrimmed(BILLING_LIMITS.addressLines)],
+      ],
+      thirdPartyName: [
+        billing.thirdPartyName,
+        [PmValidators.maxLengthTrimmed(BILLING_LIMITS.thirdPartyName)],
+      ],
+      thirdPartyAddress: [
+        billing.thirdPartyAddress,
+        [PmValidators.maxLengthTrimmed(BILLING_LIMITS.thirdPartyAddress)],
+      ],
     }),
     flags: fb.group({
       watch: [initial.flags.watch],
@@ -74,14 +111,39 @@ export type PatientForm = ReturnType<typeof buildPatientForm>;
  * renseigné). Le format envoyé à l'API ne change donc pas (date civile, sans fuseau).
  */
 export function readPatientForm(form: PatientForm): PatientFormValue {
+  // Le groupe billing (profil de facturation) ne fait pas partie de la fiche : lu à part.
   const value = form.getRawValue();
   const birthDate = value.birthDate as string | null;
   const since = value.followUp.since as string | null;
   return {
-    ...value,
+    displayName: value.displayName,
+    firstName: value.firstName,
+    lastName: value.lastName,
     birthDate: birthDate ?? '',
+    pronoun: value.pronoun,
+    phone: value.phone,
+    email: value.email,
+    context: value.context,
     followUp: { ...value.followUp, since: since ?? '' },
+    flags: value.flags,
   };
+}
+
+/** Les quatre champs de facturation saisis (envoyés par PUT …/billing-profile). */
+export function readBillingForm(form: PatientForm): BillingFormValue {
+  return form.controls.billing.getRawValue();
+}
+
+/**
+ * 422 de PUT …/billing-profile : ses champs (rate, addressLines…) vont sur le groupe billing du
+ * formulaire, pour que le message s'affiche sous le champ et dans le résumé.
+ */
+export function toBillingFormProblem(problem: ApiProblem): ApiProblem {
+  const errors = (problem.errors ?? []).map((error): FieldProblem => ({
+    ...error,
+    field: error.field ? `billing.${error.field}` : error.field,
+  }));
+  return { ...problem, errors };
 }
 
 /**

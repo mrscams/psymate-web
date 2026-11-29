@@ -1,0 +1,11 @@
+{
+  "at": "2026-11-29T07:01:00.449Z",
+  "task": "M15-21",
+  "agent": "frontend-feature-dev",
+  "status": "review",
+  "summary": "Fiche patient : tarif de la séance (billing-profile, euros → centimes), adresse de facturation et destinataire tiers, ligne Facturation (reste dû de l'API) et lien Voir les factures ; followUp.fee plus écrit, affiché en Ancienne valeur ; refus du profil sous le tarif sans défaire la fiche",
+  "notes": "e2e non lancés en local (pas d'API 0.17.0), CI seule preuve",
+  "pr": "https://github.com/mrscams/psymate-web/pull/155",
+  "branch": "claude/m15-21-fiche-patient",
+  "checkout": "agent-ab93dd8b9861f05de"
+}
