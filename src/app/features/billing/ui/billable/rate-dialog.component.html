@@ -1,115 +1,144 @@
-<form
-  class="pop"
-  role="dialog"
-  [attr.aria-label]="title"
-  [formGroup]="form"
-  (ngSubmit)="submit()"
-  novalidate
->
-  <div>
-    <div class="strong">{{ title }}</div>
-    <div class="s muted">
-      <bdi>{{ patientName() }}</bdi> · <span class="day">{{ when() }}</span>
-    </div>
-  </div>
-
-  @if (options().length > 0) {
+<div class="pop" role="dialog" [attr.aria-label]="title">
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
     <div>
-      <div class="mf" data-focus-ring="container" [class.err]="serviceError()">
-        <label
-          [for]="ids.service"
-          i18n="
-            Champ prestation de la fenêtre de tarif d'une séance (maquette 02,
-            proposé)@@billing.billable.rate.service"
-          >Prestation</label
-        >
-        <select
-          [id]="ids.service"
-          formControlName="serviceId"
-          (change)="onService()"
-          [attr.aria-invalid]="serviceError() ? true : null"
-          [attr.aria-describedby]="serviceError() ? ids.service + '-error' : null"
-        >
-          @for (option of options(); track option.id) {
-            <option [value]="option.id" dir="auto">{{ option.label }}</option>
-          }
-        </select>
+      <div class="strong">{{ title }}</div>
+      <div class="s muted">
+        <bdi>{{ patientName() }}</bdi> · <span class="day">{{ when() }}</span>
       </div>
-      @if (serviceError(); as message) {
-        <p class="errmsg" [id]="ids.service + '-error'">{{ message }}</p>
-      }
     </div>
-  }
 
-  <div>
-    <div class="mf" data-focus-ring="container" [class.err]="amountError()">
-      <label
-        [for]="ids.amount"
-        i18n="
-          Champ montant de la fenêtre de tarif d'une séance (maquette 02,
-          proposé)@@billing.billable.rate.amount"
-        >Montant</label
-      >
-      <input
-        #amountInput
-        [id]="ids.amount"
-        class="mono"
-        type="text"
-        inputmode="decimal"
-        autocomplete="off"
-        dir="ltr"
-        formControlName="amount"
-        [attr.aria-invalid]="amountError() ? true : null"
-        [attr.aria-describedby]="amountError() ? ids.amount + '-error' : null"
-      />
-      <span class="suffix" aria-hidden="true">€</span>
-    </div>
-    @if (amountError(); as message) {
-      <p class="errmsg" [id]="ids.amount + '-error'">{{ message }}</p>
-    }
-    @if (session().rateSource === 'session') {
-      <p class="hint">
-        @if (calculated(); as rate) {
-          <ng-container
+    @if (options().length > 0) {
+      <div>
+        <div class="mf" data-focus-ring="container" [class.err]="serviceError()">
+          <label
+            [for]="ids.service"
             i18n="
-              Tarif calculé d'une séance au montant fixé (maquette 02,
-              proposé)@@billing.billable.rate.calculated"
-            >Tarif calculé : <span dir="ltr">{{ rate }}</span
-            >.</ng-container
-          >&ngsp;
-        }
-        <button type="button" class="linklike" [disabled]="sending()" (click)="reset()">
-          <ng-container
-            i18n="
-              Retour au tarif calculé d'une séance (maquette 02,
-              proposé)@@billing.billable.rate.reset"
-            >Revenir au tarif calculé</ng-container
+              Champ prestation de la fenêtre de tarif d'une séance (maquette 02,
+              proposé)@@billing.billable.rate.service"
+            >Prestation</label
           >
+          <select
+            [id]="ids.service"
+            formControlName="serviceId"
+            (change)="onService()"
+            [attr.aria-invalid]="serviceError() ? true : null"
+            [attr.aria-describedby]="serviceError() ? ids.service + '-error' : null"
+          >
+            @if (!session().serviceId) {
+              <option
+                value=""
+                i18n="
+                  Option sans prestation de la fenêtre de tarif d'une séance
+                  (proposé)@@billing.billable.rate.noService"
+              >
+                Aucune prestation
+              </option>
+            }
+            @for (option of options(); track option.id) {
+              <option [value]="option.id" dir="auto">{{ option.label }}</option>
+            }
+          </select>
+        </div>
+        @if (serviceError(); as message) {
+          <p class="errmsg" [id]="ids.service + '-error'">{{ message }}</p>
+        }
+      </div>
+    }
+    @if (servicesStatus() === 'error') {
+      <p class="hint warn" role="alert">
+        <ng-container
+          i18n="
+            Prestations non chargées dans la fenêtre de tarif d'une séance
+            (proposé)@@billing.billable.rate.servicesFailed"
+          >Les prestations n'ont pas pu être chargées : seul le montant peut être
+          changé.</ng-container
+        >&ngsp;
+        <button type="button" class="linklike" (click)="retryServices.emit()">
+          {{ retryLabel }}
         </button>
       </p>
+    } @else if (options().length === 0 && servicesStatus() !== 'loaded') {
+      <p
+        class="hint"
+        role="status"
+        i18n="
+          Prestations en cours de chargement, fenêtre de tarif d'une séance
+          (proposé)@@billing.billable.rate.servicesLoading"
+      >
+        Chargement des prestations…
+      </p>
     }
-  </div>
 
-  @if (failure(); as message) {
-    <p class="errmsg" role="alert">{{ message }}</p>
-  }
+    <div>
+      <div class="mf" data-focus-ring="container" [class.err]="amountError()">
+        <label
+          [for]="ids.amount"
+          i18n="
+            Champ montant de la fenêtre de tarif d'une séance (maquette 02,
+            proposé)@@billing.billable.rate.amount"
+          >Montant</label
+        >
+        <input
+          #amountInput
+          [id]="ids.amount"
+          class="mono"
+          type="text"
+          inputmode="decimal"
+          autocomplete="off"
+          dir="ltr"
+          formControlName="amount"
+          [attr.aria-invalid]="amountError() ? true : null"
+          [attr.aria-describedby]="amountError() ? ids.amount + '-error' : null"
+        />
+        <span class="suffix" aria-hidden="true">€</span>
+      </div>
+      @if (amountError(); as message) {
+        <p class="errmsg" [id]="ids.amount + '-error'">{{ message }}</p>
+      }
+      @if (session().rateSource === 'session') {
+        <p class="hint">
+          @if (calculated(); as rate) {
+            <ng-container
+              i18n="
+                Tarif calculé d'une séance au montant fixé (maquette 02,
+                proposé)@@billing.billable.rate.calculated"
+              >Tarif calculé : <span dir="ltr">{{ rate }}</span
+              >.</ng-container
+            >&ngsp;
+          }
+          <button type="button" class="linklike" [disabled]="sending()" (click)="reset()">
+            <ng-container
+              i18n="
+                Retour au tarif calculé d'une séance (maquette 02,
+                proposé)@@billing.billable.rate.reset"
+              >Revenir au tarif calculé</ng-container
+            >
+          </button>
+        </p>
+      }
+    </div>
 
-  <div class="acts-row">
-    <button type="button" class="btn outline" (click)="cancel()">
-      <ng-container
-        i18n="
-          Bouton annuler de la fenêtre de tarif d'une séance (maquette 02,
-          proposé)@@billing.billable.rate.cancel"
-        >Annuler</ng-container
-      >
-    </button>
-    <button type="submit" class="btn primary" [attr.aria-disabled]="sending() ? true : null">
-      <ng-container
-        i18n="
-          Bouton enregistrer de la fenêtre de tarif d'une séance (maquette 02,
-          proposé)@@billing.billable.rate.save"
-        >Enregistrer</ng-container
-      >
-    </button>
-  </div>
-</form>
+    @if (failure(); as message) {
+      <p class="errmsg" role="alert">{{ message }}</p>
+    }
+
+    <div class="acts-row">
+      <button type="button" class="btn outline" (click)="cancel()">
+        <ng-container
+          i18n="
+            Bouton annuler de la fenêtre de tarif d'une séance (maquette 02,
+            proposé)@@billing.billable.rate.cancel"
+          >Annuler</ng-container
+        >
+      </button>
+      <button type="submit" class="btn primary" [attr.aria-disabled]="sending() ? true : null">
+        <ng-container
+          i18n="
+            Bouton enregistrer de la fenêtre de tarif d'une séance (maquette 02,
+            proposé)@@billing.billable.rate.save"
+          >Enregistrer</ng-container
+        >
+      </button>
+    </div>
+  </form>
+</div>

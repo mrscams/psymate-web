@@ -6,6 +6,9 @@
     }
   </p>
   @if (shown()) {
+    @if (overLimit()) {
+      <p class="limit" [id]="limitId">{{ limitText() }}</p>
+    }
     <span class="spacer"></span>
     <button type="button" class="btn ghost" (click)="clear.emit()">
       <ng-container i18n="Bouton de la barre de sélection (maquette 02)@@billing.billable.bar.clear"
@@ -15,8 +18,9 @@
     <button
       type="button"
       class="btn primary"
-      [attr.aria-disabled]="busy() ? true : null"
-      (click)="busy() ? null : create.emit()"
+      [attr.aria-disabled]="blocked() ? true : null"
+      [attr.aria-describedby]="overLimit() ? limitId : null"
+      (click)="blocked() ? null : create.emit()"
     >
       {{ createLabel() }}
     </button>

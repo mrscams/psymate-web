@@ -353,6 +353,22 @@ describe('BillablePage (fiche 34, À facturer)', () => {
     expect(view.router.url).toBe('/facturation/a-facturer');
   });
 
+  it('422 VALIDATION_FAILED sur sessionEntryIds (lot refusé) : avertissement dédié au-dessus de la liste', async () => {
+    const batch = vi.fn().mockRejectedValue({
+      status: 422,
+      code: 'VALIDATION_FAILED',
+      errors: [{ field: 'sessionEntryIds', code: 'OUT_OF_RANGE', message: 'Trop de séances.' }],
+    });
+    const view = await render('/facturation/a-facturer', { batch });
+    await view.click(view.groupBox('Hélène R.'));
+    await view.click(view.groupBox('Léa M.'));
+    await view.click(view.button('Créer 2 brouillons'));
+    expect(view.text(view.el.querySelector('pm-billable-page > .warning'))).toContain(
+      'Ce lot ne peut pas être créé : 200 séances au plus, chacune une seule fois. Réduisez la sélection, puis réessayez.',
+    );
+    expect(view.toasts()).toEqual([]);
+  });
+
   it('422 RATE_REQUIRED : message sur le groupe de la séance', async () => {
     const createDraft = vi
       .fn()

@@ -10,7 +10,7 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import { initials, uniqueId } from '../../../../shared/util';
+import { initials, LoadStatus, uniqueId } from '../../../../shared/util';
 import {
   BillableGroup,
   BillableSessionPatch,
@@ -53,6 +53,8 @@ export class BillableGroupComponent {
   readonly selected = input.required<ReadonlySet<string>>();
   readonly rateFor = input<string | null>(null);
   readonly services = input<readonly BillingService[]>([]);
+  readonly servicesStatus = input<LoadStatus>('loaded');
+  readonly retryServices = output<void>();
   readonly busy = input(false);
   /** Message d'un refus sur ce groupe (422 RATE_REQUIRED), ou null. */
   readonly problem = input<string | null>(null);

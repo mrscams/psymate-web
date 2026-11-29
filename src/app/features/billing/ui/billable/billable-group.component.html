@@ -57,6 +57,8 @@
     [describedBy]="missing() ? warningId : null"
     [rateFor]="rateFor()"
     [services]="services()"
+    [servicesStatus]="servicesStatus()"
+    (retryServices)="retryServices.emit()"
     [busy]="busy()"
     [save]="save()"
     (toggled)="toggled.emit($event)"

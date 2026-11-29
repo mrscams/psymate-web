@@ -13,7 +13,7 @@ import {
 import { MatMenuModule } from '@angular/material/menu';
 import { RouterLink } from '@angular/router';
 
-import { initials, uniqueId } from '../../../../shared/util';
+import { initials, LoadStatus, uniqueId } from '../../../../shared/util';
 import { BillableSessionPatch, DatedSession, isSelectable } from '../../data/billable.model';
 import { BillableOutcome } from '../../data/billable.store';
 import { BillingService } from '../../data/billing-settings.model';
@@ -76,6 +76,8 @@ export class BillableTableComponent {
   /** Séance dont la fenêtre de tarif est ouverte. */
   readonly rateFor = input<string | null>(null);
   readonly services = input<readonly BillingService[]>([]);
+  readonly servicesStatus = input<LoadStatus>('loaded');
+  readonly retryServices = output<void>();
   readonly busy = input(false);
   readonly save =
     input.required<

@@ -9,13 +9,16 @@ import { RateDialogComponent } from './rate-dialog.component';
 async function render(
   session: BillableSession,
   save = vi.fn().mockResolvedValue({ ok: true, value: undefined }),
+  services = SERVICES,
+  servicesStatus: 'loaded' | 'loading' | 'error' = 'loaded',
 ) {
   TestBed.configureTestingModule({ providers: [{ provide: LOCALE_ID, useValue: 'fr' }] });
   const fixture = TestBed.createComponent(RateDialogComponent);
   fixture.componentRef.setInput('session', session);
   fixture.componentRef.setInput('patientName', 'Paul R.');
   fixture.componentRef.setInput('rate', 6000);
-  fixture.componentRef.setInput('services', SERVICES);
+  fixture.componentRef.setInput('services', services);
+  fixture.componentRef.setInput('servicesStatus', servicesStatus);
   fixture.componentRef.setInput('save', save);
   const closed: boolean[] = [];
   fixture.componentInstance.closed.subscribe((saved) => closed.push(saved));
@@ -123,6 +126,33 @@ describe('RateDialogComponent (fiche 34, Changer le tarif de cette séance)', ()
     expect(view.closed).toEqual([]);
     const error = view.el.querySelector(`#${view.amount.getAttribute('aria-describedby')}`);
     expect(error?.textContent?.trim()).toBe('Montant hors limites.');
+  });
+
+  it('séance sans prestation : option « Aucune prestation » choisie ; la garder n’envoie que le montant', async () => {
+    const view = await render(sessionFixture({ serviceId: null, serviceLabel: null }));
+    expect(view.select.value).toBe('');
+    expect(view.select.options[view.select.selectedIndex].textContent?.trim()).toBe(
+      'Aucune prestation',
+    );
+    await view.type('65');
+    view.button('Enregistrer').click();
+    await view.settle();
+    expect(view.save).toHaveBeenCalledWith({ amount: 6500 });
+  });
+
+  it('prestations non chargées : la fenêtre le dit, « Réessayer » relit ; le montant reste modifiable', async () => {
+    const view = await render(sessionFixture(), undefined, [], 'error');
+    // Seule la prestation de la séance reste proposée.
+    expect([...view.select.options].map((o) => o.value)).toEqual(['svc-1']);
+    const alert = view.el.querySelector('[role="alert"]');
+    expect(alert?.textContent).toContain(
+      "Les prestations n'ont pas pu être chargées : seul le montant peut être changé.",
+    );
+    const retried = vi.fn();
+    view.fixture.componentInstance.retryServices.subscribe(retried);
+    view.button('Réessayer').click();
+    expect(retried).toHaveBeenCalledTimes(1);
+    expect(view.amount.value).toBe('60,00');
   });
 
   it('Échap et « Annuler » ferment sans rien envoyer', async () => {

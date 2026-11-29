@@ -41,6 +41,28 @@ describe('SelectionBarComponent (fiche 34, barre flottante)', () => {
     expect(view.text(view.el)).not.toContain('€');
   });
 
+  it('plus de 200 séances : « Créer n brouillons » inactif, la raison dite et reliée au bouton', () => {
+    const ids = Array.from({ length: 201 }, (_, i) => `s${i}`);
+    const view = render({
+      sessionCount: 201,
+      patients: [
+        { patient: HELENE, sessionCount: 101 },
+        { patient: LEA, sessionCount: 100 },
+      ],
+      ids,
+    });
+    const create = [...view.el.querySelectorAll('button')].find(
+      (b) => view.text(b) === 'Créer 2 brouillons',
+    )!;
+    expect(create.getAttribute('aria-disabled')).toBe('true');
+    const reason = view.el.querySelector(`#${create.getAttribute('aria-describedby')}`);
+    expect(view.text(reason)).toBe('200 séances au plus par lot : réduisez la sélection.');
+    const emitted = vi.fn();
+    view.fixture.componentInstance.create.subscribe(emitted);
+    create.click();
+    expect(emitted).not.toHaveBeenCalled();
+  });
+
   it('un patient, une séance : singuliers et « Créer le brouillon » ; inactif pendant une écriture', () => {
     const view = render(
       { sessionCount: 1, patients: [{ patient: LEA, sessionCount: 1 }], ids: ['a'] },

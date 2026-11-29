@@ -15,8 +15,6 @@
 }
 
 .pop {
-  display: grid;
-  gap: 14px;
   box-sizing: border-box;
   width: 340px;
   max-width: calc(100vw - 32px);
@@ -27,6 +25,12 @@
   background: var(--surface-raised);
   box-shadow: 0 8px 24px var(--scrim);
   font: 400 14px/20px var(--font-ui);
+}
+
+form {
+  display: grid;
+  gap: 14px;
+  margin: 0;
 }
 
 .strong {
@@ -127,7 +131,7 @@
   > label {
     position: absolute;
     inset-inline-start: 8px;
-    top: -9px;
+    inset-block-start: -9px;
     padding: 0 4px;
     background: var(--surface-raised);
     color: var(--text-secondary);
@@ -179,4 +183,9 @@
   color: var(--text-secondary);
   font-size: 12px;
   line-height: 16px;
+
+  &.warn {
+    margin: 0;
+    color: var(--warning);
+  }
 }

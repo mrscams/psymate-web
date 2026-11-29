@@ -120,6 +120,8 @@
                 [patientName]="row.row.group.patient.displayName"
                 [rate]="row.row.group.rate"
                 [services]="services()"
+                [servicesStatus]="servicesStatus()"
+                (retryServices)="retryServices.emit()"
                 [save]="saveFor(row.row.session.sessionEntryId)"
                 (closed)="onRateClosed(row.row.session.sessionEntryId, $event)"
               />

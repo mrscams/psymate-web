@@ -169,6 +169,9 @@ test('M15-19 fiche 34 critères 3 et 4 : deux patients cochés → « Créer 2 b
   await closedSession(request, lea, CLINICAL);
   await closedSession(request, lea, CLINICAL);
   await closedSession(request, nour, CLINICAL);
+  // La clôture arrive dans « À facturer » en asynchrone (écouteur de l'API) : on l'attend.
+  await expect.poll(() => billableIds(request, lea)).toHaveLength(2);
+  await expect.poll(() => billableIds(request, nour)).toHaveLength(1);
   await signIn(page, account);
 
   const view = await open(page);
@@ -222,6 +225,7 @@ test('M15-19 fiche 34 critère 5 : « Facturer » sur un groupe ouvre l’édite
   const patient = await createPatient(request, 'Camille Roy');
   const first = await closedSession(request, patient, CLINICAL);
   const second = await closedSession(request, patient, CLINICAL);
+  await expect.poll(() => billableIds(request, patient)).toHaveLength(2);
   await signIn(page, account);
 
   const view = await open(page);
@@ -280,6 +284,7 @@ test('M15-19 fiche 34 critère 7 : « Ne pas facturer » retire la séance, « A
   const patient = await createPatient(request, 'Théo Morel');
   await closedSession(request, patient, CLINICAL);
   await closedSession(request, patient, CLINICAL);
+  await expect.poll(() => billableIds(request, patient)).toHaveLength(2);
   await signIn(page, account);
 
   const view = await open(page);
@@ -329,6 +334,7 @@ test('M15-19 fiche 34 critère 8 : séance facturée depuis un autre onglet entr
   await completeSettings(request);
   const patient = await createPatient(request, 'Marie Dubois');
   const session = await closedSession(request, patient, CLINICAL);
+  await expect.poll(() => billableIds(request, patient)).toHaveLength(1);
   await signIn(page, account);
 
   const view = await open(page);
@@ -376,6 +382,9 @@ test('M15-19 fiche 34 : vue par date (?vue=date), ?jusqu=, tarif d’une séance
   const session = await closedSession(request, ines, CLINICAL);
   await closedSession(request, yanis, CLINICAL);
   await closedSession(request, samir, CLINICAL);
+  await expect.poll(() => billableIds(request, ines)).toHaveLength(1);
+  await expect.poll(() => billableIds(request, yanis)).toHaveLength(1);
+  await expect.poll(() => billableIds(request, samir)).toHaveLength(1);
   await archivePatient(request, samir);
   await signIn(page, account);
 
@@ -460,6 +469,7 @@ test('M15-19 fiche 34 : sous 600 px, une carte par patient, barre de sélection 
   await completeSettings(request);
   const patient = await createPatient(request, 'Hugo Lefèvre');
   await closedSession(request, patient, CLINICAL);
+  await expect.poll(() => billableIds(request, patient)).toHaveLength(1);
   await signIn(page, account);
   await page.setViewportSize({ width: 375, height: 800 });
 

@@ -21,11 +21,12 @@ import {
 } from '@angular/forms';
 
 import { applyProblem, SERVER_ERROR } from '../../../../shared/forms';
-import { uniqueId } from '../../../../shared/util';
+import { LoadStatus, uniqueId } from '../../../../shared/util';
 import { BillableSession, BillableSessionPatch } from '../../data/billable.model';
 import { BillableOutcome } from '../../data/billable.store';
 import { BillingService } from '../../data/billing-settings.model';
 import { amountInput, formatAmount, parseAmount } from '../../data/money';
+import { RETRY_LABEL } from '../invoices/invoice-labels';
 import { digits, weekday } from './billable-format';
 
 /** Montant saisi : lisible et strictement positif (le contrat refuse zéro et le négatif). */
@@ -61,6 +62,9 @@ export class RateDialogComponent implements OnInit {
   /** Tarif commun servi pour le groupe (celui que rend le retour au calcul), ou null. */
   readonly rate = input<number | null>(null);
   readonly services = input<readonly BillingService[]>([]);
+  /** Lecture des prestations : en erreur, la fenêtre le dit et propose « Réessayer ». */
+  readonly servicesStatus = input<LoadStatus>('loaded');
+  readonly retryServices = output<void>();
   /** Écriture par le store de la page ; la liste est relue ensuite. */
   readonly save = input.required<(patch: BillableSessionPatch) => Promise<BillableOutcome>>();
   /** Fermée : `true` après une écriture réussie. */
@@ -82,6 +86,7 @@ export class RateDialogComponent implements OnInit {
   protected readonly failure = signal<string | null>(null);
   private readonly status = toSignal(this.form.events);
 
+  protected readonly retryLabel = RETRY_LABEL;
   protected readonly title = $localize`:Titre de la fenêtre de tarif d'une séance (maquette 02, proposé)@@billing.billable.rate.title:Changer le tarif de cette séance`;
   protected readonly when = computed(() => {
     const occurredOn = this.session().occurredOn;

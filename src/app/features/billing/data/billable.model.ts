@@ -65,6 +65,9 @@ export interface BillableSessionPatch {
   serviceId?: string | null;
 }
 
+/** Séances par lot, au plus (POST /api/invoices/batch : `sessionEntryIds` de 1 à 200). */
+export const BATCH_LIMIT = 200;
+
 /** Vue de la page (`?vue=`) : par patient (défaut) ou par date. */
 export type BillableView = 'patient' | 'date';
 

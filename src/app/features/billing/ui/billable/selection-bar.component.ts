@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 
-import { SelectionSummary } from '../../data/billable.model';
+import { uniqueId } from '../../../../shared/util';
+import { BATCH_LIMIT, SelectionSummary } from '../../data/billable.model';
 
 /**
  * Barre flottante de sélection de « À facturer » (fiche 34, Structure 4 ; maquette facturation/02,
@@ -20,10 +21,19 @@ import { SelectionSummary } from '../../data/billable.model';
 export class SelectionBarComponent {
   readonly selection = input.required<SelectionSummary>();
   readonly busy = input(false);
+  /** Séances par lot, au plus : au-delà, « Créer n brouillons » est inactif et la barre le dit. */
+  readonly limit = input(BATCH_LIMIT);
   readonly clear = output<void>();
   readonly create = output<void>();
 
+  protected readonly limitId = uniqueId('pm-billable-limit');
   protected readonly shown = computed(() => this.selection().sessionCount > 0);
+  protected readonly overLimit = computed(() => this.selection().sessionCount > this.limit());
+  protected readonly blocked = computed(() => this.busy() || this.overLimit());
+  protected readonly limitText = computed(() => {
+    const limit = this.limit();
+    return $localize`:Barre de sélection, lot trop grand (proposé)@@billing.billable.bar.limit:${limit}:limit: séances au plus par lot : réduisez la sélection.`;
+  });
 
   protected readonly sessions = computed(() => {
     const count = this.selection().sessionCount;

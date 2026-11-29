@@ -17,6 +17,7 @@ import { StateAction, StateComponent, ToastService } from '../../../shared/ui';
 import { isRefreshing, stateKind } from '../../../shared/util';
 import {
   allSelectableIds,
+  BATCH_LIMIT,
   BillableGroup,
   BillableSessionPatch,
   BillableView,
@@ -104,6 +105,7 @@ export class BillablePage {
   protected readonly allIds = computed(() => allSelectableIds(this.groups()));
   protected readonly allState = computed(() => checkState(this.allIds(), this.selected()));
   protected readonly services = this.settings.serviceList;
+  protected readonly servicesStatus = computed(() => this.settings.services().status);
 
   protected readonly kind = computed(() =>
     stateKind(this.store.list(), (list) => list.groups.length === 0),
@@ -195,7 +197,7 @@ export class BillablePage {
   /** « Créer n brouillons » : un brouillon par patient ; un seul ouvre l'éditeur. */
   protected async createDrafts(): Promise<void> {
     const ids = this.selection().ids;
-    if (ids.length === 0 || this.store.busy()) return;
+    if (ids.length === 0 || ids.length > BATCH_LIMIT || this.store.busy()) return;
     this.resetProblems();
     const outcome = await this.store.batch(ids);
     void this.figures.refresh();
@@ -277,7 +279,13 @@ export class BillablePage {
   /** « Changer le tarif de cette séance » : la fenêtre, avec les prestations des réglages. */
   protected openRate(sessionEntryId: string): void {
     this.rateFor.set(sessionEntryId);
-    if (this.settings.services().status === 'idle') void this.settings.reloadServices();
+    const status = this.settings.services().status;
+    if (status === 'idle' || status === 'error') void this.settings.reloadServices();
+  }
+
+  /** « Réessayer » de la fenêtre de tarif quand les prestations n'ont pas pu être lues. */
+  protected retryServices(): void {
+    void this.settings.reloadServices();
   }
 
   protected closeRate(): void {
@@ -342,6 +350,18 @@ export class BillablePage {
       case 'SESSION_NOT_BILLABLE':
         this.toasts.warning(
           $localize`:Toast d'une séance qui ne peut plus être facturée (404, proposé)@@billing.billable.notBillable:Une séance ne peut plus être facturée. La liste a été relue.`,
+        );
+        return;
+      case 'VALIDATION_FAILED':
+        // Lot refusé par le serveur (plus de 200 séances, doublon…) : la sélection est à revoir.
+        if (problem.errors?.some((error) => error.field.startsWith('sessionEntryIds'))) {
+          this.actionProblem.set(
+            $localize`:Avertissement d'un lot refusé par le serveur, sessionEntryIds (proposé)@@billing.billable.batchRefused:Ce lot ne peut pas être créé : ${BATCH_LIMIT}:limit: séances au plus, chacune une seule fois. Réduisez la sélection, puis réessayez.`,
+          );
+          return;
+        }
+        this.actionProblem.set(
+          $localize`:Avertissement d'une écriture refusée dans « À facturer » (proposé)@@billing.billable.failed:L'opération n'a pas abouti. Réessayez.`,
         );
         return;
       default:
