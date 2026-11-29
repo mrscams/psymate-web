@@ -140,6 +140,7 @@ function editorMessage(errors: ValidationErrors | null): string | null {
   if (errors['priceFormat']) return EDITOR_MESSAGES.priceFormat;
   if (errors['quantity']) return EDITOR_MESSAGES.quantity;
   if (errors['lineDate']) return EDITOR_MESSAGES.date;
+  if (errors['receivedRequired']) return EDITOR_MESSAGES.receivedOn;
   if (errors['required']) return EDITOR_MESSAGES.label;
   return firstMessage(errors);
 }
@@ -243,8 +244,10 @@ export class InvoiceEditorPage {
 
   protected readonly draft = this.store.draft;
   protected readonly loadKind = computed(() => {
-    if (!this.routeId()) return null;
     const invoice = this.store.invoice();
+    // Un document émis ne montre jamais l'éditeur : chargement jusqu'à la redirection (fiche 36).
+    if (invoice.data && invoice.data.status !== 'draft') return 'loading';
+    if (!this.routeId()) return null;
     if (invoice.data) return null;
     if (invoice.status === 'error') return this.notFound() ? 'empty' : 'error';
     return 'loading';
@@ -314,18 +317,24 @@ export class InvoiceEditorPage {
     const days = this.lines
       .getRawValue()
       .filter((line) => line.sessionEntryId && line.occurredOn)
-      .map((line) => this.dayMonth(line.occurredOn));
+      .map((line) => line.occurredOn)
+      .sort();
     if (days.length === 0) return null;
     if (days.length === 1) {
-      return $localize`:Aide sous les lignes, une ligne de séance (maquette 03)@@billing.editor.hint.one:La ligne de séance vient de la séance du ${days[0]}:day:. Retirer une ligne renvoie la séance dans « À facturer ».`;
+      const day = this.dayMonth(days[0]);
+      return $localize`:Aide sous les lignes, une ligne de séance (maquette 03)@@billing.editor.hint.one:La ligne vient de la séance du ${day}:day:. Retirer une ligne renvoie la séance dans « À facturer ».`;
     }
+    const firstDay = days[0];
+    const lastDay = days[days.length - 1];
+    // « du 12 et du 19 novembre » : le mois n'est écrit qu'une fois s'il est le même (maquette 03).
+    const sameMonth = firstDay.slice(0, 7) === lastDay.slice(0, 7);
+    const first = sameMonth ? this.dayOnly(firstDay) : this.dayMonth(firstDay);
+    const last = this.dayMonth(lastDay);
     if (days.length === 2) {
-      return $localize`:Aide sous les lignes, deux lignes de séance (maquette 03)@@billing.editor.hint.two:Les deux lignes de séance viennent des séances du ${days[0]}:first: et du ${days[1]}:second:. Retirer une ligne renvoie la séance dans « À facturer ».`;
+      return $localize`:Aide sous les lignes, deux lignes de séance (maquette 03)@@billing.editor.hint.two:Les deux lignes viennent des séances du ${first}:first: et du ${last}:second:. Retirer une ligne renvoie la séance dans « À facturer ».`;
     }
     const count = days.length;
-    const first = days[0];
-    const last = days[days.length - 1];
-    return $localize`:Aide sous les lignes, plusieurs lignes de séance (maquette 03)@@billing.editor.hint.many:Les ${count}:count: lignes de séance viennent des séances du ${first}:first: au ${last}:last:. Retirer une ligne renvoie la séance dans « À facturer ».`;
+    return $localize`:Aide sous les lignes, plusieurs lignes de séance (maquette 03)@@billing.editor.hint.many:Les ${count}:count: lignes viennent des séances du ${first}:first: au ${last}:last:. Retirer une ligne renvoie la séance dans « À facturer ».`;
   });
   protected readonly discountHint = computed(() => {
     this.lineCount();
@@ -386,6 +395,8 @@ export class InvoiceEditorPage {
   private syncing = false;
   private textTimer: ReturnType<typeof setTimeout> | undefined;
   private startedFor: string | null | undefined;
+  /** Émission en cours (dialogue ouvert) : la navigation revient à issued(). */
+  private issuing = false;
   /** Création du brouillon en cours (une seule à la fois). */
   private creation: Promise<boolean> | null = null;
 
@@ -423,10 +434,19 @@ export class InvoiceEditorPage {
     // Un brouillon lu (ou relu) qui n'est plus un brouillon : la facture émise (fiche 36).
     effect(() => {
       const draft = this.draft();
-      if (draft && draft.status !== 'draft' && draft.number) {
+      // Pendant une émission, issued() navigue lui-même après l'envoi par e-mail et le toast.
+      if (draft && draft.status !== 'draft' && draft.number && !this.issuing) {
         untracked(
           () => void this.router.navigate(['/facturation', draft.number], { replaceUrl: true }),
         );
+      }
+    });
+
+    // Bandeau des réglages incomplets : effacé par une relecture des réglages complets.
+    effect(() => {
+      const settings = this.store.settings();
+      if (settings.status === 'loaded' && settings.data?.missing.length === 0) {
+        untracked(() => this.missing.set([]));
       }
     });
 
@@ -513,6 +533,8 @@ export class InvoiceEditorPage {
       if (draft.patient.id === choice.id) return;
       const result = await this.store.save({ patientId: choice.id });
       if (!result.ok) {
+        // Changement refusé : le champ revient au patient du brouillon.
+        this.patientField()?.reset();
         this.applyWriteProblem(result.problem);
         return;
       }
@@ -549,6 +571,7 @@ export class InvoiceEditorPage {
     }
     const invoice = result.invoice;
     this.startedFor = invoice.id;
+    this.linesError.set(null);
     void this.router.navigate(['/facturation', 'brouillons', invoice.id], { replaceUrl: true });
     // Les lignes relues remplacent celles de l'écran si rien n'a changé depuis l'envoi ; sinon la
     // prochaine sortie de champ enverra la différence.
@@ -623,12 +646,14 @@ export class InvoiceEditorPage {
   }
 
   protected addFree(): void {
+    this.linesError.set(null);
     this.lines.push(this.lineGroup());
     this.lineCount.set(this.lines.length);
     this.focusLine(this.lines.length - 1, 'label');
   }
 
   protected addDiscount(): void {
+    this.linesError.set(null);
     this.lines.push(this.lineGroup({ discount: true, label: this.discountLabel }));
     this.lineCount.set(this.lines.length);
     this.focusLine(this.lines.length - 1, 'unitPrice');
@@ -649,6 +674,9 @@ export class InvoiceEditorPage {
     const patient = this.chosenPatient();
     if (!patient || !(await this.ensureDraft())) return;
     this.sessionsOpen.set(true);
+    // Une ligne retirée juste avant rend sa séance : la liste est lue après les enregistrements.
+    this.commitLines();
+    await this.store.settle();
     void this.store.loadBillable(patient.id);
   }
 
@@ -673,6 +701,7 @@ export class InvoiceEditorPage {
 
   protected pickSession(session: BillableSessionOption): void {
     this.sessionsOpen.set(false);
+    this.linesError.set(null);
     this.lines.push(
       this.lineGroup({
         sessionEntryId: session.sessionEntryId,
@@ -684,6 +713,8 @@ export class InvoiceEditorPage {
       }),
     );
     this.lineCount.set(this.lines.length);
+    // Séance sans tarif : la ligne reste à l'écran, son erreur de prix visible.
+    if (session.amount === null) this.lines.at(this.lines.length - 1).markAllAsTouched();
     this.commitLines();
     this.document.querySelector<HTMLElement>('#pm-add-session')?.focus();
   }
@@ -844,8 +875,19 @@ export class InvoiceEditorPage {
     if (!result.ok) return;
     clearServerErrors(this.form);
     this.invoicedLine.set(null);
-    this.missing.set([]);
-    if (this.edits === mark && this.store.saveStatus() !== 'saving') this.sync(result.invoice);
+    if (this.edits === mark && this.store.saveStatus() !== 'saving') this.realign(result.invoice);
+  }
+
+  /**
+   * Après un enregistrement : l'en-tête reprend la facture relue ; les lignes seulement si celles
+   * de l'écran sont toutes valides et égales à ce qui a été envoyé (une ligne pas encore valide,
+   * « Ligne libre » ou « Remise » sans prix, n'est jamais effacée par l'enregistrement d'un autre
+   * champ).
+   */
+  private realign(invoice: Invoice): void {
+    const screen = JSON.stringify(this.lines.getRawValue().map(lineFromForm));
+    if (screen === this.sentLines) this.syncLines(invoice);
+    this.syncHeader(invoice);
   }
 
   protected retrySave(): void {
@@ -895,6 +937,13 @@ export class InvoiceEditorPage {
       case 'INVOICE_NOT_FOUND': {
         const id = this.routeId();
         if (id) void this.open(id);
+        return;
+      }
+      case 'SESSION_NOT_BILLABLE': {
+        // Séance archivée ou devenue non facturable : le brouillon est relu, le message reste.
+        const id = this.routeId() ?? this.draft()?.id;
+        if (id)
+          void this.open(id).then(() => this.linesError.set(EDITOR_MESSAGES.sessionNotBillable));
         return;
       }
       default:
@@ -985,14 +1034,21 @@ export class InvoiceEditorPage {
   /** Saisies de l'éditeur vide à envoyer au brouillon créé. */
   private headerPatch(invoice: Invoice): DraftPatch {
     const patch: DraftPatch = {};
+    const { controls } = this.form;
     const value = this.form.getRawValue();
-    if (value.issueDate && value.issueDate !== invoice.issueDate) patch.issueDate = value.issueDate;
-    if (value.dueTerm !== invoice.dueTerm) {
+    // Seuls les champs modifiés par l'utilisateur partent : la date du jour du navigateur n'est
+    // jamais envoyée d'elle-même (le serveur prend le jour de Paris).
+    if (controls.issueDate.dirty && value.issueDate && value.issueDate !== invoice.issueDate) {
+      patch.issueDate = value.issueDate;
+    }
+    if ((controls.dueTerm.dirty || controls.dueOn.dirty) && value.dueTerm !== invoice.dueTerm) {
       if (value.dueTerm !== 'date') patch.dueTerm = value.dueTerm;
       else if (value.dueOn) Object.assign(patch, { dueTerm: 'date', dueOn: value.dueOn });
     }
     const note = value.footerNote.trim() || null;
-    if (note !== (invoice.footerNote?.trim() || null)) patch.footerNote = note;
+    if (controls.footerNote.dirty && note !== (invoice.footerNote?.trim() || null)) {
+      patch.footerNote = note;
+    }
     return patch;
   }
 
@@ -1051,7 +1107,14 @@ export class InvoiceEditorPage {
       return;
     }
     const paid = this.form.controls.alreadyPaid;
-    if (this.lines.invalid || (paid.controls.enabled.value && !paid.controls.receivedOn.value)) {
+    const receivedOn = paid.controls.receivedOn;
+    const missingDate = paid.controls.enabled.value && !receivedOn.value;
+    if (missingDate) {
+      // « Déjà réglée » cochée : « Reçu le » est requis, message sous le champ.
+      receivedOn.setErrors({ ...(receivedOn.errors ?? {}), receivedRequired: true });
+      receivedOn.markAsTouched();
+    }
+    if (this.lines.invalid || missingDate) {
       this.lines.markAllAsTouched();
       paid.markAllAsTouched();
       this.formValueTick();
@@ -1063,6 +1126,7 @@ export class InvoiceEditorPage {
     await this.store.settle();
     const current = this.draft();
     if (!current || current.status !== 'draft') return;
+    this.issuing = true;
     const ref = this.dialog.open<IssueDialogComponent, IssueDialogData, IssueDialogResult>(
       IssueDialogComponent,
       {
@@ -1081,12 +1145,16 @@ export class InvoiceEditorPage {
       },
     );
     ref.afterClosed().subscribe((result) => {
+      if (result?.kind === 'issued') {
+        void this.issued(result.invoice, result.send);
+        return;
+      }
+      this.issuing = false;
       if (!result) {
         trigger.focus();
         return;
       }
-      if (result.kind === 'issued') void this.issued(result.invoice, result.send);
-      else this.applyIssueProblem(result.problem);
+      this.applyIssueProblem(result.problem);
     });
   }
 
@@ -1163,6 +1231,16 @@ export class InvoiceEditorPage {
     return new Intl.DateTimeFormat(formatLocale(this.locale), {
       day: 'numeric',
       month: 'long',
+      timeZone: 'UTC',
+    }).format(date);
+  }
+
+  /** « 12 » : le jour seul, quand le mois suit (« du 12 et du 19 novembre »). */
+  private dayOnly(value: string): string {
+    const date = new Date(`${value}T00:00:00Z`);
+    if (Number.isNaN(date.getTime())) return '';
+    return new Intl.DateTimeFormat(formatLocale(this.locale), {
+      day: 'numeric',
       timeZone: 'UTC',
     }).format(date);
   }

@@ -132,10 +132,12 @@ export const InvoiceDraftStore = signalStore(
           for (const resolve of batch.waiters) resolve({ ok: false, problem });
           return;
         }
+        // Un PATCH resté sans réponse part avec le suivant (les clés récentes l'emportent).
+        const patch = mergePatch(lastFailed ?? {}, batch.patch);
         patchState(store, { saveStatus: 'saving' });
         let result: WriteResult;
         try {
-          const invoice = await api.update(id, batch.patch);
+          const invoice = await api.update(id, patch);
           lastFailed = null;
           accept(invoice);
           patchState(store, { saveStatus: pending ? 'saving' : 'saved' });
@@ -143,10 +145,11 @@ export const InvoiceDraftStore = signalStore(
         } catch (error) {
           const problem = asProblem(error);
           // Un refus du serveur (422, 409) se pose sur son champ : seul un échec sans réponse
-          // utilisable passe par « Non enregistré ».
+          // utilisable passe par « Non enregistré », qui reste tant que le PATCH n'est pas renvoyé.
           const transient = problem.status === 0 || problem.status >= 500;
-          if (transient) lastFailed = { ...(lastFailed ?? {}), ...batch.patch };
-          patchState(store, { saveStatus: transient ? 'failed' : pending ? 'saving' : 'saved' });
+          if (transient) lastFailed = patch;
+          const status: SaveStatus = lastFailed ? 'failed' : pending ? 'saving' : 'saved';
+          patchState(store, { saveStatus: status });
           result = { ok: false, problem };
         }
         for (const resolve of batch.waiters) resolve(result);
@@ -173,7 +176,7 @@ export const InvoiceDraftStore = signalStore(
       function save(patch: DraftPatch): Promise<WriteResult> {
         return new Promise((resolve) => {
           if (pending) {
-            pending.patch = { ...pending.patch, ...patch };
+            pending.patch = mergePatch(pending.patch, patch);
             pending.waiters.push(resolve);
             return;
           }
@@ -217,10 +220,8 @@ export const InvoiceDraftStore = signalStore(
 
         /** « Réessayer » de « Non enregistré » : le dernier PATCH refusé faute de réponse. */
         retry(): Promise<WriteResult> | null {
-          const patch = lastFailed;
-          if (!patch) return null;
-          lastFailed = null;
-          return save(patch);
+          // Le lot suivant reprend le PATCH resté sans réponse (flush).
+          return lastFailed ? save({}) : null;
         },
 
         /** Séances à facturer du patient, relues à chaque ouverture de la liste. */
@@ -313,3 +314,13 @@ export const InvoiceDraftStore = signalStore(
     },
   ),
 );
+
+/**
+ * Fusion de deux PATCH (le plus récent l'emporte, `lines` remplace tout) ; une échéance qui n'est
+ * pas `date` efface `dueOn` (le serveur la refuserait, INVALID_VALUE).
+ */
+export function mergePatch(older: DraftPatch, newer: DraftPatch): DraftPatch {
+  const merged: DraftPatch = { ...older, ...newer };
+  if (merged.dueTerm && merged.dueTerm !== 'date') delete merged.dueOn;
+  return merged;
+}

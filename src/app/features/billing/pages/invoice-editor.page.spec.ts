@@ -252,6 +252,11 @@ describe('InvoiceEditorPage (fiche 35)', () => {
     expect(squash(el.querySelector('.sect .hint')?.textContent)).toContain(
       'Adresse de facturation : 8 avenue Parmentier, 75011 Paris · Modifier dans la fiche',
     );
+    // Aide de la maquette 03, mêmes mots.
+    const hints = [...el.querySelectorAll('.sect .hint')].map((p) => squash(p.textContent));
+    expect(hints).toContain(
+      'Les deux lignes viennent des séances du 12 et du 19 novembre. Retirer une ligne renvoie la séance dans « À facturer ».',
+    );
     // Noms accessibles des champs du tableau : colonne et rang.
     expect(rows[1].querySelector('input[id$="unitPrice"]')?.getAttribute('aria-label')).toBe(
       'Prix unitaire, ligne 2',
@@ -295,6 +300,60 @@ describe('InvoiceEditorPage (fiche 35)', () => {
     expect(update).not.toHaveBeenCalled();
     expect(squash(el.querySelector('tr.line-error')?.textContent)).toBe(
       'Indiquez un prix supérieur à zéro, ou retirez la ligne.',
+    );
+  });
+
+  it('une ligne pas encore valide n’est pas effacée quand un autre champ s’enregistre', async () => {
+    const update = vi.fn().mockResolvedValue(draftFixture({ footerNote: 'Mutuelle' }));
+    const { el, button, click, type } = await render({ api: { update } });
+    await click(button('Ligne libre'));
+    await click(button('Remise'));
+    expect(el.querySelectorAll('tr.line')).toHaveLength(4);
+    await type('field-footerNote', 'Mutuelle');
+    expect(update).toHaveBeenCalledWith(DRAFT_ID, { footerNote: 'Mutuelle' });
+    // Les deux lignes sans prix restent à l'écran, et la mention relue aussi.
+    expect(el.querySelectorAll('tr.line')).toHaveLength(4);
+    expect(el.querySelector<HTMLInputElement>('#field-lines-3-label')?.value).toBe('Remise');
+    expect(el.querySelector<HTMLTextAreaElement>('#field-footerNote')?.value).toBe('Mutuelle');
+  });
+
+  it('changement de patient refusé : le champ revient au patient du brouillon', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const update = vi.fn().mockRejectedValue({
+        status: 422,
+        code: 'VALIDATION_FAILED',
+        errors: [
+          { field: 'patientId', code: 'INVALID_VALUE', message: 'Lignes de séance présentes.' },
+        ],
+      });
+      const searchPatients = vi.fn().mockResolvedValue([{ id: 'p2', displayName: 'Léa Martin' }]);
+      const { el, field, settle } = await render({ api: { update, searchPatients } });
+      const input = field('pm-ed-patient-field');
+      input.value = 'Léa';
+      input.dispatchEvent(new Event('input'));
+      await vi.advanceTimersByTimeAsync(400);
+      await settle();
+      el.querySelector<HTMLElement>('[role="option"]')!.click();
+      await settle();
+      expect(update).toHaveBeenCalledWith(DRAFT_ID, { patientId: 'p2' });
+      expect(field('pm-ed-patient-field').value).toBe('Nour Khalil');
+      expect(squash(el.querySelector('#pm-ed-patient-error')?.textContent)).toBe(
+        'Lignes de séance présentes.',
+      );
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('« Déjà réglée » sans « Reçu le » : message sous le champ, pas de dialogue', async () => {
+    const { el, button, click, type, open } = await render({});
+    await click(el.querySelector<HTMLElement>('.check.paid input')!);
+    await type('field-alreadyPaid-receivedOn', '');
+    await click(button('Émettre la facture'));
+    expect(open).not.toHaveBeenCalled();
+    expect(squash(el.querySelector('#field-alreadyPaid-receivedOn-error')?.textContent)).toBe(
+      'Indiquez la date de réception du paiement.',
     );
   });
 

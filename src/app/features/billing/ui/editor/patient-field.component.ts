@@ -88,6 +88,13 @@ export class PatientFieldComponent {
       });
   }
 
+  /** Rend au champ le patient choisi (changement refusé par le serveur). */
+  reset(): void {
+    this.listOpen.set(false);
+    this.store.clear();
+    this.restore(this.chosen());
+  }
+
   focus(): void {
     this.field().nativeElement.focus();
   }

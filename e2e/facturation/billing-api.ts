@@ -240,6 +240,7 @@ export async function closedSession(
 }
 
 export interface InvoiceLineRead {
+  occurredOn: string | null;
   label: string;
   quantity: number;
   unitPrice: number;

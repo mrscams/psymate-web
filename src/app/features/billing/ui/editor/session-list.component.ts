@@ -79,20 +79,33 @@ export class SessionListComponent {
     );
   }
 
-  protected day(session: BillableSessionOption): string {
+  /** « jeu. » : jour de la semaine en lettres, dans le sens de la page. */
+  protected weekday(session: BillableSessionOption): string {
+    const date = this.date(session);
+    return date
+      ? new Intl.DateTimeFormat(formatLocale(this.locale), {
+          weekday: 'short',
+          timeZone: 'UTC',
+        }).format(date)
+      : '';
+  }
+
+  /** « 29/10/2026 » : la date en chiffres (police à chasse fixe, de gauche à droite). */
+  protected digits(session: BillableSessionOption): string {
+    const date = this.date(session);
+    return date
+      ? new Intl.DateTimeFormat(formatLocale(this.locale), {
+          day: '2-digit',
+          month: '2-digit',
+          year: 'numeric',
+          timeZone: 'UTC',
+        }).format(date)
+      : '';
+  }
+
+  private date(session: BillableSessionOption): Date | null {
     const date = new Date(`${session.occurredOn}T00:00:00Z`);
-    if (Number.isNaN(date.getTime())) return '';
-    const locale = formatLocale(this.locale);
-    const weekday = new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' }).format(
-      date,
-    );
-    const digits = new Intl.DateTimeFormat(locale, {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-      timeZone: 'UTC',
-    }).format(date);
-    return `${weekday} ${digits}`;
+    return Number.isNaN(date.getTime()) ? null : date;
   }
 
   protected sub(session: BillableSessionOption): string {

@@ -30,6 +30,8 @@ export const EDITOR_MESSAGES = {
   sessionInvoiced: $localize`:Erreur d'une ligne de séance déjà facturée ailleurs (409 SESSION_ALREADY_INVOICED)@@billing.editor.error.sessionInvoiced:Cette séance est déjà dans une autre facture.`,
   patientArchived: $localize`:Erreur sous le patient, patient archivé (409 PATIENT_ARCHIVED)@@billing.editor.error.patientArchived:Ce patient est archivé : aucune nouvelle facture ne peut être préparée pour lui.`,
   patientUnavailable: $localize`:Erreur sous le patient, patient inaccessible (404 PATIENT_NOT_FOUND)@@billing.editor.error.patientUnavailable:Ce patient n'est plus accessible : choisissez-en un autre.`,
+  receivedOn: $localize`:Erreur sous Reçu le, Déjà réglée cochée sans date (proposé)@@billing.editor.error.receivedOn:Indiquez la date de réception du paiement.`,
+  sessionNotBillable: $localize`:Erreur sous les prestations, séance devenue non facturable (404 SESSION_NOT_BILLABLE, proposé)@@billing.editor.error.sessionNotBillable:Une séance ne peut plus être facturée : le brouillon a été relu.`,
   date: $localize`:Erreur sous une date illisible de ligne@@billing.editor.error.date:Date invalide.`,
   failed: $localize`:Erreur générique d'une écriture de l'éditeur@@billing.editor.error.failed:L'opération n'a pas abouti. Réessayez.`,
 };

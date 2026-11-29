@@ -50,11 +50,6 @@ export class InvoiceDraftApi {
     return toInvoice(await firstValueFrom(this.invoices.getInvoice(id)));
   }
 
-  /** GET by-number : la facture émise (redirection d'un brouillon émis ailleurs). */
-  async byNumber(number: string): Promise<Invoice> {
-    return toInvoice(await firstValueFrom(this.invoices.getInvoiceByNumber(number)));
-  }
-
   /** PATCH : fusion partielle ; `recipient: null` rend le destinataire par défaut. */
   async update(id: string, patch: DraftPatch): Promise<Invoice> {
     // Le contrat marque `recipient` non nullable alors que null y est documenté (L5.6) : le corps

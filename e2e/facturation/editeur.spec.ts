@@ -152,6 +152,9 @@ test('M15-17 fiche 35 : ouvert depuis « À facturer », une ligne par séance a
   await expect(editor.patient).toHaveValue('Léa Martin');
   await expect(editor.lines).toHaveCount(2);
   for (const [index, line] of created.lines.entries()) {
+    // Une ligne par séance, datée (jour de la séance, JJ/MM/AAAA).
+    const [year, month, day] = line.occurredOn!.split('-');
+    await expect(editor.lines.nth(index).locator('.ro')).toHaveText(`${day}/${month}/${year}`);
     await expect(editor.label(index + 1)).toHaveValue(line.label);
     expect(squash(await editor.amount(index + 1).textContent())).toBe(euros(line.amount));
   }
@@ -209,6 +212,7 @@ test('M15-17 fiche 35 : retirer une ligne de séance la rend à « À facturer �
   const list = editor.root.getByRole('dialog', { name: 'Séances non facturées de Hélène Roussel' });
   await expect(list).toBeVisible();
   await expect(list.locator('.pick')).toHaveCount(1);
+  await axeBothThemes(page);
   await list.locator('.pick').click();
   await expect(editor.lines).toHaveCount(2);
   await expect.poll(() => billableIds(request, patient)).toEqual([]);
@@ -368,6 +372,7 @@ test('M15-17 fiche 39 critère 5 : une prestation ajoutée aux réglages est pro
     .toBe(service.id);
   const saved = await readInvoice(request, created.id);
   expect(saved.lines[1].unitPrice).toBe(4500);
+  await axeBothThemes(page);
 });
 
 test('M15-17 fiche 35 : remise en montant négatif ; sous 900 px l’aperçu est replié derrière « Voir l’aperçu » ; brouillon introuvable', async ({

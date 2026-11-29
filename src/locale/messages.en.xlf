@@ -7192,29 +7192,29 @@
         <note priority="1" from="description">Nombre de lignes de la facture (maquette 03)</note>
       </trans-unit>
       <trans-unit id="billing.editor.hint.one" datatype="html">
-        <source>La ligne de séance vient de la séance du <x id="day" equiv-text="days[0]"/>. Retirer une ligne renvoie la séance dans « À facturer ».</source>
-        <target state="translated">The session line comes from the session of <x id="day" equiv-text="days[0]"/>. Removing a line sends the session back to “To invoice”.</target>
+        <source>La ligne vient de la séance du <x id="day" equiv-text="day"/>. Retirer une ligne renvoie la séance dans « À facturer ».</source>
+        <target state="translated">The line comes from the session of <x id="day" equiv-text="day"/>. Removing a line sends the session back to “To invoice”.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/billing/pages/invoice-editor.page.ts</context>
-          <context context-type="linenumber">320</context>
+          <context context-type="linenumber">325</context>
         </context-group>
         <note priority="1" from="description">Aide sous les lignes, une ligne de séance (maquette 03)</note>
       </trans-unit>
       <trans-unit id="billing.editor.hint.two" datatype="html">
-        <source>Les deux lignes de séance viennent des séances du <x id="first" equiv-text="days[0]"/> et du <x id="second" equiv-text="days[1]"/>. Retirer une ligne renvoie la séance dans « À facturer ».</source>
-        <target state="translated">The two session lines come from the sessions of <x id="first" equiv-text="days[0]"/> and <x id="second" equiv-text="days[1]"/>. Removing a line sends the session back to “To invoice”.</target>
+        <source>Les deux lignes viennent des séances du <x id="first" equiv-text="first"/> et du <x id="second" equiv-text="last"/>. Retirer une ligne renvoie la séance dans « À facturer ».</source>
+        <target state="translated">The two lines come from the sessions of <x id="first" equiv-text="first"/> and <x id="second" equiv-text="last"/>. Removing a line sends the session back to “To invoice”.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/billing/pages/invoice-editor.page.ts</context>
-          <context context-type="linenumber">323</context>
+          <context context-type="linenumber">334</context>
         </context-group>
         <note priority="1" from="description">Aide sous les lignes, deux lignes de séance (maquette 03)</note>
       </trans-unit>
       <trans-unit id="billing.editor.hint.many" datatype="html">
-        <source>Les <x id="count" equiv-text="count"/> lignes de séance viennent des séances du <x id="first" equiv-text="first"/> au <x id="last" equiv-text="last"/>. Retirer une ligne renvoie la séance dans « À facturer ».</source>
-        <target state="translated">The <x id="count" equiv-text="count"/> session lines come from the sessions of <x id="first" equiv-text="first"/> to <x id="last" equiv-text="last"/>. Removing a line sends the session back to “To invoice”.</target>
+        <source>Les <x id="count" equiv-text="count"/> lignes viennent des séances du <x id="first" equiv-text="first"/> au <x id="last" equiv-text="last"/>. Retirer une ligne renvoie la séance dans « À facturer ».</source>
+        <target state="translated">The <x id="count" equiv-text="count"/> lines come from the sessions of <x id="first" equiv-text="first"/> to <x id="last" equiv-text="last"/>. Removing a line sends the session back to “To invoice”.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/billing/pages/invoice-editor.page.ts</context>
-          <context context-type="linenumber">328</context>
+          <context context-type="linenumber">337</context>
         </context-group>
         <note priority="1" from="description">Aide sous les lignes, plusieurs lignes de séance (maquette 03)</note>
       </trans-unit>
@@ -7797,6 +7797,24 @@
           <context context-type="linenumber">108</context>
         </context-group>
         <note priority="1" from="description">Séance sans prestation dans la liste des séances non facturées</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.error.receivedOn" datatype="html">
+        <source>Indiquez la date de réception du paiement.</source>
+        <target state="translated">Enter the date the payment was received.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/editor/editor-labels.ts</context>
+          <context context-type="linenumber">33</context>
+        </context-group>
+        <note priority="1" from="description">Erreur sous Reçu le, Déjà réglée cochée sans date (proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.editor.error.sessionNotBillable" datatype="html">
+        <source>Une séance ne peut plus être facturée : le brouillon a été relu.</source>
+        <target state="translated">A session can no longer be invoiced: the draft has been reloaded.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/editor/editor-labels.ts</context>
+          <context context-type="linenumber">34</context>
+        </context-group>
+        <note priority="1" from="description">Erreur sous les prestations, séance devenue non facturable (404 SESSION_NOT_BILLABLE, proposé)</note>
       </trans-unit>
       <trans-unit id="account.security.pageTitle" datatype="html">
         <source>Compte et sécurité · PsyMate</source>

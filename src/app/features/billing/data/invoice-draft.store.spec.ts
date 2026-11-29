@@ -4,7 +4,7 @@ import { BillingSettingsApi } from './billing-settings.api';
 import { SERVICES, settingsFixture } from './billing-settings.fixtures';
 import { InvoiceDraftApi } from './invoice-draft.api';
 import { DRAFT_ID, draftFixture, PATIENT_ID, patientFixture } from './invoice-draft.fixtures';
-import { InvoiceDraftStore } from './invoice-draft.store';
+import { InvoiceDraftStore, mergePatch } from './invoice-draft.store';
 import { InvoicesApi } from './invoices.api';
 
 const problem = (status: number, code: string, extra?: Record<string, unknown>) => ({
@@ -97,6 +97,41 @@ describe('InvoiceDraftStore (fiche 35)', () => {
     expect(store.saveStatus()).toBe('saved');
     await store.save({ footerNote: 'x'.repeat(600) });
     expect(store.saveStatus()).toBe('saved');
+  });
+
+  it('un PATCH resté sans réponse n’est pas oublié : il part avec le suivant ; « Non enregistré » jusque-là', async () => {
+    const update = vi
+      .fn()
+      .mockRejectedValueOnce(problem(503, 'SERVICE_UNAVAILABLE'))
+      .mockRejectedValueOnce(problem(422, 'VALIDATION_FAILED'))
+      .mockResolvedValueOnce(draftFixture());
+    const store = setup({ get: vi.fn().mockResolvedValue(draftFixture()), update });
+    await store.open(DRAFT_ID);
+    await store.save({ footerNote: 'Mutuelle' });
+    expect(store.saveStatus()).toBe('failed');
+    // Un refus de champ ne vide pas le PATCH en attente.
+    await store.save({ issueDate: '2026-11-21' });
+    expect(update).toHaveBeenLastCalledWith(DRAFT_ID, {
+      footerNote: 'Mutuelle',
+      issueDate: '2026-11-21',
+    });
+    expect(store.saveStatus()).toBe('failed');
+    await store.save({ dueTerm: 'days_15' });
+    expect(update).toHaveBeenLastCalledWith(DRAFT_ID, {
+      footerNote: 'Mutuelle',
+      dueTerm: 'days_15',
+    });
+    expect(store.saveStatus()).toBe('saved');
+  });
+
+  it('fusion : une échéance autre que « date » retire dueOn', () => {
+    expect(mergePatch({ dueTerm: 'date', dueOn: '2026-12-01' }, { dueTerm: 'days_30' })).toEqual({
+      dueTerm: 'days_30',
+    });
+    expect(mergePatch({ dueOn: '2026-12-01' }, { dueTerm: 'date' })).toEqual({
+      dueTerm: 'date',
+      dueOn: '2026-12-01',
+    });
   });
 
   it('brouillon introuvable : l’erreur 404 est gardée pour l’écran', async () => {
