@@ -53,6 +53,9 @@ test.beforeEach(async ({ page }) => {
  */
 function currentMonth() {
   const today = parisDay();
+  // Veille du jour de Paris, calculée en UTC sur la date ISO (ni fuseau de la machine ni heure d'été).
+  const [ty, tm, td] = today.split('-').map(Number);
+  const yesterday = new Date(Date.UTC(ty, tm - 1, td - 1)).toISOString().slice(0, 10);
   const month = today.slice(0, 7);
   const [year, m] = month.split('-').map(Number);
   const last = new Date(Date.UTC(year, m, 0)).getUTCDate();
