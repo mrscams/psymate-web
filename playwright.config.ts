@@ -21,6 +21,8 @@ const WEB_PORT = new URL(WEB).port || '80';
 
 export default defineConfig({
   testDir: 'e2e',
+  // Session de l'administrateur e2e ouverte une fois par lancement (sans effet s'il est absent).
+  globalSetup: './e2e/support/admin.setup.ts',
   fullyParallel: true,
   forbidOnly: CI,
   retries: CI ? 1 : 0,

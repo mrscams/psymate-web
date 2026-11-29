@@ -46,6 +46,23 @@ règle que `tools/serve-dist.mjs`.
 
 Adresses des e2e (`e2e/support/env.ts`), pour jouer contre une seconde pile locale : `E2E_API_URL` (défaut `http://localhost:8080`), `E2E_MAILPIT_URL` (défaut `http://localhost:8025`), `E2E_WEB_URL` (défaut `http://localhost:4200`, son port sert aussi à `tools/serve-dist.mjs`).
 
+### Administrateur e2e
+
+Une quarantaine de tests (flux 10, compte suspendu, fiche publique d'un praticien validé, envoi d'une facture par e-mail) ont besoin d'un administrateur. Il n'est pas dans le seed. Sans lui, ces tests sont ignorés avec un message.
+
+- **En CI** : le job `e2e` joue d'abord toute la suite sans administrateur (ces tests y sont ignorés), puis crée l'administrateur dans la base jetable du job (`tools/e2e-admin.mjs --github-env`) et rejoue les fichiers vérifiés verts avec lui : `facturation/facture`, `compte-suspendu`, `flux-10-admin/admin`, `flux-10-admin/mise-en-page`, `arabe/libelles-catalogue`. Restent hors de cette liste, à corriger avant d'y entrer (constat du 29 novembre 2026, base neuve et seed `small`) : `flux-10-admin/clavier` (dossier absent de la file), `arabe/admin` (recours), `flux-8-profil-public` (deux tests), et `flux-7-visiteur`, dont le test du plafond de 5 messages par heure et par IP partage ce budget avec les autres envois du même lancement.
+- **En local**, l'API lancée et sa base prête :
+
+  ```bash
+  node tools/e2e-admin.mjs --out .e2e-admin.env
+  set -a; . ./.e2e-admin.env; set +a
+  pnpm e2e
+  ```
+
+  Le script lance la commande de création de l'API (`--create-admin`, profils `local` et `cli`), remplace le mot de passe à usage unique, active la double authentification et écrit `PSYMATE_E2E_ADMIN_EMAIL`, `PSYMATE_E2E_ADMIN_PASSWORD` et `PSYMATE_E2E_ADMIN_TOTP_SECRET` dans `.e2e-admin.env`, ignoré par git. Le compte ne vaut que pour cette base : après un `make db-reset`, relancer le script.
+
+Les fichiers de test partagent une seule session d'administrateur, ouverte une fois par lancement (`e2e/support/admin.setup.ts`) : un code TOTP ne sert qu'une fois, et des connexions en parallèle verrouillaient le compte.
+
 ## Arborescence
 
 Voir `docs/handbook/architecture-frontend.html` §3.
