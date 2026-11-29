@@ -1,0 +1,180 @@
+// Carte d'un patient (maquette facturation/02, `.panel` et `.grp-head`) : surface-raised, filet
+// subtil, rayon 12 ; en-tête 10 × 14 px séparé des lignes par un filet. Pas d'overflow: hidden :
+// le menu et la fenêtre de tarif débordent de la carte. Propriétés logiques seulement.
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.panel {
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  background: var(--surface-raised);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--text-primary) 5%, transparent);
+  color: var(--text-primary);
+  font: 400 14px/20px var(--font-ui);
+}
+
+.grp-head {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 14px;
+  border-block-end: 1px solid var(--border-subtle);
+
+  > input {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--primary);
+    cursor: pointer;
+
+    &:disabled {
+      cursor: default;
+    }
+  }
+}
+
+.av {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--surface-sunken);
+  color: var(--text-secondary);
+  font: 700 12px/1 var(--font-ui);
+}
+
+.who {
+  min-width: 0;
+}
+
+.strong {
+  font-weight: 600;
+}
+
+.s {
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.muted {
+  color: var(--text-secondary);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  margin-inline-start: 8px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--surface-sunken);
+  color: var(--text-secondary);
+  font: 500 12px/1 var(--font-ui);
+  white-space: nowrap;
+  vertical-align: 1px;
+}
+
+// Avertissement de tarif manquant (fiche 34, Tokens) : warning avec icône, sur la ligne secondaire.
+.warn {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  margin: 0;
+  color: var(--warning);
+
+  svg {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+.tot {
+  display: flex;
+  flex: none;
+  gap: 12px;
+  align-items: center;
+  margin-inline-start: auto;
+  white-space: nowrap;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: none;
+  font: 600 14px/1 var(--font-ui);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &.outline {
+    border-color: var(--border-strong);
+    background: var(--surface-raised);
+    color: var(--text-primary);
+
+    &:hover {
+      background: var(--surface-sunken);
+    }
+  }
+
+  &.ghost {
+    color: var(--primary);
+
+    &:hover {
+      background: var(--surface-sunken);
+    }
+  }
+
+  &:disabled {
+    color: var(--text-disabled);
+    cursor: default;
+  }
+}
+
+.m-foot {
+  display: none;
+}
+
+// Sous 600 px (maquette 02, `.m-grp`) : le nombre de séances reste dans l'en-tête, l'action passe
+// au pied de la carte.
+@media (max-width: 600px) {
+  .grp-head {
+    gap: 10px;
+    padding: 10px 12px;
+  }
+
+  .act {
+    display: none;
+  }
+
+  .m-foot {
+    display: flex;
+    justify-content: flex-end;
+    padding: 10px 12px;
+    border-block-start: 1px solid var(--border-subtle);
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  .ro .m-foot {
+    display: none;
+  }
+}

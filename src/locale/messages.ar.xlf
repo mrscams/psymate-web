@@ -35236,6 +35236,726 @@
         </context-group>
         <note priority="1" from="description">Titre d&apos;onglet d&apos;une facture émise lue (fiche 36, « Facture F-2026-0144, payée en partie · PsyMate »)</note>
       </trans-unit>
+      <trans-unit id="billing.billable.title" datatype="html">
+        <source> Séances à facturer
+</source>
+        <target state="translated"> Séances à facturer
+</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/billable.page.html</context>
+          <context context-type="linenumber">2,7</context>
+        </context-group>
+        <note priority="1" from="description">Titre caché de l&apos;onglet À facturer</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.error.title" datatype="html">
+        <source>Les séances à facturer n&apos;ont pas pu être chargées</source>
+        <target state="translated">Les séances à facturer n&apos;ont pas pu être chargées</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/billable.page.ts</context>
+          <context context-type="linenumber">116</context>
+        </context-group>
+        <note priority="1" from="description">Erreur de la liste « À facturer » (proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.empty.title" datatype="html">
+        <source>Tout est facturé</source>
+        <target state="translated">Tout est facturé</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/billable.page.ts</context>
+          <context context-type="linenumber">122</context>
+        </context-group>
+        <note priority="1" from="description">État vide de « À facturer » (fiche 34)</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.empty.message" datatype="html">
+        <source>Les prochaines séances terminées apparaîtront ici.</source>
+        <target state="translated">Les prochaines séances terminées apparaîtront ici.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/billable.page.ts</context>
+          <context context-type="linenumber">123</context>
+        </context-group>
+        <note priority="1" from="description">Phrase de l&apos;état vide de « À facturer » (fiche 34)</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.created.action" datatype="html">
+        <source>Voir les brouillons</source>
+        <target state="translated">Voir les brouillons</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/billable.page.ts</context>
+          <context context-type="linenumber">216</context>
+        </context-group>
+        <note priority="1" from="description">Action du toast de création des brouillons (fiche 34)</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.dismissed.toast" datatype="html">
+        <source>Séance de <x id="name" equiv-text="name"/> du <x id="date" equiv-text="date"/> marquée « ne pas facturer ». Elle reste sous « Écartées ».</source>
+        <target state="translated">Séance de <x id="name" equiv-text="name"/> du <x id="date" equiv-text="date"/> marquée « ne pas facturer ». Elle reste sous « Écartées ».</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/billable.page.ts</context>
+          <context context-type="linenumber">251</context>
+        </context-group>
+        <note priority="1" from="description">Toast de « Ne pas facturer » (fiche 34, proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.dismissed.undo" datatype="html">
+        <source>Annuler</source>
+        <target state="translated">تراجع</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/billable.page.ts</context>
+          <context context-type="linenumber">253</context>
+        </context-group>
+        <note priority="1" from="description">Action du toast de « Ne pas facturer » (fiche 34)</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.alreadyInvoiced" datatype="html">
+        <source>Une séance a été facturée entre-temps, depuis un autre onglet ou un autre appareil. La liste a été relue.</source>
+        <target state="translated">Une séance a été facturée entre-temps, depuis un autre onglet ou un autre appareil. La liste a été relue.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/billable.page.ts</context>
+          <context context-type="linenumber">314</context>
+        </context-group>
+        <note priority="1" from="description">Toast d&apos;une séance facturée entre-temps (409, fiche 34, proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.archivedToast" datatype="html">
+        <source><x id="name" equiv-text="name"/> est archivé : ses séances ne peuvent pas être facturées.</source>
+        <target state="translated"><x id="name" equiv-text="name"/> est archivé : ses séances ne peuvent pas être facturées.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/billable.page.ts</context>
+          <context context-type="linenumber">326</context>
+        </context-group>
+        <note priority="1" from="description">Toast d&apos;un patient archivé (409, maquette 02)</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.archivedToastAnon" datatype="html">
+        <source>Ce patient est archivé : ses séances ne peuvent pas être facturées.</source>
+        <target state="translated">Ce patient est archivé : ses séances ne peuvent pas être facturées.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/billable.page.ts</context>
+          <context context-type="linenumber">327</context>
+        </context-group>
+        <note priority="1" from="description">Toast d&apos;un patient archivé sans nom (409, proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.rateRequired" datatype="html">
+        <source>Une séance n&apos;a pas de tarif : renseignez-le avant de la facturer.</source>
+        <target state="translated">Une séance n&apos;a pas de tarif : renseignez-le avant de la facturer.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/billable.page.ts</context>
+          <context context-type="linenumber">337</context>
+        </context-group>
+        <note priority="1" from="description">Message d&apos;un groupe dont une séance n&apos;a pas de tarif (422, proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.notBillable" datatype="html">
+        <source>Une séance ne peut plus être facturée. La liste a été relue.</source>
+        <target state="translated">Une séance ne peut plus être facturée. La liste a été relue.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/billable.page.ts</context>
+          <context context-type="linenumber">344</context>
+        </context-group>
+        <note priority="1" from="description">Toast d&apos;une séance qui ne peut plus être facturée (404, proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.failed" datatype="html">
+        <source>L&apos;opération n&apos;a pas abouti. Réessayez.</source>
+        <target state="translated">L&apos;opération n&apos;a pas abouti. Réessayez.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/billable.page.ts</context>
+          <context context-type="linenumber">349</context>
+        </context-group>
+        <note priority="1" from="description">Avertissement d&apos;une écriture refusée dans « À facturer » (proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.created" datatype="html">
+        <source><x id="count" equiv-text="count"/> brouillons créés. <x id="list" equiv-text="list"/>. Relisez-les, puis émettez-les.</source>
+        <target state="translated"><x id="count" equiv-text="count"/> brouillons créés. <x id="list" equiv-text="list"/>. Relisez-les, puis émettez-les.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/billable.page.ts</context>
+          <context context-type="linenumber">364</context>
+        </context-group>
+        <note priority="1" from="description">Toast de création des brouillons (maquette 02)</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.noService" datatype="html">
+        <source>Séance</source>
+        <target state="translated">جلسة</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/billable/billable-format.ts</context>
+          <context context-type="linenumber">56</context>
+        </context-group>
+        <note priority="1" from="description">Séance sans prestation, ligne de « À facturer » (maquette 02)</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.sessions.one" datatype="html">
+        <source>1 séance</source>
+        <target state="translated">جلسة واحدة</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/billable/billable-format.ts</context>
+          <context context-type="linenumber">79</context>
+        </context-group>
+        <note priority="1" from="description">Nombre de séances, une (maquette 02)</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.sessions.many" datatype="html">
+        <source><x id="count" equiv-text="count"/> séances</source>
+        <target state="translated"><x id="count" equiv-text="count"/> séances</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/billable/billable-format.ts</context>
+          <context context-type="linenumber">80</context>
+        </context-group>
+        <note priority="1" from="description">Nombre de séances (maquette 02)</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.rate" datatype="html">
+        <source><x id="rate" equiv-text="rate"/> la séance</source>
+        <target state="translated"><x id="rate" equiv-text="rate"/> la séance</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/billable/billable-format.ts</context>
+          <context context-type="linenumber">93</context>
+        </context-group>
+        <note priority="1" from="description">Tarif d&apos;un groupe de « À facturer » (maquette 02)</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.lastInvoice" datatype="html">
+        <source>dernière facture : <x id="number" equiv-text="number"/>, <x id="month" equiv-text="month"/></source>
+        <target state="translated">dernière facture : <x id="number" equiv-text="number"/>, <x id="month" equiv-text="month"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/billable/billable-format.ts</context>
+          <context context-type="linenumber">104</context>
+        </context-group>
+        <note priority="1" from="description">Dernière facture d&apos;un patient, groupe de « À facturer » (maquette 02)</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.drafts.one" datatype="html">
+        <source>1 brouillon en cours</source>
+        <target state="translated">1 brouillon en cours</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/billable/billable-format.ts</context>
+          <context context-type="linenumber">111</context>
+        </context-group>
+        <note priority="1" from="description">Brouillon en cours d&apos;un patient (maquette 02)</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.drafts.many" datatype="html">
+        <source><x id="count" equiv-text="count"/> brouillons en cours</source>
+        <target state="translated"><x id="count" equiv-text="count"/> brouillons en cours</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/billable/billable-format.ts</context>
+          <context context-type="linenumber">112</context>
+        </context-group>
+        <note priority="1" from="description">Brouillons en cours d&apos;un patient (maquette 02)</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.noRate.service" datatype="html">
+        <source>Aucun tarif pour ce patient ni pour « <x id="service" equiv-text="label"/> »</source>
+        <target state="translated">Aucun tarif pour ce patient ni pour « <x id="service" equiv-text="label"/> »</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/billable/billable-format.ts</context>
+          <context context-type="linenumber">126</context>
+        </context-group>
+        <note priority="1" from="description">Avertissement d&apos;un groupe sans tarif, prestation nommée (maquette 02)</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.noRate" datatype="html">
+        <source>Aucun tarif pour ce patient ni pour une séance</source>
+        <target state="translated">Aucun tarif pour ce patient ni pour une séance</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/billable/billable-format.ts</context>
+          <context context-type="linenumber">127</context>
+        </context-group>
+        <note priority="1" from="description">Avertissement d&apos;un groupe sans tarif (maquette 02)</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.toFix" datatype="html">
+        <source>à fixer</source>
+        <target state="translated">à fixer</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/billable/billable-format.ts</context>
+          <context context-type="linenumber">130</context>
+        </context-group>
+        <note priority="1" from="description">Montant d&apos;une séance sans tarif (maquette 02)</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.archived" datatype="html">
+        <source>Patient archivé</source>
+        <target state="translated">مريض مؤرشف</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/billable/billable-group.component.html</context>
+          <context context-type="linenumber">22,28</context>
+        </context-group>
+        <note priority="1" from="description">Puce d&apos;un patient archivé, groupe de « À facturer » (fiche 38, maquette
+              02)</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.setRate" datatype="html">
+        <source>Renseigner le tarif</source>
+        <target state="translated">Renseigner le tarif</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/billable/billable-group.component.html</context>
+          <context context-type="linenumber">79,85</context>
+        </context-group>
+        <note priority="1" from="description">Lien d&apos;un groupe sans tarif vers les réglages (maquette 02)</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.invoice" datatype="html">
+        <source> Facturer </source>
+        <target state="translated"> Facturer </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/billable/billable-group.component.html</context>
+          <context context-type="linenumber">90,95</context>
+        </context-group>
+        <note priority="1" from="description">Bouton « Facturer » d&apos;un groupe (maquette 02)</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.group.archivedLabel" datatype="html">
+        <source><x id="name" equiv-text="name"/>, patient archivé</source>
+        <target state="translated"><x id="name" equiv-text="name"/>, patient archivé</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/billable/billable-group.component.ts</context>
+          <context context-type="linenumber">89</context>
+        </context-group>
+        <note priority="1" from="description">Nom de la région d&apos;un groupe en lecture seule (maquette 02)</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.invoiceLabel" datatype="html">
+        <source>Facturer <x id="name" equiv-text="name"/></source>
+        <target state="translated">Facturer <x id="name" equiv-text="name"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/billable/billable-group.component.ts</context>
+          <context context-type="linenumber">100</context>
+        </context-group>
+        <note priority="1" from="description">Nom accessible de « Facturer » sur un groupe</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.rail.title" datatype="html">
+        <source> Ce qui sera créé </source>
+        <target state="translated"> Ce qui sera créé </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/billable/billable-rail.component.html</context>
+          <context context-type="linenumber">7,11</context>
+        </context-group>
+        <note priority="1" from="description">Titre du rail « Ce qui sera créé » (maquette 02)</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.rail.lede" datatype="html">
+        <source> Une facture par patient, en brouillon. Vous les relisez avant de les émettre. </source>
+        <target state="translated"> Une facture par patient, en brouillon. Vous les relisez avant de les émettre. </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/billable/billable-rail.component.html</context>
+          <context context-type="linenumber">13,17</context>
+        </context-group>
+        <note priority="1" from="description">Phrase du rail « Ce qui sera créé » (maquette 02)</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.rail.empty" datatype="html">
+        <source> Sélectionnez des séances pour préparer leurs factures. </source>
+        <target state="translated"> Sélectionnez des séances pour préparer leurs factures. </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/billable/billable-rail.component.html</context>
+          <context context-type="linenumber">34,40</context>
+        </context-group>
+        <note priority="1" from="description">Rail « Ce qui sera créé » avant toute sélection (maquette 02)</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.dismissed.title" datatype="html">
+        <source> Écartées </source>
+        <target state="translated"> Écartées </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/billable/billable-rail.component.html</context>
+          <context context-type="linenumber">46,50</context>
+        </context-group>
+        <note priority="1" from="description">Titre du rail « Écartées » (maquette 02)</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.dismissed.hide" datatype="html">
+        <source>Les masquer</source>
+        <target state="translated">Les masquer</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/billable/billable-rail.component.html</context>
+          <context context-type="linenumber">63,67</context>
+        </context-group>
+        <note priority="1" from="description">Replier la liste « Écartées » (maquette 02, libellé
+                neutre)</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.dismissed.show" datatype="html">
+        <source>Les afficher</source>
+        <target state="translated">Les afficher</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/billable/billable-rail.component.html</context>
+          <context context-type="linenumber">68,74</context>
+        </context-group>
+        <note priority="1" from="description">Déplier la liste « Écartées » (maquette 02)</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.restore" datatype="html">
+        <source>Remettre à facturer</source>
+        <target state="translated">Remettre à facturer</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/billable/billable-rail.component.html</context>
+          <context context-type="linenumber">130,134</context>
+        </context-group>
+        <note priority="1" from="description">Bouton d&apos;une séance écartée (maquette 02)</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.rail.drafts.one" datatype="html">
+        <source>1 brouillon</source>
+        <target state="translated">1 brouillon</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/billable/billable-rail.component.ts</context>
+          <context context-type="linenumber">59</context>
+        </context-group>
+        <note priority="1" from="description">Rail « Ce qui sera créé », un brouillon (maquette 02)</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.rail.drafts.many" datatype="html">
+        <source><x id="count" equiv-text="drafts"/> brouillons</source>
+        <target state="translated"><x id="count" equiv-text="drafts"/> brouillons</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/billable/billable-rail.component.ts</context>
+          <context context-type="linenumber">60</context>
+        </context-group>
+        <note priority="1" from="description">Rail « Ce qui sera créé », brouillons (maquette 02)</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.dismissed.none" datatype="html">
+        <source>Aucune séance marquée « ne pas facturer » ces 90 derniers jours.</source>
+        <target state="translated">Aucune séance marquée « ne pas facturer » ces 90 derniers jours.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/billable/billable-rail.component.ts</context>
+          <context context-type="linenumber">67</context>
+        </context-group>
+        <note priority="1" from="description">Rail « Écartées », aucune (proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.dismissed.one" datatype="html">
+        <source>1 séance marquée « ne pas facturer » ces 90 derniers jours.</source>
+        <target state="translated">1 séance marquée « ne pas facturer » ces 90 derniers jours.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/billable/billable-rail.component.ts</context>
+          <context context-type="linenumber">70</context>
+        </context-group>
+        <note priority="1" from="description">Rail « Écartées », une séance (maquette 02, 90 jours du contrat)</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.dismissed.many" datatype="html">
+        <source><x id="count" equiv-text="count"/> séances marquées « ne pas facturer » ces 90 derniers jours.</source>
+        <target state="translated"><x id="count" equiv-text="count"/> séances marquées « ne pas facturer » ces 90 derniers jours.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/billable/billable-rail.component.ts</context>
+          <context context-type="linenumber">71</context>
+        </context-group>
+        <note priority="1" from="description">Rail « Écartées » (maquette 02, 90 jours du contrat)</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.dismissed.empty" datatype="html">
+        <source>Aucune séance écartée</source>
+        <target state="translated">Aucune séance écartée</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/billable/billable-rail.component.ts</context>
+          <context context-type="linenumber">83</context>
+        </context-group>
+        <note priority="1" from="description">Liste « Écartées » vide (proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.dismissed.error" datatype="html">
+        <source>Les séances écartées n&apos;ont pas pu être chargées</source>
+        <target state="translated">Les séances écartées n&apos;ont pas pu être chargées</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/billable/billable-rail.component.ts</context>
+          <context context-type="linenumber">84</context>
+        </context-group>
+        <note priority="1" from="description">Erreur de la liste « Écartées » (proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.restoreLabel" datatype="html">
+        <source>Remettre à facturer la séance de <x id="name" equiv-text="name"/> du <x id="date" equiv-text="date"/></source>
+        <target state="translated">Remettre à facturer la séance de <x id="name" equiv-text="name"/> du <x id="date" equiv-text="date"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/billable/billable-rail.component.ts</context>
+          <context context-type="linenumber">93</context>
+        </context-group>
+        <note priority="1" from="description">Nom accessible de « Remettre à facturer »</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.menu.rate" datatype="html">
+        <source>Changer le tarif de cette séance</source>
+        <target state="translated">Changer le tarif de cette séance</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/billable/billable-table.component.html</context>
+          <context context-type="linenumber">84,87</context>
+        </context-group>
+        <note priority="1" from="description">Entrée du menu d&apos;une séance de « À facturer » (maquette
+                    02)</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.menu.open" datatype="html">
+        <source>Ouvrir la séance dans le dossier</source>
+        <target state="translated">Ouvrir la séance dans le dossier</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/billable/billable-table.component.html</context>
+          <context context-type="linenumber">100,104</context>
+        </context-group>
+        <note priority="1" from="description">Entrée du menu d&apos;une séance de « À facturer » (maquette
+                    02)</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.menu.dismiss" datatype="html">
+        <source>Ne pas facturer</source>
+        <target state="translated">Ne pas facturer</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/billable/billable-table.component.html</context>
+          <context context-type="linenumber">113,117</context>
+        </context-group>
+        <note priority="1" from="description">Entrée du menu d&apos;une séance de « À facturer » (maquette
+                    02)</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.more" datatype="html">
+        <source>Plus</source>
+        <target state="translated">Plus</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/billable/billable-table.component.ts</context>
+          <context context-type="linenumber">115</context>
+        </context-group>
+        <note priority="1" from="description">Infobulle du menu d&apos;une séance de « À facturer »</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.moreLabel" datatype="html">
+        <source>Plus, séance du <x id="weekday" equiv-text="row.view.weekday"/> <x id="date" equiv-text="row.view.digits"/></source>
+        <target state="translated">Plus, séance du <x id="weekday" equiv-text="row.view.weekday"/> <x id="date" equiv-text="row.view.digits"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/billable/billable-table.component.ts</context>
+          <context context-type="linenumber">118</context>
+        </context-group>
+        <note priority="1" from="description">Nom du menu d&apos;une séance de « À facturer »</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.selectAll" datatype="html">
+        <source>Tout sélectionner</source>
+        <target state="translated">Tout sélectionner</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/billable/billable-toolbar.component.html</context>
+          <context context-type="linenumber">12,19</context>
+        </context-group>
+        <note priority="1" from="description">Case de la barre d&apos;outils de « À facturer » (maquette 02)</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.view.group" datatype="html">
+        <source>Regroupement</source>
+        <target state="translated">Regroupement</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/billable/billable-toolbar.component.html</context>
+          <context context-type="linenumber">18,20</context>
+        </context-group>
+        <note priority="1" from="description">Étiquette du groupe segmenté de « À facturer » (maquette 02)</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.view.patient" datatype="html">
+        <source> Par patient </source>
+        <target state="translated"> Par patient </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/billable/billable-toolbar.component.html</context>
+          <context context-type="linenumber">29,33</context>
+        </context-group>
+        <note priority="1" from="description">Vue par patient de « À facturer » (maquette 02)</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.view.date" datatype="html">
+        <source> Par date </source>
+        <target state="translated"> Par date </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/billable/billable-toolbar.component.html</context>
+          <context context-type="linenumber">37,42</context>
+        </context-group>
+        <note priority="1" from="description">Vue par date de « À facturer » (maquette 02)</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.until.prefix" datatype="html">
+        <source>Séances</source>
+        <target state="translated">الجلسات</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/billable/billable-toolbar.component.html</context>
+          <context context-type="linenumber">46,52</context>
+        </context-group>
+        <note priority="1" from="description">Mot devant le champ de date de « À facturer » (maquette 02)</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.until.hidden" datatype="html">
+        <source>Séances</source>
+        <target state="translated">الجلسات</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/billable/billable-toolbar.component.html</context>
+          <context context-type="linenumber">53,55</context>
+        </context-group>
+        <note priority="1" from="description">Début caché du nom du champ de date de « À facturer »</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.until.label" datatype="html">
+        <source>Jusqu&apos;au</source>
+        <target state="translated">حتى تاريخ</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/billable/billable-toolbar.component.html</context>
+          <context context-type="linenumber">56,59</context>
+        </context-group>
+        <note priority="1" from="description">Champ de date de « À facturer » (maquette 02)</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.rate.service" datatype="html">
+        <source>Prestation</source>
+        <target state="translated">Prestation</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/billable/rate-dialog.component.html</context>
+          <context context-type="linenumber">24,29</context>
+        </context-group>
+        <note priority="1" from="description">Champ prestation de la fenêtre de tarif d&apos;une séance (maquette 02,
+            proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.rate.amount" datatype="html">
+        <source>Montant</source>
+        <target state="translated">Montant</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/billable/rate-dialog.component.html</context>
+          <context context-type="linenumber">51,58</context>
+        </context-group>
+        <note priority="1" from="description">Champ montant de la fenêtre de tarif d&apos;une séance (maquette 02,
+          proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.rate.calculated" datatype="html">
+        <source>Tarif calculé : <x id="START_TAG_SPAN" ctype="x-span" equiv-text="&lt;span dir=&quot;ltr&quot;&gt;"/><x id="INTERPOLATION" equiv-text="{{ rate }}"/><x id="CLOSE_TAG_SPAN" ctype="x-span" equiv-text="&lt;/span
+            &gt;"/>.</source>
+        <target state="translated">Tarif calculé : <x id="START_TAG_SPAN" ctype="x-span" equiv-text="&lt;span dir=&quot;ltr&quot;&gt;"/><x id="INTERPOLATION" equiv-text="{{ rate }}"/><x id="CLOSE_TAG_SPAN" ctype="x-span" equiv-text="&lt;/span
+            &gt;"/>.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/billable/rate-dialog.component.html</context>
+          <context context-type="linenumber">77,79</context>
+        </context-group>
+        <note priority="1" from="description">Tarif calculé d&apos;une séance au montant fixé (maquette 02,
+              proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.rate.reset" datatype="html">
+        <source>Revenir au tarif calculé</source>
+        <target state="translated">Revenir au tarif calculé</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/billable/rate-dialog.component.html</context>
+          <context context-type="linenumber">86,94</context>
+        </context-group>
+        <note priority="1" from="description">Retour au tarif calculé d&apos;une séance (maquette 02,
+              proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.rate.cancel" datatype="html">
+        <source>Annuler</source>
+        <target state="translated">إلغاء</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/billable/rate-dialog.component.html</context>
+          <context context-type="linenumber">103,106</context>
+        </context-group>
+        <note priority="1" from="description">Bouton annuler de la fenêtre de tarif d&apos;une séance (maquette 02,
+          proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.rate.save" datatype="html">
+        <source>Enregistrer</source>
+        <target state="translated">حفظ</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/billable/rate-dialog.component.html</context>
+          <context context-type="linenumber">111,116</context>
+        </context-group>
+        <note priority="1" from="description">Bouton enregistrer de la fenêtre de tarif d&apos;une séance (maquette 02,
+          proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.rate.title" datatype="html">
+        <source>Changer le tarif de cette séance</source>
+        <target state="translated">Changer le tarif de cette séance</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/billable/rate-dialog.component.ts</context>
+          <context context-type="linenumber">85</context>
+        </context-group>
+        <note priority="1" from="description">Titre de la fenêtre de tarif d&apos;une séance (maquette 02, proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.rate.required" datatype="html">
+        <source>Indiquez un montant.</source>
+        <target state="translated">Indiquez un montant.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/billable/rate-dialog.component.ts</context>
+          <context context-type="linenumber">113</context>
+        </context-group>
+        <note priority="1" from="description">Erreur sous le montant d&apos;une séance vide (proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.rate.invalid" datatype="html">
+        <source>Indiquez un montant supérieur à zéro, par exemple 60,00.</source>
+        <target state="translated">Indiquez un montant supérieur à zéro, par exemple 60,00.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/billable/rate-dialog.component.ts</context>
+          <context context-type="linenumber">114</context>
+        </context-group>
+        <note priority="1" from="description">Erreur sous le montant d&apos;une séance illisible ou nul (proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.rate.failed" datatype="html">
+        <source>Le tarif n&apos;a pas pu être enregistré. Réessayez.</source>
+        <target state="translated">Le tarif n&apos;a pas pu être enregistré. Réessayez.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/billable/rate-dialog.component.ts</context>
+          <context context-type="linenumber">188</context>
+        </context-group>
+        <note priority="1" from="description">Erreur de la fenêtre de tarif d&apos;une séance (proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.bar.clear" datatype="html">
+        <source>Tout désélectionner</source>
+        <target state="translated">Tout désélectionner</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/billable/selection-bar.component.html</context>
+          <context context-type="linenumber">12,17</context>
+        </context-group>
+        <note priority="1" from="description">Bouton de la barre de sélection (maquette 02)</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.bar.sessions.one" datatype="html">
+        <source>1 séance sélectionnée</source>
+        <target state="translated">1 séance sélectionnée</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/billable/selection-bar.component.ts</context>
+          <context context-type="linenumber">31</context>
+        </context-group>
+        <note priority="1" from="description">Barre de sélection, une séance (maquette 02)</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.bar.sessions.many" datatype="html">
+        <source><x id="count" equiv-text="count"/> séances sélectionnées</source>
+        <target state="translated"><x id="count" equiv-text="count"/> séances sélectionnées</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/billable/selection-bar.component.ts</context>
+          <context context-type="linenumber">32</context>
+        </context-group>
+        <note priority="1" from="description">Barre de sélection (maquette 02)</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.bar.patients.one" datatype="html">
+        <source>1 patient</source>
+        <target state="translated">مريض واحد</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/billable/selection-bar.component.ts</context>
+          <context context-type="linenumber">38</context>
+        </context-group>
+        <note priority="1" from="description">Barre de sélection, un patient (maquette 02)</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.bar.patients.many" datatype="html">
+        <source><x id="count" equiv-text="count"/> patients</source>
+        <target state="translated"><x id="count" equiv-text="count"/> patients</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/billable/selection-bar.component.ts</context>
+          <context context-type="linenumber">39</context>
+        </context-group>
+        <note priority="1" from="description">Barre de sélection, patients (maquette 02)</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.bar.create.one" datatype="html">
+        <source>Créer le brouillon</source>
+        <target state="translated">Créer le brouillon</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/billable/selection-bar.component.ts</context>
+          <context context-type="linenumber">45</context>
+        </context-group>
+        <note priority="1" from="description">Bouton de la barre de sélection, un brouillon (fiche 34)</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.bar.create.many" datatype="html">
+        <source>Créer <x id="count" equiv-text="count"/> brouillons</source>
+        <target state="translated">Créer <x id="count" equiv-text="count"/> brouillons</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/billable/selection-bar.component.ts</context>
+          <context context-type="linenumber">46</context>
+        </context-group>
+        <note priority="1" from="description">Bouton de la barre de sélection (fiche 34)</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.batchRefused" datatype="html">
+        <source>Ce lot ne peut pas être créé : <x id="limit" equiv-text="BATCH_LIMIT"/> séances au plus, chacune une seule fois. Réduisez la sélection, puis réessayez.</source>
+        <target state="translated">Ce lot ne peut pas être créé : <x id="limit" equiv-text="BATCH_LIMIT"/> séances au plus, chacune une seule fois. Réduisez la sélection, puis réessayez.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/pages/billable.page.ts</context>
+          <context context-type="linenumber">359</context>
+        </context-group>
+        <note priority="1" from="description">Avertissement d&apos;un lot refusé par le serveur, sessionEntryIds (proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.rate.noService" datatype="html">
+        <source> Aucune prestation </source>
+        <target state="translated"> Aucune prestation </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/billable/rate-dialog.component.html</context>
+          <context context-type="linenumber">34,38</context>
+        </context-group>
+        <note priority="1" from="description">Option sans prestation de la fenêtre de tarif d&apos;une séance
+                  (proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.rate.servicesFailed" datatype="html">
+        <source>Les prestations n&apos;ont pas pu être chargées : seul le montant peut être changé.</source>
+        <target state="translated">Les prestations n&apos;ont pas pu être chargées : seul le montant peut être changé.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/billable/rate-dialog.component.html</context>
+          <context context-type="linenumber">53,57</context>
+        </context-group>
+        <note priority="1" from="description">Prestations non chargées dans la fenêtre de tarif d&apos;une séance
+            (proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.rate.servicesLoading" datatype="html">
+        <source> Chargement des prestations… </source>
+        <target state="translated"> Chargement des prestations… </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/billable/rate-dialog.component.html</context>
+          <context context-type="linenumber">68,75</context>
+        </context-group>
+        <note priority="1" from="description">Prestations en cours de chargement, fenêtre de tarif d&apos;une séance
+          (proposé)</note>
+      </trans-unit>
+      <trans-unit id="billing.billable.bar.limit" datatype="html">
+        <source><x id="limit" equiv-text="limit"/> séances au plus par lot : réduisez la sélection.</source>
+        <target state="translated"><x id="limit" equiv-text="limit"/> séances au plus par lot : réduisez la sélection.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/billing/ui/billable/selection-bar.component.ts</context>
+          <context context-type="linenumber">35</context>
+        </context-group>
+        <note priority="1" from="description">Barre de sélection, lot trop grand (proposé)</note>
+      </trans-unit>
     </body>
   </file>
 </xliff>

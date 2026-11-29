@@ -1,0 +1,61 @@
+<div class="quick">
+  <label class="check">
+    <input
+      type="checkbox"
+      [checked]="allState() === 'all'"
+      [indeterminate]="allState() === 'some'"
+      [disabled]="allDisabled()"
+      (change)="onAll($event)"
+    />
+    <span
+      i18n="Case de la barre d'outils de « À facturer » (maquette 02)@@billing.billable.selectAll"
+      >Tout sélectionner</span
+    >
+  </label>
+  <div
+    class="seg"
+    role="group"
+    aria-label="Regroupement"
+    i18n-aria-label="
+      Étiquette du groupe segmenté de « À facturer » (maquette 02)@@billing.billable.view.group"
+    (keydown)="onSegmentKeydown($event)"
+  >
+    <button
+      type="button"
+      [attr.aria-pressed]="view() === 'patient'"
+      (click)="viewChange.emit('patient')"
+      i18n="Vue par patient de « À facturer » (maquette 02)@@billing.billable.view.patient"
+    >
+      Par patient
+    </button>
+    <button
+      type="button"
+      [attr.aria-pressed]="view() === 'date'"
+      (click)="viewChange.emit('date')"
+      i18n="Vue par date de « À facturer » (maquette 02)@@billing.billable.view.date"
+    >
+      Par date
+    </button>
+  </div>
+  <span class="spacer"></span>
+  <span
+    class="muted prefix"
+    aria-hidden="true"
+    i18n="
+      Mot devant le champ de date de « À facturer » (maquette 02)@@billing.billable.until.prefix"
+    >Séances</span
+  >
+  <div class="until">
+    <label [for]="dateId"
+      ><span
+        class="sr-only"
+        i18n="Début caché du nom du champ de date de « À facturer »@@billing.billable.until.hidden"
+        >Séances</span
+      >&ngsp;<ng-container
+        i18n="Champ de date de « À facturer » (maquette 02)@@billing.billable.until.label"
+        >Jusqu'au</ng-container
+      ></label
+    >
+    <pm-date-field [formControl]="date" [inputId]="dateId" />
+  </div>
+</div>

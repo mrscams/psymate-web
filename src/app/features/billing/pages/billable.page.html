@@ -1,0 +1,108 @@
+<h2 class="sr-only" i18n="Titre caché de l'onglet À facturer@@billing.billable.title">
+  Séances à facturer
+</h2>
+
+<pm-billable-toolbar
+  [allState]="allState()"
+  [allDisabled]="allIds().length === 0 || store.busy()"
+  [view]="view()"
+  [until]="until()"
+  (toggleAll)="toggleAll($event)"
+  (viewChange)="onView($event)"
+  (untilChange)="onUntil($event)"
+/>
+
+@if (actionProblem(); as problem) {
+  <p class="warning" role="alert">
+    <svg class="warning-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M12 3 2 21h20L12 3z" />
+      <path d="M12 10v5" />
+      <circle cx="12" cy="18" r="0.6" />
+    </svg>
+    <strong>{{ warningLabel }}</strong>
+    <span>{{ problem }}</span>
+  </p>
+}
+
+@if (staleError()) {
+  <div class="banner" role="alert">
+    <span>{{ errorTitle }}</span>
+    <button type="button" class="btn" (click)="store.reload()">{{ retry.label }}</button>
+  </div>
+}
+
+<div class="split">
+  <div class="main" [class.refreshing]="refreshing()" [attr.aria-busy]="refreshing()">
+    @if (kind(); as state) {
+      <div class="panel">
+        @switch (state) {
+          @case ('loading') {
+            <pm-state kind="loading" skeleton="row" [lines]="6" />
+          }
+          @case ('error') {
+            <pm-state kind="error" [title]="errorTitle" [message]="errorMessage" [action]="retry" />
+          }
+          @case ('empty') {
+            <pm-state kind="empty" [title]="emptyTitle" [message]="emptyMessage" />
+          }
+        }
+      </div>
+    } @else if (view() === 'date') {
+      <div class="panel">
+        <pm-billable-table
+          [rows]="dated()"
+          [selected]="selected()"
+          [showPatient]="true"
+          [rateFor]="rateFor()"
+          [services]="services()"
+          [servicesStatus]="servicesStatus()"
+          (retryServices)="retryServices()"
+          [busy]="store.busy()"
+          [save]="saveRate"
+          (toggled)="toggleSession($event)"
+          (changeRate)="openRate($event)"
+          (rateClosed)="closeRate()"
+          (dismissed)="dismiss($event)"
+        />
+      </div>
+    } @else {
+      @for (group of groups(); track group.patient.id) {
+        <pm-billable-group
+          [group]="group"
+          [selected]="selected()"
+          [rateFor]="rateFor()"
+          [services]="services()"
+          [servicesStatus]="servicesStatus()"
+          (retryServices)="retryServices()"
+          [busy]="store.busy()"
+          [problem]="groupProblems()[group.patient.id] ?? null"
+          [save]="saveRate"
+          (toggledGroup)="toggleGroup($event)"
+          (toggled)="toggleSession($event)"
+          (invoice)="invoiceGroup($event)"
+          (changeRate)="openRate($event)"
+          (rateClosed)="closeRate()"
+          (dismissed)="dismiss($event)"
+        />
+      }
+    }
+  </div>
+
+  <pm-billable-rail
+    [selection]="selection()"
+    [dismissedCount]="store.dismissedCount()"
+    [dismissed]="store.dismissed()"
+    [open]="dismissedOpen()"
+    [busy]="store.busy()"
+    (toggleOpen)="toggleDismissed()"
+    (restore)="restoreDismissed($event)"
+    (retry)="store.loadDismissed()"
+  />
+</div>
+
+<pm-billable-selection-bar
+  [selection]="selection()"
+  [busy]="store.busy()"
+  (clear)="clearSelection()"
+  (create)="createDrafts()"
+/>

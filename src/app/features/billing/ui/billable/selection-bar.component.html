@@ -1,0 +1,28 @@
+<div class="floatbar" [class.shown]="shown()">
+  <p class="counts" role="status">
+    @if (shown()) {
+      <span class="strong">{{ sessions() }}</span
+      ><span class="sr-only">, </span>&ngsp;<span class="muted">{{ patients() }}</span>
+    }
+  </p>
+  @if (shown()) {
+    @if (overLimit()) {
+      <p class="limit" [id]="limitId">{{ limitText() }}</p>
+    }
+    <span class="spacer"></span>
+    <button type="button" class="btn ghost" (click)="clear.emit()">
+      <ng-container i18n="Bouton de la barre de sélection (maquette 02)@@billing.billable.bar.clear"
+        >Tout désélectionner</ng-container
+      >
+    </button>
+    <button
+      type="button"
+      class="btn primary"
+      [attr.aria-disabled]="blocked() ? true : null"
+      [attr.aria-describedby]="overLimit() ? limitId : null"
+      (click)="blocked() ? null : create.emit()"
+    >
+      {{ createLabel() }}
+    </button>
+  }
+</div>

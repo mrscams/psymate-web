@@ -1,0 +1,96 @@
+<section class="panel" [attr.aria-label]="regionLabel()" [class.ro]="archived()">
+  <div class="grp-head">
+    <input
+      type="checkbox"
+      [checked]="state() === 'all'"
+      [indeterminate]="state() === 'some'"
+      [disabled]="ids().length === 0 || busy()"
+      [attr.aria-label]="checkLabel()"
+      [attr.aria-describedby]="missing() && !archived() ? warningId : null"
+      (change)="onGroupToggle($event)"
+    />
+    <span class="av" aria-hidden="true">{{ initials() }}</span>
+    <div class="who">
+      <div>
+        <span class="strong" dir="auto">{{ group().patient.displayName }}</span>
+        @if (archived()) {
+          <span
+            class="chip"
+            i18n="
+              Puce d'un patient archivé, groupe de « À facturer » (fiche 38, maquette
+              02)@@billing.billable.archived"
+            >Patient archivé</span
+          >
+        }
+      </div>
+      @if (missing() && !archived()) {
+        <div class="s warn" [id]="warningId">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M12 3 2 21h20L12 3z" />
+            <path d="M12 10v5" />
+            <circle cx="12" cy="18" r="0.6" />
+          </svg>
+          <span>{{ warning() }}</span>
+        </div>
+      } @else if (details()) {
+        <div class="s muted">{{ details() }}</div>
+      }
+      @if (problem(); as message) {
+        <p class="s warn" role="alert">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M12 3 2 21h20L12 3z" />
+            <path d="M12 10v5" />
+            <circle cx="12" cy="18" r="0.6" />
+          </svg>
+          <span>{{ message }}</span>
+        </p>
+      }
+    </div>
+    <div class="tot">
+      <span class="muted">{{ count() }}</span>
+      <span class="act"><ng-container [ngTemplateOutlet]="act" /></span>
+    </div>
+  </div>
+  <pm-billable-table
+    [rows]="rows()"
+    [selected]="selected()"
+    [describedBy]="missing() ? warningId : null"
+    [rateFor]="rateFor()"
+    [services]="services()"
+    [servicesStatus]="servicesStatus()"
+    (retryServices)="retryServices.emit()"
+    [busy]="busy()"
+    [save]="save()"
+    (toggled)="toggled.emit($event)"
+    (changeRate)="changeRate.emit($event)"
+    (rateClosed)="rateClosed.emit($event)"
+    (dismissed)="dismissed.emit($event)"
+  />
+  <!-- Sous 600 px (maquette 02) : « Facturer » ou « Renseigner le tarif » au pied de la carte. -->
+  <div class="m-foot"><ng-container [ngTemplateOutlet]="act" /></div>
+</section>
+
+<ng-template #act>
+  @if (!archived()) {
+    @if (missing()) {
+      <a
+        class="btn ghost"
+        routerLink="/facturation/reglages"
+        fragment="prestations"
+        i18n="Lien d'un groupe sans tarif vers les réglages (maquette 02)@@billing.billable.setRate"
+        >Renseigner le tarif</a
+      >
+    } @else {
+      <button
+        type="button"
+        class="btn outline"
+        [attr.aria-label]="invoiceLabel()"
+        [disabled]="busy()"
+        (click)="invoice.emit(group())"
+        i18n="Bouton « Facturer » d'un groupe (maquette 02)@@billing.billable.invoice"
+      >
+        Facturer
+      </button>
+    }
+  }
+</ng-template>

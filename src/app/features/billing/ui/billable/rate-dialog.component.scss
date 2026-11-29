@@ -1,0 +1,191 @@
+// Fenêtre « Changer le tarif de cette séance » (maquette 02, `.pop`) : 340 px, rayon 8, ombre 16,
+// ancrée sous la ligne, sans voile. Champs à contour (maquette `.mf`), comme ceux des réglages : le
+// champ natif n'a ni bordure ni anneau, le conteneur porte le focus (data-focus-ring="container").
+// Propriétés logiques seulement (docs/design/arabe.md).
+
+:host {
+  position: absolute;
+  inset-block-start: calc(100% - 4px);
+  inset-inline-end: 12px;
+  z-index: 6;
+  display: block;
+  color: var(--text-primary);
+  text-align: start;
+  white-space: normal;
+}
+
+.pop {
+  box-sizing: border-box;
+  width: 340px;
+  max-width: calc(100vw - 32px);
+  margin: 0;
+  padding: 16px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  background: var(--surface-raised);
+  box-shadow: 0 8px 24px var(--scrim);
+  font: 400 14px/20px var(--font-ui);
+}
+
+form {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+}
+
+.strong {
+  font-weight: 600;
+}
+
+.muted {
+  color: var(--text-secondary);
+}
+
+.s {
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.day {
+  font-family: var(--font-mono-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.errmsg {
+  margin: 4px 0 0;
+  color: var(--danger);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.linklike {
+  display: inline;
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--primary);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+
+  &:disabled {
+    color: var(--text-disabled);
+  }
+}
+
+.acts-row {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font: 600 14px/1 var(--font-ui);
+  white-space: nowrap;
+  cursor: pointer;
+
+  &.outline {
+    border-color: var(--border-strong);
+    background: var(--surface-raised);
+    color: var(--text-primary);
+
+    &:hover {
+      background: var(--surface-sunken);
+    }
+  }
+
+  &.primary {
+    background: var(--primary);
+    color: var(--primary-on);
+
+    &:hover {
+      background: var(--primary-hover);
+    }
+  }
+
+  &[aria-disabled='true'] {
+    background: var(--surface-sunken);
+    color: var(--text-disabled);
+  }
+}
+
+.mf {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface-raised);
+
+  > label {
+    position: absolute;
+    inset-inline-start: 8px;
+    inset-block-start: -9px;
+    padding: 0 4px;
+    background: var(--surface-raised);
+    color: var(--text-secondary);
+    font: 400 12px/16px var(--font-ui);
+  }
+
+  input,
+  select {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 38px;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: var(--text-primary);
+    font: 400 14px/20px var(--font-ui);
+  }
+
+  input.mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  &:focus-within {
+    border-color: var(--primary);
+    box-shadow: inset 0 0 0 1px var(--primary);
+
+    > label {
+      color: var(--primary);
+    }
+  }
+
+  &.err {
+    border-color: var(--danger);
+
+    > label {
+      color: var(--danger);
+    }
+  }
+
+  .suffix {
+    color: var(--text-secondary);
+  }
+}
+
+.hint {
+  margin: 4px 0 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 16px;
+
+  &.warn {
+    margin: 0;
+    color: var(--warning);
+  }
+}

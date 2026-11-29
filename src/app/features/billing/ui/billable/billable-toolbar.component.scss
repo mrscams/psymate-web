@@ -1,0 +1,122 @@
+// Barre d'outils de « À facturer » (maquette facturation/02, `.quick` et `.seg`). Propriétés
+// logiques seulement (docs/design/arabe.md).
+:host {
+  display: block;
+  color: var(--text-primary);
+  font: 400 14px/20px var(--font-ui);
+}
+
+.quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-block-end: 14px;
+}
+
+.check {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 24px;
+  cursor: pointer;
+
+  input {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--primary);
+    cursor: pointer;
+
+    &:disabled {
+      cursor: default;
+    }
+  }
+}
+
+.seg {
+  display: inline-flex;
+  gap: 2px;
+  margin-inline-start: 8px;
+  padding: 2px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  background: var(--surface-raised);
+
+  button {
+    height: 26px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--text-secondary);
+    font: 500 14px/1 var(--font-ui);
+    white-space: nowrap;
+    cursor: pointer;
+
+    &:hover {
+      color: var(--text-primary);
+    }
+
+    &[aria-pressed='true'] {
+      background: var(--primary-tint);
+      color: var(--primary-hover);
+      font-weight: 600;
+    }
+  }
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+.muted {
+  color: var(--text-secondary);
+}
+
+.until {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+
+  label {
+    white-space: nowrap;
+  }
+
+  pm-date-field {
+    width: 180px;
+  }
+}
+
+// Sous 600 px (maquette 02) : *Par patient · Par date* sur toute la largeur, puis « Tout
+// sélectionner », puis la date (le champ date partagé, plus large que le texte de la maquette).
+@media (max-width: 600px) {
+  .quick {
+    gap: 8px;
+  }
+
+  .seg {
+    display: flex;
+    flex: 1 1 100%;
+    order: -1;
+    margin-inline-start: 0;
+
+    button {
+      flex: 1 1 0;
+    }
+  }
+
+  // « Séances » se lit dans le nom du champ ; « Jusqu'au » et la date sur leur propre ligne.
+  .prefix {
+    display: none;
+  }
+
+  .until {
+    flex: 1 1 100%;
+
+    pm-date-field {
+      flex: 1 1 auto;
+      width: auto;
+    }
+  }
+}

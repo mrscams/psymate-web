@@ -1,0 +1,100 @@
+// Onglet À facturer (maquette facturation/02) : les marges viennent du cadre du module (.content
+// de BillingPage) ; ici la barre d'outils, la colonne des patients et le rail de 300 px, puis la
+// barre flottante. Propriétés logiques seulement (docs/design/arabe.md).
+:host {
+  display: block;
+  min-width: 0;
+  color: var(--text-primary);
+}
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 20px;
+  align-items: start;
+}
+
+.main {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+
+  // Relecture avec la liste précédente affichée : curseur d'attente, contrastes inchangés.
+  &.refreshing {
+    cursor: progress;
+  }
+}
+
+.panel {
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  background: var(--surface-raised);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--text-primary) 5%, transparent);
+}
+
+// Erreur de rechargement, la liste restant affichée dessous (comme la liste des factures).
+.banner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  margin-block-end: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  background: var(--warning-bg);
+  color: var(--warning);
+  font: 500 14px/20px var(--font-ui);
+
+  .btn {
+    margin-inline-start: auto;
+  }
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface-raised);
+  color: var(--text-primary);
+  font: 600 13px/1 var(--font-ui);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--surface-sunken);
+  }
+}
+
+// Avertissement d'une écriture refusée : icône et mot du niveau (planche 29).
+.warning {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--warning-bg);
+  color: var(--warning);
+  font: 400 14px/20px var(--font-ui);
+}
+
+.warning-icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (max-width: 960px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
