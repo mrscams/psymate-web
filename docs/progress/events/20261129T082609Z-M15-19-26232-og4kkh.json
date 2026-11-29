@@ -1,0 +1,10 @@
+{
+  "at": "2026-11-29T08:26:09.694Z",
+  "task": "M15-19",
+  "agent": "claude",
+  "status": "merged",
+  "summary": "À facturer : séances closes, tarifs, facturation groupée, fusionnée, CI verte.",
+  "pr": "https://github.com/mrscams/psymate-web/pull/154",
+  "branch": "m15-suivi-final",
+  "checkout": "m15-suivi"
+}

@@ -1,0 +1,10 @@
+{
+  "at": "2026-11-29T08:26:09.415Z",
+  "task": "M15-18",
+  "agent": "claude",
+  "status": "merged",
+  "summary": "Facture émise : paiement, avoir, envoi par e-mail, fusionnée, CI verte.",
+  "pr": "https://github.com/mrscams/psymate-web/pull/153",
+  "branch": "m15-suivi-final",
+  "checkout": "m15-suivi"
+}

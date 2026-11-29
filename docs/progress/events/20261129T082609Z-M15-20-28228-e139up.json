@@ -1,0 +1,10 @@
+{
+  "at": "2026-11-29T08:26:09.977Z",
+  "task": "M15-20",
+  "agent": "claude",
+  "status": "merged",
+  "summary": "Paiements : journal et export, relue sans bloquant, fusionnée, CI verte.",
+  "pr": "https://github.com/mrscams/psymate-web/pull/156",
+  "branch": "m15-suivi-final",
+  "checkout": "m15-suivi"
+}
