@@ -3,6 +3,7 @@ import {
   Component,
   computed,
   effect,
+  ElementRef,
   inject,
   input,
   LOCALE_ID,
@@ -15,12 +16,14 @@ import { StateAction, StateComponent, ToastService } from '../../../shared/ui';
 import { isRefreshing, stateKind } from '../../../shared/util';
 import { DecisionInput, QUEUE_STATUSES, QueueStatus } from '../data/admin.model';
 import { DossierStore } from '../data/dossier.store';
+import { ADMIN_PAGE_SIZE } from '../data/page-pager';
 import { VerificationQueueStore } from '../data/verification-queue.store';
 import { isolated } from '../ui/admin-labels';
 import { DecisionFormComponent } from '../ui/decision-form.component';
 import { DocumentListComponent } from '../ui/document-list.component';
 import { DocumentViewerComponent } from '../ui/document-viewer.component';
 import { DossierHeaderComponent } from '../ui/dossier-header.component';
+import { ListPagerComponent, revealPage } from '../ui/list-pager.component';
 import { QueueListComponent } from '../ui/queue-list.component';
 
 /**
@@ -34,6 +37,7 @@ import { QueueListComponent } from '../ui/queue-list.component';
     MatButtonModule,
     StateComponent,
     QueueListComponent,
+    ListPagerComponent,
     DossierHeaderComponent,
     DocumentListComponent,
     DocumentViewerComponent,
@@ -53,6 +57,7 @@ export class ValidationPage {
   protected readonly queue = inject(VerificationQueueStore);
   protected readonly dossier = inject(DossierStore);
   private readonly router = inject(Router);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly toast = inject(ToastService);
   private readonly locale = inject(LOCALE_ID);
 
@@ -69,6 +74,9 @@ export class ValidationPage {
       ? $localize`:Titre de la file de vérification@@admin.validation.title:À vérifier`
       : $localize`:Titre de la file de vérification avec total@@admin.validation.titleCount:À vérifier · ${total}:count:`;
   });
+
+  protected readonly pageSize = ADMIN_PAGE_SIZE;
+  protected readonly pagerLabel = $localize`:Nom de la pagination de la file@@admin.validation.pager:Pagination de la file`;
 
   protected readonly queueKind = computed(() => stateKind(this.queue.page()));
   protected readonly queueRefreshing = computed(() => isRefreshing(this.queue.page()));
@@ -131,6 +139,14 @@ export class ValidationPage {
     void this.router.navigate(['/admin/validation'], {
       queryParams: value === 'needs_more' ? { status: value } : {},
     });
+  }
+
+  /** Changement de page : le premier dossier de la nouvelle page prend le focus. */
+  protected async goTo(page: number): Promise<void> {
+    if (!(await this.queue.goTo(page))) return;
+    requestAnimationFrame(() =>
+      revealPage(this.host.nativeElement.querySelector('pm-queue-list a')),
+    );
   }
 
   protected onReview(change: { id: string; status: 'pending' | 'conform' | 'non_conform' }): void {

@@ -103,10 +103,10 @@ export function account(overrides: Partial<AccountItem> = {}): AccountItem {
   };
 }
 
-export function accountPage(items: AccountItem[], nextCursor: string | null = null): AccountPage {
+export function accountPage(items: AccountItem[], total: number = items.length): AccountPage {
   return {
     items,
-    nextCursor,
+    total,
     counts: { approved: 3, under_review: 2, needs_more: 1, suspended: 1, rejected: 0 },
   };
 }

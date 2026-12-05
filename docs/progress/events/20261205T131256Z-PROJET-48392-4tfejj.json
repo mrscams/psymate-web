@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-05T13:12:56.056Z",
+  "task": "PROJET",
+  "agent": "frontend-feature-dev",
+  "status": "review",
+  "summary": "Administration : numéros de page 1 2 3 … N et 10 lignes par page (comptes, journal, file), PR ouverte",
+  "notes": "Contrat 0.18.0 (API G Q111) ; écart voulu avec les fiches 21 et 22 (Afficher plus), demandé par l utilisateur le 5 déc. 2026",
+  "next": "Fusion après #164",
+  "branch": "admin-pagination-pages",
+  "checkout": "psymate-web"
+}

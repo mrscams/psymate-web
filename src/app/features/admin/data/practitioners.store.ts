@@ -2,9 +2,9 @@ import { computed, inject } from '@angular/core';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
 
 import { ApiProblem, asProblem } from '../../../core/http';
-import { failed, idle, Loadable, loaded, loading } from '../../../shared/util';
 import { AdminApi } from './admin.api';
 import { AccountPage, AccountRole, CountedStatus, Profession } from './admin.model';
+import { firstPageState, numberedPager, PagedState } from './page-pager';
 
 /** Filtres de la liste, repris dans l'URL (fiche 21). */
 export interface PractitionerFilters {
@@ -21,18 +21,11 @@ export const DEFAULT_FILTERS: PractitionerFilters = {
   profession: null,
 };
 
-interface PractitionersState {
-  filters: PractitionerFilters;
-  page: Loadable<AccountPage>;
-  loadingMore: boolean;
-  moreProblem: ApiProblem | null;
-}
+type PractitionersState = PagedState<AccountPage> & { filters: PractitionerFilters };
 
 const initialState: PractitionersState = {
   filters: DEFAULT_FILTERS,
-  page: idle(),
-  loadingMore: false,
-  moreProblem: null,
+  ...firstPageState<AccountPage>(),
 };
 
 function sameFilters(a: PractitionerFilters, b: PractitionerFilters): boolean {
@@ -40,62 +33,34 @@ function sameFilters(a: PractitionerFilters, b: PractitionerFilters): boolean {
 }
 
 /**
- * Comptes (fiche 21) : recherche, statut, rôle, profession, compteurs par statut, « Afficher plus ».
- * Suspendre et réactiver relisent la liste (le serveur dit le nouveau statut). Fourni par la page.
+ * Comptes (fiche 21) : recherche, statut, rôle, profession, compteurs par statut, une page de
+ * ADMIN_PAGE_SIZE comptes à la fois (numéros de page, G Q111 de l'API). Suspendre et réactiver relisent la
+ * page affichée (le serveur dit le nouveau statut). Fourni par la page.
  */
 export const PractitionersStore = signalStore(
   withState(initialState),
   withComputed((store) => ({
     items: computed(() => store.page().data?.items ?? []),
     counts: computed(() => store.page().data?.counts ?? null),
-    hasMore: computed(() => (store.page().data?.nextCursor ?? null) !== null),
+    /** Comptes pour tous les filtres, statut compris, toutes pages confondues. */
+    total: computed(() => store.page().data?.total ?? 0),
   })),
   withMethods((store, api = inject(AdminApi)) => {
-    let request = 0;
-
-    async function reload(): Promise<void> {
-      const ticket = ++request;
-      patchState(store, { page: loading(store.page()), loadingMore: false, moreProblem: null });
-      try {
-        const page = await api.accounts({ ...store.filters(), cursor: null });
-        if (ticket === request) patchState(store, { page: loaded(page) });
-      } catch (error) {
-        if (ticket === request) patchState(store, { page: failed(asProblem(error), store.page()) });
-      }
-    }
+    const pager = numberedPager<AccountPage>(
+      store,
+      (changes) => patchState(store, changes),
+      (page) => api.accounts({ ...store.filters(), page }),
+    );
 
     return {
-      reload,
+      reload: pager.reload,
+      goTo: pager.goTo,
 
-      /** Filtres venus de l'URL ; relit seulement s'ils changent (ou au premier passage). */
+      /** Filtres venus de l'URL ; repart de la première page s'ils changent (ou au premier passage). */
       async setFilters(filters: PractitionerFilters): Promise<void> {
         if (sameFilters(filters, store.filters()) && store.page().status !== 'idle') return;
         patchState(store, { filters });
-        await reload();
-      },
-
-      async loadMore(): Promise<void> {
-        const current = store.page().data;
-        if (!current?.nextCursor || store.loadingMore()) return;
-        const ticket = request;
-        patchState(store, { loadingMore: true, moreProblem: null });
-        try {
-          const next = await api.accounts({ ...store.filters(), cursor: current.nextCursor });
-          if (ticket !== request) return;
-          const seen = new Set(current.items.map((item) => item.id));
-          patchState(store, {
-            page: loaded({
-              items: [...current.items, ...next.items.filter((item) => !seen.has(item.id))],
-              nextCursor: next.nextCursor,
-              counts: next.counts,
-            }),
-            loadingMore: false,
-          });
-        } catch (error) {
-          if (ticket === request) {
-            patchState(store, { loadingMore: false, moreProblem: asProblem(error) });
-          }
-        }
+        await pager.first();
       },
 
       /** POST …/suspend ; null si fait (liste relue), sinon le problème pour la boîte de dialogue. */
@@ -105,7 +70,7 @@ export const PractitionersStore = signalStore(
         } catch (error) {
           return asProblem(error);
         }
-        await reload();
+        await pager.reload();
         return null;
       },
 
@@ -116,7 +81,7 @@ export const PractitionersStore = signalStore(
         } catch (error) {
           return asProblem(error);
         }
-        await reload();
+        await pager.reload();
         return null;
       },
     };

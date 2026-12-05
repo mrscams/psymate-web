@@ -61,29 +61,17 @@
         [selectedId]="practitionerId() ?? null"
         [status]="queueStatus()"
       />
-      @if (queue.hasMore()) {
-        <div class="more">
-          <button
-            mat-stroked-button
-            type="button"
-            [disabled]="queue.loadingMore()"
-            (click)="queue.loadMore()"
-            i18n="Bouton de pagination@@admin.list.more"
-          >
-            Afficher plus
-          </button>
-          @if (queue.moreProblem()) {
-            <p
-              class="more-error"
-              role="alert"
-              i18n="Erreur de la page suivante@@admin.list.moreError"
-            >
-              La suite de la liste n'a pas pu être chargée.
-            </p>
-          }
-        </div>
-      }
     </div>
+    <!-- Hors de la zone qui défile : la pagination reste en vue sous la file. -->
+    <pm-list-pager
+      compact
+      [page]="queue.pageNumber()"
+      [count]="queue.items().length"
+      [total]="queue.total() ?? 0"
+      [pageSize]="pageSize"
+      [label]="pagerLabel"
+      (pageChange)="goTo($event)"
+    />
     <p class="legend" i18n="Légende de la file@@admin.validation.legend">
       En rouge : au-delà du délai de 2 jours ouvrés.
     </p>

@@ -77,12 +77,15 @@ describe('AdminApi', () => {
       status: null,
       role: 'admin',
       profession: null,
-      cursor: null,
+      page: 3,
     });
     const req = http.expectOne((r) => r.url === '/api/admin/practitioners');
-    expect(req.request.params.keys().sort()).toEqual(['limit', 'role']);
+    expect(req.request.params.keys().sort()).toEqual(['limit', 'page', 'role']);
     expect(req.request.params.get('role')).toBe('admin');
-    req.flush({ items: [], nextCursor: null, counts: { approved: 4 } });
+    expect(req.request.params.get('page')).toBe('3');
+    expect(req.request.params.get('limit')).toBe('10');
+    req.flush({ items: [], nextCursor: null, counts: { approved: 4 }, total: 24 });
+    expect((await pending).total).toBe(24);
     expect((await pending).counts).toEqual({
       approved: 4,
       under_review: 0,
@@ -90,6 +93,19 @@ describe('AdminApi', () => {
       suspended: 0,
       rejected: 0,
     });
+  });
+
+  it('queue : statut, tri du plus ancien, numéro de page et 10 lignes ; total lu', async () => {
+    const { api, http } = setup();
+    const pending = api.queue('needs_more', 2);
+    const req = http.expectOne((r) => r.url === '/api/admin/verifications');
+    expect(req.request.params.get('status')).toBe('needs_more');
+    expect(req.request.params.get('sort')).toBe('oldest');
+    expect(req.request.params.get('page')).toBe('2');
+    expect(req.request.params.get('limit')).toBe('10');
+    expect(req.request.params.has('cursor')).toBe(false);
+    req.flush({ items: [], nextCursor: null, total: 13 });
+    expect((await pending).total).toBe(13);
   });
 
   it('createEntry : libellé anglais vide non envoyé, blancs de bord retirés', async () => {
@@ -174,7 +190,7 @@ describe('AdminApi', () => {
     expect(lists.languages[0].labelAr).toBeNull();
   });
 
-  it('journal : filtres transmis, curseur tel quel', async () => {
+  it('journal : filtres et numéro de page transmis, total lu', async () => {
     const { api, http } = setup();
     const pending = api.journal({
       kind: 'admin',
@@ -182,18 +198,21 @@ describe('AdminApi', () => {
       practitionerId: 'p1',
       from: '2026-11-01',
       to: null,
-      cursor: 'abc',
+      page: 2,
     });
     const req = http.expectOne((r) => r.url === '/api/admin/journal');
     expect(req.request.params.get('kind')).toBe('admin');
     expect(req.request.params.get('practitionerId')).toBe('p1');
     expect(req.request.params.get('from')).toBe('2026-11-01');
-    expect(req.request.params.get('cursor')).toBe('abc');
+    expect(req.request.params.get('page')).toBe('2');
+    expect(req.request.params.has('cursor')).toBe(false);
     expect(req.request.params.has('actorId')).toBe(false);
     req.flush({
       items: [{ id: 'j1', at: '2026-11-07T10:00:00Z', kind: 'login_ok' }],
       nextCursor: null,
+      total: 11,
     });
+    expect((await pending).total).toBe(11);
     expect((await pending).items[0]).toEqual(
       expect.objectContaining({ id: 'j1', actorType: 'system', summary: 'login_ok' }),
     );

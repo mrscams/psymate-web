@@ -228,24 +228,40 @@ describe('JournalPage', () => {
     });
   });
 
-  it('Afficher plus : page suivante ajoutée, focus sur la première nouvelle ligne', async () => {
+  it('numéro de page : la page 2 remplace la première, focus sur sa première ligne', async () => {
     const journal = vi
       .fn()
-      .mockResolvedValueOnce({ items: [journalItem()], nextCursor: 'c1' })
+      .mockResolvedValueOnce({ items: [journalItem()], total: 11 })
       .mockResolvedValueOnce({
         items: [journalItem({ id: 'j-2', at: '2026-11-07T10:05:00Z' })],
-        nextCursor: null,
+        total: 11,
       });
     const { fixture, el } = await render({ journal });
     document.body.appendChild(el);
-    [...el.querySelectorAll<HTMLButtonElement>('button')]
-      .find((b) => b.textContent?.trim() === 'Afficher plus')
-      ?.click();
+    const pager = el.querySelector('pm-list-pager nav');
+    expect(pager?.getAttribute('aria-label')).toBe('Pagination du journal');
+    expect(pager?.querySelector('.range')?.textContent?.trim()).toBe('1–1 sur 11');
+    expect(el.querySelector<HTMLButtonElement>('pm-list-pager button.previous')?.disabled).toBe(
+      true,
+    );
+    el.querySelector<HTMLButtonElement>('pm-list-pager button[aria-label="Page 2"]')?.click();
     await settle(fixture);
     await new Promise((resolve) => requestAnimationFrame(resolve));
+    expect(journal).toHaveBeenLastCalledWith(expect.objectContaining({ page: 2 }));
     const rows = el.querySelectorAll('tbody tr');
-    expect(rows).toHaveLength(2);
-    expect(document.activeElement).toBe(rows[1]);
+    expect(rows).toHaveLength(1);
+    expect(rows[0].getAttribute('data-id')).toBe('j-2');
+    expect(document.activeElement).toBe(rows[0]);
+    expect(el.querySelector('pm-list-pager .range')?.textContent?.trim()).toBe('11–11 sur 11');
+    expect(el.querySelector('pm-list-pager [aria-current="page"]')?.textContent?.trim()).toBe('2');
+    expect(el.querySelector<HTMLButtonElement>('pm-list-pager button.next')?.disabled).toBe(true);
     el.remove();
+  });
+
+  it('une seule page : aucune pagination', async () => {
+    const { el } = await render({
+      journal: vi.fn().mockResolvedValue({ items: [journalItem()], total: 1 }),
+    });
+    expect(el.querySelector('pm-list-pager nav')).toBeNull();
   });
 });

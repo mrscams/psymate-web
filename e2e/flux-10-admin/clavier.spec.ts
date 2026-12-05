@@ -58,20 +58,24 @@ test.describe('flux 10 au clavier', () => {
       await expect(page.getByRole('heading', { level: 1, name: /^À vérifier/ })).toBeVisible();
 
       // La file : le dossier soumis (Tab jusqu'à son lien, Entrée). Elle va du plus ancien au plus
-      // récent par pages de 50 (contrat) : sur une base où d'autres dossiers attendent, celui du
-      // test (le plus récent) n'est pas sur la première page. On charge la suite au clavier
-      // (Tab jusqu'à « Afficher plus », Entrée) tant qu'il n'est pas dans la liste (UX-G2b).
+      // récent par pages de 10 : sur une base où d'autres dossiers attendent, celui du test (le plus
+      // récent) n'est pas sur la première page. On passe à la page suivante au clavier (Tab jusqu'à
+      // « Page suivante », Entrée ; le focus va sur le premier dossier de la page) tant qu'il n'y
+      // est pas.
       const queue = page.getByRole('list', { name: 'Dossiers en attente de vérification' });
       const link = queue.locator(`a[href$="${practitioner.id}"]`);
       const items = queue.locator('a');
-      const more = page.getByRole('button', { name: 'Afficher plus', exact: true });
+      const next = page
+        .getByRole('navigation', { name: 'Pagination de la file' })
+        .getByRole('button', { name: 'Page suivante' });
       await expect(items.first()).toBeVisible();
       while ((await link.count()) === 0) {
-        await expect(more, 'dossier du test absent de la file entière').toBeVisible();
-        const shown = await items.count();
-        await tabTo(page, more, { max: shown + 80 });
+        await expect(next, 'dossier du test absent de la file entière').toBeEnabled();
+        const first = await items.first().getAttribute('href');
+        await tabTo(page, next, { max: (await items.count()) + 80 });
         await page.keyboard.press('Enter');
-        await expect.poll(() => items.count(), { timeout: 15_000 }).toBeGreaterThan(shown);
+        await expect(items.first()).not.toHaveAttribute('href', first ?? '', { timeout: 15_000 });
+        await expect(items.first()).toBeFocused();
       }
       await tabTo(page, link, { max: (await items.count()) + 80 });
       await page.keyboard.press('Enter');
