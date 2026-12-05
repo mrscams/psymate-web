@@ -176,28 +176,14 @@
         </tbody>
       </table>
     </div>
-    @if (store.hasMore()) {
-      <div class="more">
-        <button
-          mat-stroked-button
-          type="button"
-          [disabled]="store.loadingMore()"
-          (click)="more()"
-          i18n="Bouton de pagination@@admin.list.more"
-        >
-          Afficher plus
-        </button>
-        @if (store.moreProblem()) {
-          <p
-            class="more-error"
-            role="alert"
-            i18n="Erreur de la page suivante@@admin.list.moreError"
-          >
-            La suite de la liste n'a pas pu être chargée.
-          </p>
-        }
-      </div>
-    }
+    <pm-list-pager
+      [page]="store.pageNumber()"
+      [count]="store.items().length"
+      [total]="store.total()"
+      [pageSize]="pageSize"
+      [label]="pagerLabel"
+      (pageChange)="goTo($event)"
+    />
   }
 </section>
 

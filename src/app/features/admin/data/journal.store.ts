@@ -1,18 +1,11 @@
 import { computed, inject } from '@angular/core';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
 
-import { ApiProblem, asProblem } from '../../../core/http';
-import {
-  appendPage,
-  CursorPage,
-  failed,
-  idle,
-  Loadable,
-  loaded,
-  loading,
-} from '../../../shared/util';
+import { asProblem } from '../../../core/http';
+import { failed, idle, Loadable, loaded, loading } from '../../../shared/util';
 import { AdminApi } from './admin.api';
 import { AccountItem, JournalItem, JournalQuery } from './admin.model';
+import { firstPageState, NumberedPage, numberedPager, PagedState } from './page-pager';
 
 /**
  * Segments de type (fiche 22) traduits en filtre `kind` du contrat (égalité ou préfixe pointé) :
@@ -79,89 +72,74 @@ function sameFilters(a: JournalFilters, b: JournalFilters): boolean {
   );
 }
 
-interface JournalState {
+type JournalState = PagedState<NumberedPage<JournalItem>> & {
   filters: JournalFilters;
-  page: Loadable<CursorPage<JournalItem>>;
-  loadingMore: boolean;
-  moreProblem: ApiProblem | null;
   /** Administrateurs, pour le filtre « Par ». */
   admins: Loadable<AccountItem[]>;
-}
+};
 
 const initialState: JournalState = {
   filters: DEFAULT_JOURNAL_FILTERS,
-  page: idle(),
-  loadingMore: false,
-  moreProblem: null,
+  ...firstPageState<NumberedPage<JournalItem>>(),
   admins: idle(),
 };
 
 /**
  * Journal d'administration (fiche 22) : lecture seule, du plus récent au plus ancien, filtres
- * cumulables, « Afficher plus » par curseur. Fourni par la page.
+ * cumulables, une page de ADMIN_PAGE_SIZE lignes à la fois (numéros de page, G Q111 de l'API). Fourni par la
+ * page.
  */
 export const JournalStore = signalStore(
   withState(initialState),
   withComputed((store) => ({
     items: computed(() => store.page().data?.items ?? []),
-    hasMore: computed(() => (store.page().data?.nextCursor ?? null) !== null),
+    /** Lignes pour les filtres, toutes pages confondues. */
+    total: computed(() => store.page().data?.total ?? 0),
   })),
   withMethods((store, api = inject(AdminApi)) => {
-    let request = 0;
-    /** Bornes de la période figées au chargement de la première page (le curseur les suppose). */
+    /** Bornes de la période figées à la première page (les pages suivantes les supposent). */
     let range: { from: string | null; to: string | null } = { from: null, to: null };
 
-    function query(cursor: string | null): JournalQuery {
-      const filters = store.filters();
-      return {
-        kind: JOURNAL_CATEGORIES[filters.category],
-        actorId: filters.actorId,
-        practitionerId: filters.practitionerId,
-        from: range.from,
-        to: range.to,
-        cursor,
-      };
-    }
+    const pager = numberedPager<NumberedPage<JournalItem>>(
+      store,
+      (changes) => patchState(store, changes),
+      (page) => {
+        const filters = store.filters();
+        const query: JournalQuery = {
+          kind: JOURNAL_CATEGORIES[filters.category],
+          actorId: filters.actorId,
+          practitionerId: filters.practitionerId,
+          from: range.from,
+          to: range.to,
+          page,
+        };
+        return api.journal(query);
+      },
+    );
 
-    async function reload(): Promise<void> {
-      const ticket = ++request;
-      range = periodRange(store.filters());
-      patchState(store, { page: loading(store.page()), loadingMore: false, moreProblem: null });
-      try {
-        const page = await api.journal(query(null));
-        if (ticket === request) patchState(store, { page: loaded(page) });
-      } catch (error) {
-        if (ticket === request) patchState(store, { page: failed(asProblem(error), store.page()) });
-      }
+    /**
+     * Première page : la période glissante (7 ou 30 jours) part de maintenant, et s'arrête à
+     * maintenant quand elle n'a pas de fin, pour que les événements arrivés ensuite ne décalent pas
+     * les pages suivantes (pagination par numéro, G Q111 de l'API).
+     */
+    function first(): Promise<boolean> {
+      const now = new Date();
+      const period = periodRange(store.filters(), now);
+      range = { from: period.from, to: period.to ?? now.toISOString() };
+      return pager.first();
     }
 
     return {
-      reload,
+      /** Relit la page affichée ; la première repart de maintenant. */
+      reload(): Promise<boolean> {
+        return store.pageNumber() === 1 ? first() : pager.reload();
+      },
+      goTo: pager.goTo,
 
       async setFilters(filters: JournalFilters): Promise<void> {
         if (sameFilters(filters, store.filters()) && store.page().status !== 'idle') return;
         patchState(store, { filters });
-        await reload();
-      },
-
-      /** « Afficher plus » ; renvoie le nombre de lignes ajoutées (la page y place le focus). */
-      async loadMore(): Promise<number> {
-        const current = store.page().data;
-        if (!current?.nextCursor || store.loadingMore()) return 0;
-        const ticket = request;
-        patchState(store, { loadingMore: true, moreProblem: null });
-        try {
-          const next = await api.journal(query(current.nextCursor));
-          if (ticket !== request) return 0;
-          const merged = appendPage(current, next, (item) => item.id);
-          patchState(store, { page: loaded(merged), loadingMore: false });
-          return merged.items.length - current.items.length;
-        } catch (error) {
-          if (ticket === request) {
-            patchState(store, { loadingMore: false, moreProblem: asProblem(error) });
-          }
-          return 0;
-        }
+        await first();
       },
 
       /** Administrateurs (GET /api/admin/practitioners?role=admin), une fois par page. */
@@ -174,7 +152,7 @@ export const JournalStore = signalStore(
             status: null,
             role: 'admin',
             profession: null,
-            cursor: null,
+            page: 1,
             limit: 200,
           });
           patchState(store, { admins: loaded(page.items) });

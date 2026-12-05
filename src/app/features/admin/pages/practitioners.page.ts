@@ -4,6 +4,7 @@ import {
   computed,
   DestroyRef,
   effect,
+  ElementRef,
   inject,
   input,
   LOCALE_ID,
@@ -28,6 +29,7 @@ import {
   Profession,
 } from '../data/admin.model';
 import { AppealsStore } from '../data/appeals.store';
+import { ADMIN_PAGE_SIZE } from '../data/page-pager';
 import { PractitionerFilters, PractitionersStore } from '../data/practitioners.store';
 import {
   formatAge,
@@ -38,6 +40,7 @@ import {
   statusTone,
 } from '../ui/admin-labels';
 import { AppealListComponent } from '../ui/appeal-list.component';
+import { ListPagerComponent, revealPage } from '../ui/list-pager.component';
 import { ReasonDialogComponent, ReasonDialogData } from '../ui/reason-dialog.component';
 
 /** Attente avant d'envoyer la recherche. */
@@ -53,12 +56,12 @@ const PROFESSIONS: readonly Profession[] = ['psychologist', 'psychiatrist', 'coa
 
 /**
  * /admin/praticiens (fiche 21) : comptes avec recherche, statut (segments), profession, rôle,
- * compteurs par statut, « Afficher plus » ; Suspendre… / Réactiver… avec motif obligatoire ;
+ * compteurs par statut, une page de comptes à la fois (numéros de page) ; Suspendre… / Réactiver… avec motif obligatoire ;
  * recours ouverts avec décision (G Q28). Filtres dans l'URL. Aucune donnée patient.
  */
 @Component({
   selector: 'pm-practitioners-page',
-  imports: [MatButtonModule, RouterLink, StateComponent, AppealListComponent],
+  imports: [MatButtonModule, RouterLink, StateComponent, AppealListComponent, ListPagerComponent],
   providers: [PractitionersStore, AppealsStore],
   templateUrl: './practitioners.page.html',
   styleUrl: './practitioners.page.scss',
@@ -77,6 +80,7 @@ export class PractitionersPage {
   private readonly toast = inject(ToastService);
   private readonly locale = inject(LOCALE_ID);
   private readonly session = inject(SessionStore);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   protected readonly professions = PROFESSIONS;
   protected readonly statuses = COUNTED_STATUSES;
@@ -104,6 +108,8 @@ export class PractitionersPage {
   protected readonly staleError = computed(
     () => this.store.page().status === 'error' && this.kind() === null,
   );
+  protected readonly pageSize = ADMIN_PAGE_SIZE;
+  protected readonly pagerLabel = $localize`:Nom de la pagination des comptes@@admin.practitioners.pager:Pagination des comptes`;
   protected readonly appealsKind = computed(() => stateKind(this.appeals.page()));
   /** Recours affichés d'emblée (UX-E2) : la liste des comptes reste en tête de page. */
   protected readonly showAllAppeals = signal(false);
@@ -202,6 +208,12 @@ export class PractitionersPage {
   protected roleValue(): string {
     const role = this.filters().role;
     return role ?? 'all';
+  }
+
+  /** Changement de page : le haut du tableau revient à l'écran et prend le focus. */
+  protected async goTo(page: number): Promise<void> {
+    if (!(await this.store.goTo(page))) return;
+    requestAnimationFrame(() => revealPage(this.host.nativeElement.querySelector('table')));
   }
 
   protected async suspend(account: AccountItem): Promise<void> {

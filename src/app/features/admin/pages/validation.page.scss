@@ -107,6 +107,11 @@ pm-queue-list.refreshing {
     overflow-y: auto;
     padding: 4px;
   }
+
+  // Avec la pagination sous la file (plus d'une page) : la place de ses deux lignes.
+  .queue:has(pm-list-pager nav) .queue-scroll {
+    max-height: calc(100vh - 300px);
+  }
 }
 
 @media (width >= 1200px) {

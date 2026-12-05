@@ -358,53 +358,69 @@ test.describe('administration', () => {
     await expect(deactivate).toBeFocused();
   });
 
-  test('journal : lecture seule, paginé par curseur, focus sur la première nouvelle ligne', async ({
+  test('journal : lecture seule, numéros de page, focus sur la première ligne de la page', async ({
     page,
     context,
   }) => {
     await shareSession(admin, context);
+    const firstPage = page.waitForResponse(
+      (res) =>
+        new URL(res.url()).pathname === '/api/admin/journal' &&
+        new URL(res.url()).searchParams.get('page') === '1',
+    );
     await page.goto('/fr/admin/journal?period=all');
+    const { total } = (await (await firstPage).json()) as { total: number };
     await expect(page.getByRole('heading', { level: 1, name: 'Journal' })).toBeVisible();
     const rows = page.locator('tbody tr');
-    // 50 événements par page ; les rafales identiques sont regroupées (UX-E3) : 50 lignes au plus.
+    // 10 événements par page ; les rafales identiques sont regroupées (UX-E3) : 10 lignes au plus.
     await expect(rows.first()).toBeVisible();
     const before = await rows.count();
-    expect(before).toBeLessThanOrEqual(50);
+    expect(before).toBeLessThanOrEqual(10);
     // Horodatage Intl « 9 nov. 2026 · 11:14:46 » (UX-E3).
     await expect(rows.first().locator('td').first()).toHaveText(
       /^\d{1,2} [a-zéû]+\.? \d{4} · \d{2}:\d{2}:\d{2}$/,
     );
     await expectNoAxeViolations(page);
-    // Focus sur la première nouvelle ligne (fiche 22) : celle du premier événement de la page 2,
-    // ou la tête de son groupe s'il rejoint un groupe replié (JournalPage.more()).
-    const nextPage = page.waitForResponse(
-      (res) =>
-        new URL(res.url()).pathname === '/api/admin/journal' &&
-        new URL(res.url()).searchParams.has('cursor'),
-    );
-    await page.getByRole('button', { name: 'Afficher plus' }).click();
-    const firstNew = ((await (await nextPage).json()) as { items: { id: string }[] }).items[0].id;
-    await expect.poll(() => rows.count()).toBeGreaterThan(before);
-    const focused = page.locator('tbody tr:focus');
-    await expect(focused).toHaveCount(1);
-    const focusedId = await focused.getAttribute('data-id');
-    if (focusedId !== firstNew) {
-      // Groupe replié : la ligne n'est pas rendue, la tête focalisée la contient une fois dépliée.
-      await expect(page.locator(`tbody tr[data-id="${firstNew}"]`)).toHaveCount(0);
-      const toggle = focused.locator('.group-toggle');
-      await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-      await toggle.click();
-      const member = page.locator(`tbody tr[data-id="${firstNew}"]`);
-      await expect(member).toHaveClass(/nested/);
-      // Entre la tête et la ligne : seulement des lignes du même groupe (dépliées).
-      expect(
-        await member.evaluate((tr, leadId) => {
-          let row = tr.previousElementSibling;
-          while (row?.classList.contains('nested')) row = row.previousElementSibling;
-          return row?.getAttribute('data-id') === leadId;
-        }, focusedId),
-      ).toBe(true);
-      await toggle.click();
+    // Page 2 (numéros de page, G Q111) : elle remplace la première ; le focus va sur sa première
+    // ligne (celle du premier événement de la page 2 : une page commence toujours un groupe,
+    // JournalPage.goTo()).
+    // La pagination est là dès que le serveur annonce plus de 10 lignes (total de G Q111).
+    const pager = page.getByRole('navigation', { name: 'Pagination du journal' });
+    await expect(pager).toHaveCount(total > 10 ? 1 : 0);
+    if (total > 10) {
+      await expect(pager.getByRole('button', { name: 'Précédente' })).toBeDisabled();
+      await expect(pager.getByRole('button', { name: 'Page 1', exact: true })).toHaveAttribute(
+        'aria-current',
+        'page',
+      );
+      // Nombres formatés selon la locale (« 1 373 ») : comparés sans les espaces.
+      const range = pager.locator('.range');
+      const digits = async () => (await range.textContent())?.replace(/\s/g, '');
+      await expect.poll(digits).toBe(`1–10sur${total}`);
+      const nextPage = page.waitForResponse(
+        (res) =>
+          new URL(res.url()).pathname === '/api/admin/journal' &&
+          new URL(res.url()).searchParams.get('page') === '2',
+      );
+      const firstBefore = await rows.first().getAttribute('data-id');
+      await pager.getByRole('button', { name: 'Page 2', exact: true }).click();
+      const firstNew = ((await (await nextPage).json()) as { items: { id: string }[] }).items[0].id;
+      await expect(rows.first()).toHaveAttribute('data-id', firstNew);
+      expect(firstNew).not.toBe(firstBefore);
+      await expect(page.locator('tbody tr:focus')).toHaveAttribute('data-id', firstNew);
+      await expect(pager.getByRole('button', { name: 'Page 2', exact: true })).toHaveAttribute(
+        'aria-current',
+        'page',
+      );
+      await expect.poll(digits).toMatch(new RegExp(`^11–[0-9]+sur${total}$`));
+      await expectNoAxeViolations(page);
+      // Précédente : retour à la page 1.
+      await pager.getByRole('button', { name: 'Précédente' }).click();
+      await expect(rows.first()).toHaveAttribute('data-id', firstBefore ?? '');
+      await expect(pager.getByRole('button', { name: 'Page 1', exact: true })).toHaveAttribute(
+        'aria-current',
+        'page',
+      );
     }
 
     // Segment « Accès aux documents » : filtre dans l'URL, lignes de ce type seulement.

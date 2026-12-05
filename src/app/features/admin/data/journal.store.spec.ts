@@ -40,7 +40,7 @@ describe('periodRange', () => {
 
 describe('JournalStore', () => {
   it('setFilters : type traduit en kind du contrat, praticien et auteur transmis', async () => {
-    const journal = vi.fn().mockResolvedValue({ items: [journalItem()], nextCursor: null });
+    const journal = vi.fn().mockResolvedValue({ items: [journalItem()], total: 1 });
     const store = setup({ journal });
     await store.setFilters({
       ...DEFAULT_JOURNAL_FILTERS,
@@ -54,37 +54,43 @@ describe('JournalStore', () => {
       practitionerId: 'acc-1',
       actorId: 'adm-1',
       from: null,
-      to: null,
-      cursor: null,
+      // Fin figée à maintenant : un événement arrivé ensuite ne décale pas les pages suivantes.
+      to: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/),
+      page: 1,
     });
     expect(store.items()).toHaveLength(1);
   });
 
-  it('loadMore : curseur renvoyé tel quel, nombre de lignes ajoutées', async () => {
+  it('goTo : numéro de page transmis, période figée à la première page', async () => {
     const journal = vi
       .fn()
-      .mockResolvedValueOnce({ items: [journalItem()], nextCursor: 'c1' })
+      .mockResolvedValueOnce({ items: [journalItem()], total: 12 })
       .mockResolvedValueOnce({
         items: [journalItem({ id: 'j-2' }), journalItem({ id: 'j-3' })],
-        nextCursor: null,
+        total: 12,
       });
     const store = setup({ journal });
-    await store.setFilters({ ...DEFAULT_JOURNAL_FILTERS, period: 'all' });
-    expect(await store.loadMore()).toBe(2);
-    expect(journal).toHaveBeenLastCalledWith(expect.objectContaining({ cursor: 'c1' }));
-    expect(store.hasMore()).toBe(false);
+    await store.setFilters(DEFAULT_JOURNAL_FILTERS);
+    const { from, to } = journal.mock.calls[0][0];
+    expect(to).not.toBeNull();
+    expect(await store.goTo(2)).toBe(true);
+    expect(journal).toHaveBeenLastCalledWith(expect.objectContaining({ page: 2, from, to }));
+    expect(store.items().map((i) => i.id)).toEqual(['j-2', 'j-3']);
+    expect(store.pageNumber()).toBe(2);
+    expect(store.total()).toBe(12);
   });
 
-  it('loadMore en erreur : liste conservée, problème à part', async () => {
+  it('goTo en erreur : page affichée conservée avec le problème', async () => {
     const journal = vi
       .fn()
-      .mockResolvedValueOnce({ items: [journalItem()], nextCursor: 'c1' })
+      .mockResolvedValueOnce({ items: [journalItem()], total: 12 })
       .mockRejectedValueOnce({ status: 0, code: 'NETWORK_ERROR' });
     const store = setup({ journal });
     await store.setFilters(DEFAULT_JOURNAL_FILTERS);
-    expect(await store.loadMore()).toBe(0);
+    expect(await store.goTo(2)).toBe(false);
     expect(store.items()).toHaveLength(1);
-    expect(store.moreProblem()?.code).toBe('NETWORK_ERROR');
+    expect(store.pageNumber()).toBe(1);
+    expect(store.page().problem?.code).toBe('NETWORK_ERROR');
   });
 
   it('loadAdmins : comptes administrateurs, une seule fois', async () => {

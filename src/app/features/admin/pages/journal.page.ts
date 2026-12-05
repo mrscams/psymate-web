@@ -17,6 +17,8 @@ import { Router, RouterLink } from '@angular/router';
 import { StateAction, StateComponent } from '../../../shared/ui';
 import { isRefreshing, stateKind } from '../../../shared/util';
 import { JournalItem } from '../data/admin.model';
+import { ADMIN_PAGE_SIZE } from '../data/page-pager';
+import { ListPagerComponent, revealPage } from '../ui/list-pager.component';
 import {
   JOURNAL_CATEGORIES,
   JOURNAL_PERIODS,
@@ -67,11 +69,12 @@ function sameBurst(lead: JournalRow, row: JournalRow): boolean {
 /**
  * /admin/journal (fiche 22) : lecture seule, du plus récent au plus ancien. Segments de type, filtre
  * par administrateur, période, praticien (depuis une ligne ou la page Praticiens) ; tous dans l'URL.
- * « Afficher plus » par curseur, le focus va sur la première nouvelle ligne.
+ * Une page de lignes à la fois (numéros de page) ; le focus va sur la première ligne de la
+ * nouvelle page.
  */
 @Component({
   selector: 'pm-journal-page',
-  imports: [MatButtonModule, NgTemplateOutlet, RouterLink, StateComponent],
+  imports: [MatButtonModule, NgTemplateOutlet, RouterLink, StateComponent, ListPagerComponent],
   providers: [JournalStore],
   templateUrl: './journal.page.html',
   styleUrl: './journal.page.scss',
@@ -174,6 +177,9 @@ export class JournalPage {
     return $localize`:Légende du journal@@admin.journal.caption:Journal d'administration, du plus récent au plus ancien : ${parts.join(' · ')}:filters:`;
   });
 
+  protected readonly pageSize = ADMIN_PAGE_SIZE;
+  protected readonly pagerLabel = $localize`:Nom de la pagination du journal@@admin.journal.pager:Pagination du journal`;
+
   protected readonly retry: StateAction = {
     label: $localize`:Bouton de l'état erreur@@state.error.retry:Réessayer`,
     handler: () => void this.store.reload(),
@@ -257,20 +263,17 @@ export class JournalPage {
   }
 
   /**
-   * « Afficher plus » : le focus va sur la première nouvelle ligne (fiche 22), ou sur la ligne de
-   * tête de son groupe si elle rejoint un groupe replié.
+   * Changement de page : le focus va sur la première ligne de la nouvelle page (fiche 22, focus
+   * sur la première nouvelle ligne), qui revient à l'écran.
    */
-  protected async more(): Promise<void> {
-    const before = this.store.items().length;
-    const added = await this.store.loadMore();
-    if (added === 0) return;
-    const first = this.store.items()[before]?.id;
-    const group = this.groups().find(
-      (g) => g.lead.id === first || g.rest.some((row) => row.id === first),
-    );
-    const target = group && !this.expanded().has(group.lead.id) ? group.lead.id : first;
+  protected async goTo(page: number): Promise<void> {
+    if (!(await this.store.goTo(page))) return;
+    const first = this.groups()[0]?.lead.id;
+    if (!first) return;
     requestAnimationFrame(() => {
-      this.host.nativeElement.querySelector<HTMLElement>(`tbody tr[data-id="${target}"]`)?.focus();
+      revealPage(
+        this.host.nativeElement.querySelector<HTMLElement>(`tbody tr[data-id="${first}"]`),
+      );
     });
   }
 

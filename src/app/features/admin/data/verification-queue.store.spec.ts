@@ -19,11 +19,12 @@ describe('VerificationQueueStore', () => {
     const pending = store.setStatus('under_review');
     expect(store.page().status).toBe('loading');
     await pending;
-    expect(queue).toHaveBeenCalledWith('under_review', null);
+    expect(queue).toHaveBeenCalledWith('under_review', 1);
     expect(accounts).toHaveBeenCalledWith(
       expect.objectContaining({ role: 'practitioner', limit: 1, status: null }),
     );
     expect(store.items().map((i) => i.displayName)).toEqual(['Claire Moreau', 'Rémi Lenoir']);
+    // Sans total dans la réponse, celui des compteurs des comptes.
     expect(store.total()).toBe(2);
   });
 
@@ -47,18 +48,34 @@ describe('VerificationQueueStore', () => {
     expect(store.page().problem?.code).toBe('INTERNAL_ERROR');
   });
 
-  it('loadMore : page suivante concaténée sans doublon', async () => {
+  it('goTo : une page de la file à la fois, total de la file', async () => {
     const queue = vi
       .fn()
-      .mockResolvedValueOnce({ items: [CLAIRE], nextCursor: 'c1' })
-      .mockResolvedValueOnce({ items: [CLAIRE, REMI], nextCursor: null });
+      .mockResolvedValueOnce({ items: [CLAIRE], total: 11 })
+      .mockResolvedValueOnce({ items: [REMI], total: 11 })
+      .mockResolvedValueOnce({ items: [CLAIRE], total: 11 });
     const store = setup({ queue, accounts: vi.fn().mockResolvedValue(accountPage([])) });
     await store.setStatus('under_review');
-    expect(store.hasMore()).toBe(true);
-    await store.loadMore();
-    expect(queue).toHaveBeenLastCalledWith('under_review', 'c1');
-    expect(store.items()).toHaveLength(2);
-    expect(store.hasMore()).toBe(false);
+    expect(store.total()).toBe(11);
+    await store.goTo(2);
+    expect(queue).toHaveBeenLastCalledWith('under_review', 2);
+    expect(store.items()).toEqual([REMI]);
+    await store.goTo(1);
+    expect(queue).toHaveBeenLastCalledWith('under_review', 1);
+    expect(store.items()).toEqual([CLAIRE]);
+  });
+
+  it('changer de filtre : retour à la première page', async () => {
+    const queue = vi
+      .fn()
+      .mockResolvedValueOnce({ items: [CLAIRE], total: 11 })
+      .mockResolvedValue({ items: [REMI], total: 11 });
+    const store = setup({ queue, accounts: vi.fn().mockResolvedValue(accountPage([])) });
+    await store.setStatus('under_review');
+    await store.goTo(2);
+    await store.setStatus('needs_more');
+    expect(queue).toHaveBeenLastCalledWith('needs_more', 1);
+    expect(store.pageNumber()).toBe(1);
   });
 
   it('neighbourOf : le suivant, sinon le précédent, sinon rien', async () => {

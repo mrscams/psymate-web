@@ -14021,6 +14021,87 @@
         </context-group>
         <note priority="1" from="description">Erreur de la page suivante</note>
       </trans-unit>
+      <trans-unit id="admin.pager.previous" datatype="html">
+        <source>Précédente</source>
+        <target state="translated">Previous</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/admin/ui/list-pager.component.ts</context>
+          <context context-type="linenumber">44,46</context>
+        </context-group>
+        <note priority="1" from="description">Bouton de la page précédente</note>
+      </trans-unit>
+      <trans-unit id="admin.pager.next" datatype="html">
+        <source>Suivante</source>
+        <target state="translated">Next</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/admin/ui/list-pager.component.ts</context>
+          <context context-type="linenumber">54,55</context>
+        </context-group>
+        <note priority="1" from="description">Bouton de la page suivante</note>
+      </trans-unit>
+      <trans-unit id="admin.pager.rangeOf" datatype="html">
+        <source><x id="from" equiv-text="from"/>–<x id="to" equiv-text="to"/> sur <x id="total" equiv-text="total"/></source>
+        <target state="translated"><x id="from" equiv-text="from"/>–<x id="to" equiv-text="to"/> of <x id="total" equiv-text="total"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/admin/ui/list-pager.component.ts</context>
+          <context context-type="linenumber">88</context>
+        </context-group>
+        <note priority="1" from="description">Plage de lignes affichée sur le total</note>
+      </trans-unit>
+      <trans-unit id="admin.pager.previousLabel" datatype="html">
+        <source>Page précédente</source>
+        <target state="translated">Previous page</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/admin/ui/list-pager.component.ts</context>
+          <context context-type="linenumber">123</context>
+        </context-group>
+        <note priority="1" from="description">Nom du bouton de la page précédente</note>
+      </trans-unit>
+      <trans-unit id="admin.pager.nextLabel" datatype="html">
+        <source>Page suivante</source>
+        <target state="translated">Next page</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/admin/ui/list-pager.component.ts</context>
+          <context context-type="linenumber">124</context>
+        </context-group>
+        <note priority="1" from="description">Nom du bouton de la page suivante</note>
+      </trans-unit>
+      <trans-unit id="admin.pager.pageNumber" datatype="html">
+        <source>Page <x id="page" equiv-text="page"/></source>
+        <target state="translated">Page <x id="page" equiv-text="page"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/admin/ui/list-pager.component.ts</context>
+          <context context-type="linenumber">139</context>
+        </context-group>
+        <note priority="1" from="description">Nom d&apos;un bouton de numéro de page</note>
+      </trans-unit>
+      <trans-unit id="admin.practitioners.pager" datatype="html">
+        <source>Pagination des comptes</source>
+        <target state="translated">Accounts pagination</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/admin/pages/practitioners.page.ts</context>
+          <context context-type="linenumber">115</context>
+        </context-group>
+        <note priority="1" from="description">Nom de la pagination des comptes</note>
+      </trans-unit>
+      <trans-unit id="admin.journal.pager" datatype="html">
+        <source>Pagination du journal</source>
+        <target state="translated">Log pagination</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/admin/pages/journal.page.ts</context>
+          <context context-type="linenumber">179</context>
+        </context-group>
+        <note priority="1" from="description">Nom de la pagination du journal</note>
+      </trans-unit>
+      <trans-unit id="admin.validation.pager" datatype="html">
+        <source>Pagination de la file</source>
+        <target state="translated">Queue pagination</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/admin/pages/validation.page.ts</context>
+          <context context-type="linenumber">77</context>
+        </context-group>
+        <note priority="1" from="description">Nom de la pagination de la file</note>
+      </trans-unit>
       <trans-unit id="admin.journal.footnote" datatype="html">
         <source> Journal en ajout seul : aucune ligne ne se modifie ni ne se supprime. Les adresses IP ne sont jamais affichées.
 </source>

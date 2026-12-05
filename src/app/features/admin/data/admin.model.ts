@@ -135,9 +135,10 @@ export const COUNTED_STATUSES: readonly CountedStatus[] = [
 ];
 export type StatusCounts = Record<CountedStatus, number>;
 
+/** Page de comptes (G Q111 de l'API) : total pour les filtres, statut compris ; counts sans lui. */
 export interface AccountPage {
   items: AccountItem[];
-  nextCursor: string | null;
+  total: number;
   counts: StatusCounts;
 }
 
@@ -146,7 +147,8 @@ export interface AccountQuery {
   status: CountedStatus | null;
   role: AccountRole | null;
   profession: Profession | null;
-  cursor: string | null;
+  /** Numéro de page, 1 pour la première. */
+  page: number;
   limit?: number;
 }
 
@@ -222,7 +224,8 @@ export interface JournalQuery {
   practitionerId: string | null;
   from: string | null;
   to: string | null;
-  cursor: string | null;
+  /** Numéro de page, 1 pour la première. */
+  page: number;
 }
 
 // ---------------------------------------------------------------- Vocabulaire (fiche 28)

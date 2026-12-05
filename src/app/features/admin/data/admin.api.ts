@@ -52,9 +52,10 @@ import {
   VocabularyEntry,
   VocabularyPatch,
 } from './admin.model';
+import { ADMIN_PAGE_SIZE, NumberedPage } from './page-pager';
 
-/** Taille d'une page des listes paginées (le contrat accepte 1..200, 50 par défaut). */
-export const ADMIN_PAGE_SIZE = 50;
+/** Recours chargés à la fois : la section en montre 3, puis la suite (fiche 21). */
+const APPEALS_PAGE_SIZE = 50;
 
 /**
  * Valeurs des énumérations du contrat lues par le journal (fiche 22), tirées du client généré :
@@ -84,18 +85,12 @@ export class AdminApi {
 
   // ------------------------------------------------------------ Vérifications (fiche 20)
 
-  /** GET /api/admin/verifications : file du plus ancien au plus récent, par curseur. */
-  async queue(status: QueueStatus, cursor: string | null): Promise<CursorPage<QueueItem>> {
-    const page = await firstValueFrom(
-      this.verifications.listAdminVerifications(
-        status,
-        'oldest',
-        cursor ?? undefined,
-        undefined,
-        ADMIN_PAGE_SIZE,
-      ),
+  /** GET /api/admin/verifications : file du plus ancien au plus récent, page n et total. */
+  async queue(status: QueueStatus, page: number): Promise<NumberedPage<QueueItem>> {
+    const result = await firstValueFrom(
+      this.verifications.listAdminVerifications(status, 'oldest', undefined, page, ADMIN_PAGE_SIZE),
     );
-    return { items: (page.items ?? []).map(toQueueItem), nextCursor: page.nextCursor ?? null };
+    return { items: (result.items ?? []).map(toQueueItem), total: result.total ?? 0 };
   }
 
   /** GET /api/admin/verifications/{id} : identité, coordonnées, justificatifs, décisions. */
@@ -164,21 +159,21 @@ export class AdminApi {
 
   /** GET /api/admin/practitioners : page filtrée et compteurs par statut. */
   async accounts(query: AccountQuery): Promise<AccountPage> {
-    const page = await firstValueFrom(
+    const result = await firstValueFrom(
       this.practitioners.listAdminPractitioners(
         query.q.trim() || undefined,
         query.status ?? undefined,
         query.role ?? undefined,
         query.profession ?? undefined,
-        query.cursor ?? undefined,
         undefined,
+        query.page,
         query.limit ?? ADMIN_PAGE_SIZE,
       ),
     );
     return {
-      items: (page.items ?? []).map(toAccount),
-      nextCursor: page.nextCursor ?? null,
-      counts: toCounts(page.counts),
+      items: (result.items ?? []).map(toAccount),
+      total: result.total ?? 0,
+      counts: toCounts(result.counts),
     };
   }
 
@@ -198,7 +193,7 @@ export class AdminApi {
   /** GET /api/admin/appeals?status=open : recours à examiner, du plus ancien au plus récent. */
   async openAppeals(cursor: string | null): Promise<CursorPage<Appeal>> {
     const page = await firstValueFrom(
-      this.appealsApi.listAdminAppeals('open', cursor ?? undefined, ADMIN_PAGE_SIZE),
+      this.appealsApi.listAdminAppeals('open', cursor ?? undefined, APPEALS_PAGE_SIZE),
     );
     return { items: (page.items ?? []).map(toAppeal), nextCursor: page.nextCursor ?? null };
   }
@@ -215,21 +210,21 @@ export class AdminApi {
 
   // ------------------------------------------------------------ Journal (fiche 22)
 
-  /** GET /api/admin/journal : du plus récent au plus ancien, filtres cumulables, par curseur. */
-  async journal(query: JournalQuery): Promise<CursorPage<JournalItem>> {
-    const page = await firstValueFrom(
+  /** GET /api/admin/journal : du plus récent au plus ancien, filtres cumulables, page n et total. */
+  async journal(query: JournalQuery): Promise<NumberedPage<JournalItem>> {
+    const result = await firstValueFrom(
       this.journalApi.listAdminJournal(
         query.kind ?? undefined,
         query.practitionerId ?? undefined,
         query.actorId ?? undefined,
         query.from ?? undefined,
         query.to ?? undefined,
-        query.cursor ?? undefined,
         undefined,
+        query.page,
         ADMIN_PAGE_SIZE,
       ),
     );
-    return { items: (page.items ?? []).map(toJournalItem), nextCursor: page.nextCursor ?? null };
+    return { items: (result.items ?? []).map(toJournalItem), total: result.total ?? 0 };
   }
 
   // ------------------------------------------------------------ Vocabulaire (fiche 28)
