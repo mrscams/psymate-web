@@ -165,9 +165,17 @@ test('éditeur de lien : phrase source, verbe, cible de droite à gauche, flèch
     'matrix(-1, 0, 0, 1, 0, 0)',
   );
 
-  // Ressenti → événement, « est causé par ».
+  // Ressenti → événement : le lien neutre « lié à » (co_occurs), seul type proposé dans ce sens
+  // depuis G Q112 (son libellé arabe reste « يتزامن مع » tant que le glossaire n'en donne pas un).
   await dialog.locator(`input[type="radio"][value="${folder.event}"]`).check();
-  await dialog.locator('.editor pm-link-type-chips [data-code="caused_by"]').click();
+  // Cinq types proposés, dans l'ordre du catalogue ; aucun type retiré.
+  await expect(dialog.locator('.editor pm-link-type-chips [data-code]')).toHaveCount(5);
+  await expect(
+    dialog.locator(
+      '.editor pm-link-type-chips :is([data-code="caused_by"], [data-code="follows"], [data-code="part_of"])',
+    ),
+  ).toHaveCount(0);
+  await dialog.locator('.editor pm-link-type-chips [data-code="co_occurs"]').click();
   const sentence = dialog.locator('.reading .sentence');
   await expect(sentence).toHaveCSS('direction', 'rtl');
   const parts = sentence.locator(':scope > *');

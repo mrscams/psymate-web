@@ -18,7 +18,7 @@ export interface EntryLinkRequest {
      */
     direction?: EntryLinkRequestDirectionEnum;
     /**
-     * Code du type de lien. Obligatoire (REQUIRED). Inconnu : UNKNOWN_LINK_TYPE ; non permis pour ce couple d\'entrées : LINK_TYPE_NOT_ALLOWED (la réponse porte alors allowedLinkTypes).
+     * Code du type de lien. Obligatoire (REQUIRED). Inconnu ou retiré de la saisie (caused_by, follows, part_of) : UNKNOWN_LINK_TYPE ; non permis pour ce couple d\'entrées : LINK_TYPE_NOT_ALLOWED (la réponse porte alors allowedLinkTypes).
      */
     linkType?: string;
     /**

@@ -41,9 +41,10 @@ export interface VocabulaireServiceInterface {
 
     /**
      * Liste les types de liens et leur matrice source/cible
-     * Session praticien. Les huit types de liens actifs, triés par sortOrder, avec les types d\&#39;entrée admis en source et en cible : un lien dont la source ou la cible sort de cette matrice est refusé à la création. Catalogue identique pour tous les praticiens, liste complète, non paginée.
+     * Session praticien. Les cinq types de liens actifs (G Q112), triés par sortOrder : triggers, treats, worsens, relieves, co_occurs (le lien neutre « lié à », en dernier), avec les types d\&#39;entrée admis en source et en cible : un lien dont la source ou la cible sort de cette matrice est refusé à la création. Les types retirés (caused_by, follows, part_of) n\&#39;y figurent pas et sont refusés à l\&#39;écriture (UNKNOWN_LINK_TYPE) ; un lien ancien peut encore en porter un. Avec retired&#x3D;true, la réponse est la liste de ces trois types retirés seulement, même forme : elle sert à afficher le libellé et le trait d\&#39;un lien ancien (arête du graphe, filtre), jamais à proposer un type. Catalogue identique pour tous les praticiens, liste complète, non paginée.
      * @endpoint get /api/vocabulary/link-types
+     * @param retired false (défaut) : les cinq types proposés à la saisie. true : les trois types retirés de la saisie (caused_by, follows, part_of), pour lire un lien ancien.
      */
-    linkTypes(extraHttpRequestParams?: any): Observable<Array<LinkTypeView>>;
+    linkTypes(retired?: boolean, extraHttpRequestParams?: any): Observable<Array<LinkTypeView>>;
 
 }

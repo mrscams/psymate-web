@@ -316,11 +316,12 @@ test.describe('parcours B3 en /ar/ : dossier patient', () => {
     await expect(dialog).toBeVisible();
     await settled(dialog);
     await dialog.locator(`input[type="radio"][value="${eventId}"]`).check();
-    // Note → événement : « fait suite à » (follows), admis dans ce sens par la matrice.
-    const follows = dialog.locator('.editor pm-link-type-chips [data-code="follows"]');
-    await expect(follows).not.toHaveAttribute('aria-disabled', 'true');
-    await follows.click();
-    await expect(follows).toHaveAttribute('aria-pressed', 'true');
+    // Note → événement : le lien neutre « lié à » (co_occurs), seul type que la matrice admet pour
+    // une note depuis G Q112 (« fait suite à » n'est plus proposé).
+    const related = dialog.locator('.editor pm-link-type-chips [data-code="co_occurs"]');
+    await expect(related).not.toHaveAttribute('aria-disabled', 'true');
+    await related.click();
+    await expect(related).toHaveAttribute('aria-pressed', 'true');
     await expect(dialog.locator('.reading .sentence')).toHaveCSS('direction', 'rtl');
     await expectRtlPage(page);
     await shoot(page, 'arabe-parcours-07-editeur-lien', false);
@@ -336,14 +337,14 @@ test.describe('parcours B3 en /ar/ : dossier patient', () => {
     // EntryLinkRequest du contrat : cible et type ; sens vu depuis la note (source par défaut).
     expect(response.request().postDataJSON()).toMatchObject({
       targetId: eventId,
-      linkType: 'follows',
+      linkType: 'co_occurs',
     });
     await expect(dialog).toBeHidden();
     await expect(page).not.toHaveURL(/link=/);
     const links = await api.get(`${API}/api/entries/${noteId}/links`);
     expect(links.status(), await links.text()).toBe(200);
     expect(await links.json()).toEqual([
-      expect.objectContaining({ sourceId: noteId, targetId: eventId, linkType: 'follows' }),
+      expect.objectContaining({ sourceId: noteId, targetId: eventId, linkType: 'co_occurs' }),
     ]);
     await expectRtlPage(page);
   });

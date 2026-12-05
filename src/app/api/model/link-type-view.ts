@@ -10,7 +10,7 @@
 
 
 /**
- * Type de lien entre deux entrées (huit types), avec la matrice des types d\'entrée admis en source et en cible.
+ * Type de lien entre deux entrées, avec la matrice des types d\'entrée admis en source et en cible. Cinq types sont proposés à la saisie (G Q112) : triggers, treats, worsens, relieves, co_occurs. Trois types retirés (caused_by, follows, part_of) ne sont plus proposés ni acceptés à l\'écriture, mais un lien ancien peut encore en porter un : ils se lisent par GET /api/vocabulary/link-types?retired=true.
  */
 export interface LinkTypeView { 
     /**
@@ -22,11 +22,11 @@ export interface LinkTypeView {
      */
     allowedTargetTypes?: Array<string>;
     /**
-     * Code stable du type de lien.
+     * Code stable du type de lien. Proposés à la saisie : triggers, treats, worsens, relieves, co_occurs. Retirés (rendus seulement avec retired=true) : caused_by, follows, part_of.
      */
     code?: LinkTypeViewCodeEnum;
     /**
-     * true si le lien a un sens (source vers cible) ; false si symétrique (co_occurs).
+     * true si le lien a un sens (source vers cible) ; false si symétrique (co_occurs, le lien neutre « lié à »).
      */
     directed?: boolean;
     /**
@@ -64,13 +64,13 @@ export interface LinkTypeView {
 }
 export enum LinkTypeViewCodeEnum {
     Triggers = 'triggers',
-    CausedBy = 'caused_by',
+    Treats = 'treats',
     Worsens = 'worsens',
     Relieves = 'relieves',
     CoOccurs = 'co_occurs',
+    CausedBy = 'caused_by',
     Follows = 'follows',
-    PartOf = 'part_of',
-    Treats = 'treats'
+    PartOf = 'part_of'
 };
 export enum LinkTypeViewLineStyleEnum {
     Solid = 'solid',

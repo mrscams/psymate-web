@@ -1,6 +1,6 @@
 # Référence de l'API PsyMate
 
-Généré depuis le contrat OpenAPI (`PsyMate API`, info.version 0.18.0). 133 chemins, 245 schémas.
+Généré depuis le contrat OpenAPI (`PsyMate API`, info.version 0.19.0). 133 chemins, 245 schémas.
 
 Toutes les routes `/api/**` exigent une session (cookie posé par `POST /api/auth/login`), sauf celles marquées publiques dans leur description (`/api/auth/*`, `/api/public/**`, `/api/me/appeal`, `/api/me/export`). Erreurs : `application/problem+json` avec `code` et `errors[]`.
 
@@ -1039,7 +1039,7 @@ Corps (`application/json`) : [CreateEntryRequest](#schema-createentryrequest)
 | 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : le patient (ou l'entrée cible d'un lien) appartient à un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_NOT_FOUND : patient inexistant. |
 | 409 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | SESSION_ALREADY_OPEN : type session demandé alors qu'une séance est déjà ouverte pour ce patient. |
-| 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VALIDATION_FAILED avec errors[] {field, code, message}, un par champ. Codes : REQUIRED, OUT_OF_RANGE (intensité hors 0 à 10, plus de 20 liens), INVALID_VALUE (session.modality, type, status, visibility, occurred.precision, links[i].direction), INVALID_FORMAT (date ou UUID illisible), INVALID_TIME (occurred.to avant occurred.from), UNKNOWN_EMOTION (feeling.emotionCode), UNKNOWN_TAG (tags[i]), UNKNOWN_FIELD (authorType ou submissionId envoyé), DETAIL_NOT_ALLOWED (feeling, medication ou session d'un autre type), NOT_ALLOWED_ON_CREATE (title, body, tags, links, session.durationMin sur une séance), SESSION_NOT_ALLOWED (sessionId sur une séance). Liens refusés (champ links[i].linkType ou links[i].targetId, allowedLinkTypes = liste de codes de type, ex. ["caused_by","co_occurs"], pour LINK_TYPE_NOT_ALLOWED) : ENTRY_NOT_FOUND, SELF_LINK, DIFFERENT_PATIENT, UNKNOWN_LINK_TYPE, LINK_TYPE_NOT_ALLOWED, LINK_EXISTS, ENTRY_ARCHIVED. Codes portés par le code racine, errors[0].field renseigné : SESSION_REQUIRED et SESSION_INVALID (sessionId), INVALID_TIME (occurred : période sans libellé ou sans fin, phase de vie inconnue ou patient sans date de naissance). |
+| 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VALIDATION_FAILED avec errors[] {field, code, message}, un par champ. Codes : REQUIRED, OUT_OF_RANGE (intensité hors 0 à 10, plus de 20 liens), INVALID_VALUE (session.modality, type, status, visibility, occurred.precision, links[i].direction), INVALID_FORMAT (date ou UUID illisible), INVALID_TIME (occurred.to avant occurred.from), UNKNOWN_EMOTION (feeling.emotionCode), UNKNOWN_TAG (tags[i]), UNKNOWN_FIELD (authorType ou submissionId envoyé), DETAIL_NOT_ALLOWED (feeling, medication ou session d'un autre type), NOT_ALLOWED_ON_CREATE (title, body, tags, links, session.durationMin sur une séance), SESSION_NOT_ALLOWED (sessionId sur une séance). Liens refusés (champ links[i].linkType ou links[i].targetId, allowedLinkTypes = liste de codes de type, ex. ["triggers","co_occurs"], pour LINK_TYPE_NOT_ALLOWED) : ENTRY_NOT_FOUND, SELF_LINK, DIFFERENT_PATIENT, UNKNOWN_LINK_TYPE, LINK_TYPE_NOT_ALLOWED, LINK_EXISTS, ENTRY_ARCHIVED. Codes portés par le code racine, errors[0].field renseigné : SESSION_REQUIRED et SESSION_INVALID (sessionId), INVALID_TIME (occurred : période sans libellé ou sans fin, phase de vie inconnue ou patient sans date de naissance). |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
 
 ## <a id="tag-export-de-compte"></a>Export de compte
@@ -1898,7 +1898,7 @@ operationId : `getPatientGraph`
 | `id` | path | string (uuid) | oui | Identifiant du patient. |
 | `root` | query | string (uuid) | non | Entrée racine du voisinage. Absent : les entrées les plus liées du patient (150 au plus), toutes à distance 1. |
 | `depth` | query | integer (int32) | non | Nombre de sauts depuis la racine, de 1 à 3, défaut 2 (422 OUT_OF_RANGE sinon, même sans root) ; ignoré pour le voisinage quand root est absent. |
-| `linkTypes` | query | string[] | non | Codes de types de liens suivis, parmi ceux de GET /api/vocabulary/link-types : liste séparée par des virgules ou paramètre répété. Absent : tous les types. |
+| `linkTypes` | query | string[] | non | Codes de types de liens suivis, parmi ceux de GET /api/vocabulary/link-types : liste séparée par des virgules ou paramètre répété. Les types retirés de la saisie (caused_by, follows, part_of) restent admis ici, pour filtrer d'anciens liens. Absent : tous les types, retirés compris. |
 | `from` | query | string (date-time) | non | Borne basse incluse sur la date de début (occurred) des nœuds, ISO 8601 UTC. Absent : pas de borne. |
 | `to` | query | string (date-time) | non | Borne haute exclue sur la date de début (occurred) des nœuds, ISO 8601 UTC. Absent : pas de borne. |
 
@@ -1909,7 +1909,7 @@ operationId : `getPatientGraph`
 | 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : patient d'un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_NOT_FOUND : patient inexistant ; ENTRY_NOT_FOUND : la racine root n'existe pas ou appartient à un patient d'un autre praticien. |
 | 409 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | ENTRY_ARCHIVED : la racine root est archivée, errors[] porte le champ root. |
-| 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VALIDATION_FAILED avec errors[] {field, code, message}, une entrée par paramètre fautif ; codes de champ : OUT_OF_RANGE (depth hors de 1 à 3), INVALID_TIME (from postérieur à to), INVALID_VALUE (linkTypes contient un code absent du catalogue ou inactif) ; DIFFERENT_PATIENT (root : entrée d'un autre patient du même praticien). |
+| 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VALIDATION_FAILED avec errors[] {field, code, message}, une entrée par paramètre fautif ; codes de champ : OUT_OF_RANGE (depth hors de 1 à 3), INVALID_TIME (from postérieur à to), INVALID_VALUE (linkTypes contient un code absent du catalogue) ; DIFFERENT_PATIENT (root : entrée d'un autre patient du même praticien). |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
 
 ### `POST /api/patients/{id}/graph/expand`
@@ -1980,7 +1980,7 @@ Corps (`application/json`) : [CreateLinkRequest](#schema-createlinkrequest)
 | 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : une des deux entrées appartient à un patient d'un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | ENTRY_NOT_FOUND : l'entrée de l'URL ou la cible targetId n'existe pas. |
 | 409 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | LINK_EXISTS : un lien actif identique existe déjà, existingLinkId donne son identifiant ; ENTRY_ARCHIVED : une extrémité est archivée, errors[] porte le champ sourceId ou targetId. |
-| 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VALIDATION_FAILED avec errors[] {field, code, message} ; codes de champ : REQUIRED (targetId, linkType), INVALID_VALUE (direction autre que incoming ou outgoing), OUT_OF_RANGE (rationale de plus de 500 caractères), INVALID_FORMAT (targetId qui n'est pas un UUID) ; SELF_LINK (targetId : même entrée que celle de l'URL) ; DIFFERENT_PATIENT (targetId : entrée d'un autre patient) ; UNKNOWN_LINK_TYPE (linkType absent du catalogue ou inactif) ; LINK_TYPE_NOT_ALLOWED (linkType interdit pour ce couple de types d'entrées : allowedLinkTypes[] {code, label} liste les types possibles, vide si aucun). |
+| 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VALIDATION_FAILED avec errors[] {field, code, message} ; codes de champ : REQUIRED (targetId, linkType), INVALID_VALUE (direction autre que incoming ou outgoing), OUT_OF_RANGE (rationale de plus de 500 caractères), INVALID_FORMAT (targetId qui n'est pas un UUID) ; SELF_LINK (targetId : même entrée que celle de l'URL) ; DIFFERENT_PATIENT (targetId : entrée d'un autre patient) ; UNKNOWN_LINK_TYPE (linkType absent du catalogue ou retiré de la saisie : caused_by, follows, part_of) ; LINK_TYPE_NOT_ALLOWED (linkType interdit pour ce couple de types d'entrées : allowedLinkTypes[] {code, label} liste les types possibles, vide si aucun). |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
 
 ### `PATCH /api/links/{id}`
@@ -2005,7 +2005,7 @@ Corps (`application/json`) : [ChangeLinkTypeRequest](#schema-changelinktypereque
 | 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | PATIENT_FORBIDDEN : le lien appartient à un patient d'un autre praticien. EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 404 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | LINK_NOT_FOUND : lien inexistant. |
 | 409 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | LINK_NOT_ACTIVE : le lien est déjà remplacé ou supprimé ; LINK_EXISTS : un lien actif de ce type existe déjà entre les mêmes entrées (y compris le type actuel), existingLinkId donne son identifiant ; ENTRY_ARCHIVED : une extrémité est archivée, errors[] porte le champ sourceId ou targetId. |
-| 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VALIDATION_FAILED avec errors[] {field, code, message} ; codes de champ : REQUIRED (linkType) ; UNKNOWN_LINK_TYPE (linkType absent du catalogue ou inactif) ; LINK_TYPE_NOT_ALLOWED (linkType interdit pour ce couple de types d'entrées : allowedLinkTypes[] {code, label} liste les types possibles, vide si aucun). |
+| 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VALIDATION_FAILED avec errors[] {field, code, message} ; codes de champ : REQUIRED (linkType) ; UNKNOWN_LINK_TYPE (linkType absent du catalogue ou retiré de la saisie : caused_by, follows, part_of) ; LINK_TYPE_NOT_ALLOWED (linkType interdit pour ce couple de types d'entrées : allowedLinkTypes[] {code, label} liste les types possibles, vide si aucun). |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
 
 ### `DELETE /api/links/{id}`
@@ -3125,13 +3125,17 @@ operationId : `entryTypes`
 
 **Liste les types de liens et leur matrice source/cible**
 
-Session praticien. Les huit types de liens actifs, triés par sortOrder, avec les types d'entrée admis en source et en cible : un lien dont la source ou la cible sort de cette matrice est refusé à la création. Catalogue identique pour tous les praticiens, liste complète, non paginée.
+Session praticien. Les cinq types de liens actifs (G Q112), triés par sortOrder : triggers, treats, worsens, relieves, co_occurs (le lien neutre « lié à », en dernier), avec les types d'entrée admis en source et en cible : un lien dont la source ou la cible sort de cette matrice est refusé à la création. Les types retirés (caused_by, follows, part_of) n'y figurent pas et sont refusés à l'écriture (UNKNOWN_LINK_TYPE) ; un lien ancien peut encore en porter un. Avec retired=true, la réponse est la liste de ces trois types retirés seulement, même forme : elle sert à afficher le libellé et le trait d'un lien ancien (arête du graphe, filtre), jamais à proposer un type. Catalogue identique pour tous les praticiens, liste complète, non paginée.
 
 operationId : `linkTypes`
 
+| Paramètre | Dans | Type | Requis | Description |
+| --- | --- | --- | --- | --- |
+| `retired` | query | boolean | non | false (défaut) : les cinq types proposés à la saisie. true : les trois types retirés de la saisie (caused_by, follows, part_of), pour lire un lien ancien. |
+
 | Réponse | Contenu | Description |
 | --- | --- | --- |
-| 200 | [LinkTypeView](#schema-linktypeview)[] (*/*) | Types de liens actifs. |
+| 200 | [LinkTypeView](#schema-linktypeview)[] (*/*) | Types de liens actifs ; avec retired=true, types retirés de la saisie. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
 | 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. PRACTITIONER_ROLE_REQUIRED : compte administrateur, route réservée aux praticiens. |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
@@ -4165,7 +4169,7 @@ Nouveau type d'un lien existant ; les extrémités ne changent pas.
 
 | Champ | Type | Requis | Description |
 | --- | --- | --- | --- |
-| `linkType` | string | oui | Code du nouveau type de lien, parmi ceux de GET /api/vocabulary/link-types ; il doit être autorisé pour le couple de types des deux entrées et différent du type actuel (sinon 409 LINK_EXISTS). |
+| `linkType` | string | oui | Code du nouveau type de lien, parmi ceux de GET /api/vocabulary/link-types (un type retiré, caused_by, follows ou part_of, est refusé : 422 UNKNOWN_LINK_TYPE) ; il doit être autorisé pour le couple de types des deux entrées et différent du type actuel (sinon 409 LINK_EXISTS). |
 
 ### <a id="schema-closesessionrequest"></a>CloseSessionRequest
 
@@ -4317,7 +4321,7 @@ Lien à poser entre l'entrée de l'URL et une autre entrée du même patient. La
 | Champ | Type | Requis | Description |
 | --- | --- | --- | --- |
 | `direction` | `outgoing` \| `incoming` | non | Place de l'entrée de l'URL dans le lien : outgoing = elle est la source et targetId la cible ; incoming = targetId est la source et elle est la cible. Défaut : outgoing. |
-| `linkType` | string | oui | Code du type de lien, parmi ceux de GET /api/vocabulary/link-types (par exemple triggers, caused_by, worsens, relieves, co_occurs, follows, part_of, treats). Le type doit être autorisé pour le couple (type de l'entrée source, type de l'entrée cible). |
+| `linkType` | string | oui | Code du type de lien, parmi ceux de GET /api/vocabulary/link-types : triggers, treats, worsens, relieves ou co_occurs. Un type retiré (caused_by, follows, part_of, G Q112) est refusé : 422 UNKNOWN_LINK_TYPE. Le type doit être autorisé pour le couple (type de l'entrée source, type de l'entrée cible). |
 | `rationale` | string | non | Justification libre du lien, 500 caractères au plus ; espaces de début et de fin retirés, vide traité comme absent. Optionnelle. |
 | `targetId` | string (uuid) | oui | Identifiant de l'autre entrée à lier ; elle doit être du même patient, non archivée et différente de l'entrée de l'URL. |
 
@@ -4599,7 +4603,7 @@ Lien à poser avec une nouvelle entrée, accepté en même temps qu'elle (tout o
 | Champ | Type | Requis | Description |
 | --- | --- | --- | --- |
 | `direction` | `outgoing` \| `incoming` | non | Sens vu depuis la nouvelle entrée : outgoing (défaut) = elle est la source ; incoming = elle est la cible. Autre valeur : INVALID_VALUE. |
-| `linkType` | string | non | Code du type de lien. Obligatoire (REQUIRED). Inconnu : UNKNOWN_LINK_TYPE ; non permis pour ce couple d'entrées : LINK_TYPE_NOT_ALLOWED (la réponse porte alors allowedLinkTypes). |
+| `linkType` | string | non | Code du type de lien. Obligatoire (REQUIRED). Inconnu ou retiré de la saisie (caused_by, follows, part_of) : UNKNOWN_LINK_TYPE ; non permis pour ce couple d'entrées : LINK_TYPE_NOT_ALLOWED (la réponse porte alors allowedLinkTypes). |
 | `targetId` | string (uuid) | non | Entrée à lier. Obligatoire (REQUIRED). |
 
 ### <a id="schema-entrymedicationdto"></a>EntryMedicationDto
@@ -4937,7 +4941,7 @@ Arête du graphe : un lien accepté entre deux nœuds rendus.
 | --- | --- | --- | --- |
 | `directed` | boolean | non | true si le type est dirigé (flèche de source vers cible) ; false pour un type symétrique comme co_occurs, dont le sens est sans signification. |
 | `id` | string (uuid) | non | Identifiant du lien. |
-| `linkType` | string | non | Code du type de lien (triggers, caused_by, worsens, relieves, co_occurs, follows, part_of, treats), référentiel GET /api/vocabulary/link-types. |
+| `linkType` | string | non | Code du type de lien : triggers, treats, worsens, relieves ou co_occurs (référentiel GET /api/vocabulary/link-types). Un lien ancien peut porter un type retiré de la saisie (caused_by, follows, part_of, G Q112) : son libellé et son trait se lisent par GET /api/vocabulary/link-types?retired=true. |
 | `provenance` | string | non | Origine du lien : manual en V1 (ai_suggested et ai_confirmed sont réservés à l'IA, V2). |
 | `source` | string (uuid) | non | Identifiant de l'entrée source du lien. |
 | `status` | string | non | Statut du lien : toujours accepted dans un graphe (les autres statuts n'y figurent pas). |
@@ -5285,8 +5289,8 @@ Lien entre deux entrées d'un même patient, vu depuis une entrée de référenc
 | `authorId` | string (uuid) | non | Identifiant du praticien qui a posé le lien ; null pour une suggestion de l'IA (V2, jamais en V1). |
 | `createdAt` | string (date-time) | non | Date de création du lien, ISO 8601 UTC. |
 | `id` | string (uuid) | non | Identifiant du lien. |
-| `label` | string | non | Verbe du lien vu depuis l'entrée de référence, dans la langue de la requête : le libellé direct si elle est la source, le libellé inverse si elle est la cible d'un type dirigé (par exemple « déclenche » ou « déclenché par »). |
-| `linkType` | string | non | Code du type de lien (triggers, caused_by, worsens, relieves, co_occurs, follows, part_of, treats). Toujours le code du sens source vers cible, jamais un type passif. |
+| `label` | string | non | Verbe du lien vu depuis l'entrée de référence, dans la langue de la requête : le libellé direct si elle est la source, le libellé inverse si elle est la cible d'un type dirigé (par exemple « déclenche » ou « déclenché par »). Renseigné aussi pour un type retiré (par exemple « est causé par »). |
+| `linkType` | string | non | Code du type de lien : triggers, treats, worsens, relieves ou co_occurs. Toujours le code du sens source vers cible, jamais un type passif. Un lien ancien peut porter un type retiré de la saisie (caused_by, follows, part_of, G Q112), rendu par GET /api/vocabulary/link-types seulement avec retired=true : label et sentence restent renseignés. |
 | `provenance` | string | non | Origine du lien : manual (posé par le praticien), seule valeur produite en V1. Valeurs réservées à l'IA (V2) : ai_suggested, ai_confirmed. |
 | `rationale` | string | non | Justification saisie à la pose du lien ; null si aucune. |
 | `sentence` | string | non | Phrase lisible « entrée verbe autre entrée » vue depuis l'entrée de référence, dans la langue de la requête ; chaque entrée y est désignée par son titre, sinon par un extrait de 60 caractères de son texte, sinon par « une entrée ». |
@@ -5296,14 +5300,14 @@ Lien entre deux entrées d'un même patient, vu depuis une entrée de référenc
 
 ### <a id="schema-linktypeview"></a>LinkTypeView
 
-Type de lien entre deux entrées (huit types), avec la matrice des types d'entrée admis en source et en cible.
+Type de lien entre deux entrées, avec la matrice des types d'entrée admis en source et en cible. Cinq types sont proposés à la saisie (G Q112) : triggers, treats, worsens, relieves, co_occurs. Trois types retirés (caused_by, follows, part_of) ne sont plus proposés ni acceptés à l'écriture, mais un lien ancien peut encore en porter un : ils se lisent par GET /api/vocabulary/link-types?retired=true.
 
 | Champ | Type | Requis | Description |
 | --- | --- | --- | --- |
 | `allowedSourceTypes` | string[] | non | Codes des types d'entrée (voir /api/vocabulary/entry-types) admis comme source du lien. |
 | `allowedTargetTypes` | string[] | non | Codes des types d'entrée admis comme cible du lien. |
-| `code` | `triggers` \| `caused_by` \| `worsens` \| `relieves` \| `co_occurs` \| `follows` \| `part_of` \| `treats` | non | Code stable du type de lien. |
-| `directed` | boolean | non | true si le lien a un sens (source vers cible) ; false si symétrique (co_occurs). |
+| `code` | `triggers` \| `treats` \| `worsens` \| `relieves` \| `co_occurs` \| `caused_by` \| `follows` \| `part_of` | non | Code stable du type de lien. Proposés à la saisie : triggers, treats, worsens, relieves, co_occurs. Retirés (rendus seulement avec retired=true) : caused_by, follows, part_of. |
+| `directed` | boolean | non | true si le lien a un sens (source vers cible) ; false si symétrique (co_occurs, le lien neutre « lié à »). |
 | `inverseLabelAr` | string | non | Libellé arabe vu depuis l'entrée cible ; null si non orienté ou s'il n'y en a pas : afficher alors inverseLabelFr. |
 | `inverseLabelEn` | string | non | Libellé anglais vu depuis l'entrée cible ; null si non orienté. |
 | `inverseLabelFr` | string | non | Libellé français vu depuis l'entrée cible ; null si le lien n'est pas orienté. |

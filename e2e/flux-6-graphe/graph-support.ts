@@ -229,7 +229,8 @@ export async function crowdedFolder(
             type: 'feeling',
             title: `Inquiétude ${String(i + 1).padStart(3, '0')}`,
             feeling: { emotionCode: 'anxiety', intensity: 1 + (i % 10) },
-            links: [{ targetId: situation, linkType: 'part_of' }],
+            // La situation déclenche chaque ressenti (part_of n'est plus accepté, G Q112).
+            links: [{ targetId: situation, linkType: 'triggers', direction: 'incoming' }],
           });
         }
       }),

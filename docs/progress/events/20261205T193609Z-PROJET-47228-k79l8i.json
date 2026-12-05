@@ -1,0 +1,12 @@
+{
+  "at": "2026-12-05T19:36:09.755Z",
+  "task": "PROJET",
+  "agent": "frontend-feature-dev",
+  "status": "review",
+  "summary": "Contrat 0.19.0 (CONTRACT_TAG) : types de liens réduits de huit à cinq, client régénéré, cinq e2e adaptés pour rester verts contre l'API de main",
+  "notes": "Hors plan C, G Q112 de psymate-api (PR 135). Aucun code de l'application modifié. e2e adaptés : arabe/graph, arabe/parcours, flux-4-lier/lier, flux-4-lier/bloc-lier, flux-6-graphe/graph-support. Auto-fix non activé (appel refusé).",
+  "next": "PR de suite basée sur cette branche : légende, filtre, liens anciens, docs (G Q85)",
+  "pr": "https://github.com/mrscams/psymate-web/pull/166",
+  "branch": "claude/contrat-0-19-0-types-de-liens",
+  "checkout": "q112-contrat-verif"
+}
