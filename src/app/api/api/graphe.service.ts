@@ -121,7 +121,7 @@ export class GrapheService extends BaseService implements GrapheServiceInterface
      * @param id Identifiant du patient.
      * @param root Entrée racine du voisinage. Absent : les entrées les plus liées du patient (150 au plus), toutes à distance 1.
      * @param depth Nombre de sauts depuis la racine, de 1 à 3, défaut 2 (422 OUT_OF_RANGE sinon, même sans root) ; ignoré pour le voisinage quand root est absent.
-     * @param linkTypes Codes de types de liens suivis, parmi ceux de GET /api/vocabulary/link-types : liste séparée par des virgules ou paramètre répété. Absent : tous les types.
+     * @param linkTypes Codes de types de liens suivis, parmi ceux de GET /api/vocabulary/link-types : liste séparée par des virgules ou paramètre répété. Les types retirés de la saisie (caused_by, follows, part_of) restent admis ici, pour filtrer d\&#39;anciens liens. Absent : tous les types, retirés compris.
      * @param from Borne basse incluse sur la date de début (occurred) des nœuds, ISO 8601 UTC. Absent : pas de borne.
      * @param to Borne haute exclue sur la date de début (occurred) des nœuds, ISO 8601 UTC. Absent : pas de borne.
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.

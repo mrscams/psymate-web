@@ -154,16 +154,28 @@ export class VocabulaireService extends BaseService implements VocabulaireServic
 
     /**
      * Liste les types de liens et leur matrice source/cible
-     * Session praticien. Les huit types de liens actifs, triés par sortOrder, avec les types d\&#39;entrée admis en source et en cible : un lien dont la source ou la cible sort de cette matrice est refusé à la création. Catalogue identique pour tous les praticiens, liste complète, non paginée.
+     * Session praticien. Les cinq types de liens actifs (G Q112), triés par sortOrder : triggers, treats, worsens, relieves, co_occurs (le lien neutre « lié à », en dernier), avec les types d\&#39;entrée admis en source et en cible : un lien dont la source ou la cible sort de cette matrice est refusé à la création. Les types retirés (caused_by, follows, part_of) n\&#39;y figurent pas et sont refusés à l\&#39;écriture (UNKNOWN_LINK_TYPE) ; un lien ancien peut encore en porter un. Avec retired&#x3D;true, la réponse est la liste de ces trois types retirés seulement, même forme : elle sert à afficher le libellé et le trait d\&#39;un lien ancien (arête du graphe, filtre), jamais à proposer un type. Catalogue identique pour tous les praticiens, liste complète, non paginée.
      * @endpoint get /api/vocabulary/link-types
+     * @param retired false (défaut) : les cinq types proposés à la saisie. true : les trois types retirés de la saisie (caused_by, follows, part_of), pour lire un lien ancien.
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public linkTypes(observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: '*/*' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<Array<LinkTypeView>>;
-    public linkTypes(observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: '*/*' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<Array<LinkTypeView>>>;
-    public linkTypes(observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: '*/*' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<Array<LinkTypeView>>>;
-    public linkTypes(observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: '*/*' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public linkTypes(retired?: boolean, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: '*/*' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<Array<LinkTypeView>>;
+    public linkTypes(retired?: boolean, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: '*/*' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<Array<LinkTypeView>>>;
+    public linkTypes(retired?: boolean, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: '*/*' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<Array<LinkTypeView>>>;
+    public linkTypes(retired?: boolean, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: '*/*' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+
+        let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'retired',
+            <any>retired,
+            QueryParamStyle.Form,
+            true,
+        );
+
 
         let localVarHeaders = this.defaultHeaders;
 
@@ -196,6 +208,7 @@ export class VocabulaireService extends BaseService implements VocabulaireServic
         return this.httpClient.request<Array<LinkTypeView>>('get', `${basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
+                params: localVarQueryParameters.toHttpParams(),
                 responseType: <any>responseType_,
                 ...(withCredentials ? { withCredentials } : {}),
                 headers: localVarHeaders,

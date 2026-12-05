@@ -127,11 +127,12 @@ test.describe('relier depuis le bloc de saisie', () => {
     await b.chip(/Réorganisation du service de nuit/).click();
     await expect(b.placed).toContainText('Réorganisation du service de nuit');
     await expect(b.verb.locator('option:checked')).toHaveText('déclenché par');
-    await expect(b.verb.locator('option')).toContainText([
+    // Depuis un ressenti : quatre choix, le lien neutre « lié à » en dernier (G Q112).
+    await expect(b.verb.locator('option')).toHaveText([
       'déclenché par',
       'aggravé par',
       'soulagé par',
-      'survient avec',
+      'lié à',
     ]);
     await expectNoAxeViolations(page);
 
@@ -197,7 +198,7 @@ test.describe('relier depuis le bloc de saisie', () => {
     await b.chip(/Agenda du sommeil/).click();
     await expect(b.placed).toHaveCount(1);
     await expect(b.placed).toContainText('Agenda du sommeil');
-    await expect(b.verb.locator('option:checked')).toHaveText('survient avec');
+    await expect(b.verb.locator('option:checked')).toHaveText('lié à');
     await expect(b.links.locator('.note-r')).toHaveCount(0);
 
     const created = page.waitForResponse((r) =>

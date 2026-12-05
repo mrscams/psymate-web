@@ -68,6 +68,7 @@ function editor(page: Page) {
     source: dialog.locator('.card-name'),
     target: (name: string) => dialog.getByRole('radio', { name: new RegExp(name) }),
     chip: (name: string) => relation.getByRole('button', { name, exact: true }),
+    chips: relation.getByRole('button'),
     invert: dialog.getByRole('button', { name: 'Inverser le sens' }),
     // Phrase lisible épinglée au-dessus du pied (UX-B7).
     sentence: dialog.locator('.reading .sentence'),
@@ -130,7 +131,13 @@ test.describe('lier deux entrées', () => {
     await e.target("Entretien d'évaluation").check();
     // Ressenti → événement : « déclenche » est refusé par la matrice, possible dans l'autre sens.
     await expect(e.chip('déclenche')).toHaveAttribute('aria-disabled', 'true');
-    await expect(e.chip('est causé par')).not.toHaveAttribute('aria-disabled', 'true');
+    // Cinq types proposés (G Q112), dans l'ordre du catalogue, le lien neutre en dernier ; dans ce
+    // sens, lui seul est permis.
+    await expect(e.chips).toHaveText(['déclenche', 'traite', 'aggrave', 'soulage', 'lié à']);
+    await expect(e.chip('lié à')).not.toHaveAttribute('aria-disabled', 'true');
+    for (const refused of ['déclenche', 'traite', 'aggrave', 'soulage']) {
+      await expect(e.chip(refused)).toHaveAttribute('aria-disabled', 'true');
+    }
     // Raison en infobulle et en description (UX-B7 : plus de liste d'aides sous les puces).
     await expect(e.chip('déclenche')).toHaveAttribute(
       'title',
