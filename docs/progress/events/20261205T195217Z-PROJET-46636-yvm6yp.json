@@ -1,0 +1,12 @@
+{
+  "at": "2026-12-05T19:52:17.788Z",
+  "task": "PROJET",
+  "agent": "frontend-feature-dev",
+  "status": "review",
+  "summary": "Liens : cinq types proposés (G Q85), légende et filtre du graphe pilotés par le catalogue, liens anciens des types retirés encore lus",
+  "notes": "Hors plan C, suite de la PR 166 (contrat 0.19.0) sur laquelle celle-ci est basée. Vitest 3 471 verts (45 de plus). e2e contre l'API de main (jar sur :8081, base jetable, seed small) : 491 passés, 44 ignorés ; les 7 tests de prise de rendez-vous tombés en 429 (plafond horaire, second passage) repassent après redémarrage de l'API ; facturation/socle échoue sur ce poste Windows (clic intercepté par le rail), vert dans la CI de main. Page du graphe : 22 captures, recouvrements de noms de liens en baisse (nom sur nom 24 vers 8, nom sur carte 57 vers 14 sur 56 graphes du seed). Terme arabe de (lié à) absent du glossaire : libellé actuel gardé, à choisir. Auto-fix non activé (appel refusé).",
+  "next": "Fusionner 166 puis 167 (rebase de 167 sur main après le squash de 166). Suites possibles : la légende recouvre des cartes (ajustement du canevas), blocs d'entrées sœurs pour les liens non orientés, terme arabe de (lié à).",
+  "pr": "https://github.com/mrscams/psymate-web/pull/167",
+  "branch": "claude/link-types-reduction-f6fc16",
+  "checkout": "psymate-ux-audit-design-b1ba83"
+}
