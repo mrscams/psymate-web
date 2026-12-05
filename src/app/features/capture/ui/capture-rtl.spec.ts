@@ -289,8 +289,8 @@ describe('formats et libellés par la locale de formatage (Q73, Q78)', () => {
     } as LinkTypeDto;
     const coOccurs = {
       code: 'co_occurs',
-      labelFr: 'survient avec',
-      labelEn: 'co-occurs with',
+      labelFr: 'lié à',
+      labelEn: 'related to',
     } as LinkTypeDto;
     expect(toLinkType(triggers, 'fr')).toMatchObject({
       label: 'déclenche',

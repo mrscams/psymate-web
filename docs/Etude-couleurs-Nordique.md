@@ -161,7 +161,7 @@ Les quatre familles négatives diffèrent par la luminosité (violet moyen, bleu
 | Élément | Style |
 | --- | --- |
 | Lien accepté | Trait #8A94A6, 1,5 px, flèche pleine |
-| Types de liens | Même couleur, styles de trait : `triggers` plein, `worsens` tiret long, `relieves` tiret court, `co_occurs` pointillé sans flèche, `follows` plein fin, `treats` double |
+| Types de liens | Même couleur, styles de trait : `triggers` plein, `worsens` tiret long, `relieves` tiret court, `co_occurs` pointillé sans flèche, `treats` double. Types retirés de la saisie (G Q85), encore dessinés sur les liens anciens : `caused_by` plein, `follows` et `part_of` plein fin |
 | Lien sélectionné | `primary`, 2,5 px |
 | Suggestion IA `proposed` (V2) | Pointillé #B9C2D1, étiquette « suggéré » en `text-secondary` ; jamais colorée, jamais lavande |
 | Lien rejeté ou remplacé | Non affiché |

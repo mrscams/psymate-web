@@ -12,12 +12,61 @@ import {
   periodFrom,
   sameQuery,
   sameServerQuery,
+  shownLinkTypes,
   TIMELINE_FOCUS,
   toQueryParams,
   visibleView,
+  withSeenLinkTypes,
 } from './graph.model';
+import { CATALOG, RETIRED_CATALOG } from './link.fixtures';
 
 const params = (search: string) => new URLSearchParams(search);
+
+describe('graph.model · types de lien montrés (G Q85)', () => {
+  const codes = (types: { code: string }[]) => types.map((type) => type.code);
+  const active = ['triggers', 'treats', 'worsens', 'relieves', 'co_occurs'];
+
+  it('sans lien ancien : les cinq types proposés, dans l’ordre du catalogue', () => {
+    expect(codes(shownLinkTypes(CATALOG, RETIRED_CATALOG, ['triggers', 'worsens'], []))).toEqual(
+      active,
+    );
+  });
+
+  it('un type retiré n’est montré que si le graphe en contient, après les types proposés', () => {
+    expect(codes(shownLinkTypes(CATALOG, RETIRED_CATALOG, ['part_of', 'triggers'], []))).toEqual([
+      ...active,
+      'part_of',
+    ]);
+    expect(
+      codes(shownLinkTypes(CATALOG, RETIRED_CATALOG, ['part_of', 'follows', 'caused_by'], [])),
+    ).toEqual([...active, 'caused_by', 'follows', 'part_of']);
+  });
+
+  it('un type retiré retenu par le filtre de l’URL est montré, pour pouvoir être décoché', () => {
+    expect(codes(shownLinkTypes(CATALOG, RETIRED_CATALOG, [], ['follows']))).toEqual([
+      ...active,
+      'follows',
+    ]);
+  });
+
+  it('catalogue des types retirés pas encore lu : rien d’inventé', () => {
+    expect(codes(shownLinkTypes(CATALOG, [], ['caused_by'], ['caused_by']))).toEqual(active);
+    expect(shownLinkTypes([], [], [], [])).toEqual([]);
+  });
+
+  it('withSeenLinkTypes : union sans doublon ; même tableau si rien de nouveau', () => {
+    const seen = withSeenLinkTypes([], [{ linkType: 'worsens' }, { linkType: 'worsens' }]);
+    expect(seen).toEqual(['worsens']);
+    expect(withSeenLinkTypes(seen, [{ linkType: 'worsens' }])).toBe(seen);
+    expect(withSeenLinkTypes(seen, [{ linkType: 'follows' }])).toEqual(['worsens', 'follows']);
+  });
+
+  it('parseQuery : un type retiré reste un filtre valable (le serveur l’accepte)', () => {
+    expect(
+      parseQuery(new URLSearchParams('linkTypes=caused_by,follows,part_of,bogus')).linkTypes,
+    ).toEqual(['caused_by', 'follows', 'part_of']);
+  });
+});
 
 describe('graph.model', () => {
   it('parseQuery : racine, profondeur 1–3 (défaut 2), filtres connus seulement', () => {

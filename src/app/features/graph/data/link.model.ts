@@ -1,19 +1,25 @@
 // Modèles de vue de l'éditeur de lien (fiche 06, handbook §2, couche 4 → 3) : préparés depuis les DTO
-// par data/link.api.ts ; la matrice des types (E5.3, G Q12) vient de GET /api/vocabulary/link-types.
+// par data/link.api.ts ; la matrice des types (E5.3, G Q85) vient de GET /api/vocabulary/link-types.
 
 import { EntryType, entryTitle } from '../../../shared/ui';
 import { OccurredPrecision } from '../../../shared/util';
 
-/** Les huit codes du contrat (LinkTypeView.code) : toujours le sens source → cible, jamais un passif. */
+/**
+ * Les huit codes du contrat (LinkTypeView.code) : toujours le sens source → cible, jamais un passif.
+ * Cinq sont proposés à la saisie (G Q85 ; leur liste et leur ordre viennent de
+ * GET /api/vocabulary/link-types, jamais d'ici). `caused_by`, `follows` et `part_of` sont retirés de
+ * la saisie : un lien ancien peut encore en porter un (LinkDto, GraphEdgeDto), il se lit, se retire et
+ * change de type, mais aucun écran ne propose plus ces trois types.
+ */
 export type LinkTypeCode =
   | 'triggers'
-  | 'caused_by'
+  | 'treats'
   | 'worsens'
   | 'relieves'
   | 'co_occurs'
+  | 'caused_by'
   | 'follows'
-  | 'part_of'
-  | 'treats';
+  | 'part_of';
 
 export type LinkLineStyle = 'solid' | 'long_dash' | 'short_dash' | 'dotted' | 'thin' | 'double';
 
@@ -105,7 +111,7 @@ export function isAllowed(
 }
 
 /**
- * Filtrage des puces par la matrice E5.3 : chaque type du catalogue, permis ou non pour le couple
+ * Filtrage des puces par la matrice E5.3 : chaque type proposé du catalogue, permis ou non pour le couple
  * (type de l'entrée qui sera source, type de celle qui sera cible), dans l'ordre du catalogue. Le
  * serveur reste juge (422 LINK_TYPE_NOT_ALLOWED) ; le client grise seulement.
  */

@@ -170,15 +170,17 @@ Une émotion créée par un praticien n'a qu'un libellé, celui qu'il a saisi : 
 
 Les verbes sont au présent, au masculin (règle 5). L'inverse se lit de la cible vers la source. Ce tableau n'a pas de colonne « Remarque » : la colonne « Inverse proposé » la remplace. Ils sont rendus par le serveur selon `Accept-Language` (M16-03).
 
+**Depuis le 5 décembre 2026 (G Q85, G Q112 de psymate-api)**, cinq types sont proposés à la saisie, dans cet ordre : `triggers`, `treats`, `worsens`, `relieves`, `co_occurs`. `caused_by`, `follows` et `part_of` sont **retirés de la saisie** : leurs termes restent ci-dessous, ils servent encore à lire les liens anciens (libellé d'une arête, légende, filtre). `co_occurs` est devenu le lien neutre : « lié à » en français, « related to » en anglais. **Terme arabe manquant** : ce glossaire n'a pas de terme pour « lié à » comme type de lien. Aucun n'est inventé (M4.3) : le serveur garde « يتزامن مع » (« survient avec ») pour `co_occurs`, jusqu'à ce qu'un terme soit choisi ici ; il faudra alors une migration de psymate-api. Piste à faire relire, non retenue : « مرتبط بـ », déjà employé pour la rangée « Lié à… » de la saisie (section 7).
+
 | Clé | Français | Anglais | Proposition | Inverse proposé (fr : inverse) | Variante | Relu par |
 | --- | --- | --- | --- | --- | --- | --- |
 | `triggers` | déclenche | triggers | يُثير | يُثيره (déclenché par) | يُثار بـ (inverse) ؛ يُطلِق (sens direct) | |
-| `caused_by` | est causé par | is caused by | ناتج عن | يُسبِّب (cause) | سببه | |
+| `caused_by` (retiré de la saisie, liens anciens) | est causé par | is caused by | ناتج عن | يُسبِّب (cause) | سببه | |
 | `worsens` | aggrave | worsens | يُفاقِم | يتفاقم بسبب (aggravé par) | يزيد من حدّة | |
 | `relieves` | soulage | relieves | يُخفِّف | يخفّ بفضل (soulagé par) | يُهدّئ | |
-| `co_occurs` | survient avec | co-occurs with | يتزامن مع | — (lien non orienté) | يحدث مع | |
-| `follows` | fait suite à | follows | يلي | يليه (suivi de) | يأتي بعد | |
-| `part_of` | fait partie de | is part of | جزء من | يتضمّن (comprend) | يشمل | |
+| `co_occurs` | lié à (avant G Q85 : survient avec) | related to (avant : co-occurs with) | **à choisir** ; en attendant, l'ancien « يتزامن مع » (« survient avec ») | — (lien non orienté) | يحدث مع | |
+| `follows` (retiré de la saisie, liens anciens) | fait suite à | follows | يلي | يليه (suivi de) | يأتي بعد | |
+| `part_of` (retiré de la saisie, liens anciens) | fait partie de | is part of | جزء من | يتضمّن (comprend) | يشمل | |
 | `treats` | traite | treats | يُعالِج | يُعالَج بـ (traité par) | — | |
 
 Autres termes des liens :
@@ -563,6 +565,6 @@ Les choix les plus discutables, à regarder en premier :
 2. **« مُدخَل » ou « قيد »** pour « entrée » (section 4), et la règle 5 qui en découle pour l'accord des verbes de lien.
 3. **« وضعية »** pour « situation » (section 4).
 4. **Mélancolie, Chagrin, Rage, Honte** (section 5.2) : intensité et registre clinique.
-5. **Les inverses des types de lien** (section 6), en particulier « يُثيره » et « يتفاقم بسبب ».
+5. **Les inverses des types de lien** (section 6), en particulier « يُثيره » et « يتفاقم بسبب ». Et, depuis G Q85, **le terme de « lié à »** pour le lien neutre `co_occurs` : absent du glossaire, à choisir (l'écran arabe montre encore « يتزامن مع »).
 6. **Noms de mois** donnés par `Intl` (section 10) : usage du Golfe et de l'Égypte, pas celui du Levant ni du Maghreb.
 7. **« الجلسات النشطة »** (sessions de connexion) à côté de « جلسة » (séance clinique), section 11.

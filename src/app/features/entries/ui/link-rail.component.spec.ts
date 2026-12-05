@@ -87,24 +87,25 @@ describe('LinkRailComponent', () => {
     const { fixture, host, row } = setup();
     const select = row('Entretien annuel').querySelector<HTMLSelectElement>('select')!;
     const options = Array.from(select.options).map((option) => text(option));
-    const index = options.indexOf('est causé par');
+    expect(options).toEqual(['déclenché par', 'aggravé par', 'soulagé par', 'lié à']);
+    const index = options.indexOf('aggravé par');
     select.value = String(index);
     select.dispatchEvent(new Event('change'));
     fixture.detectChanges();
     expect(host.control.value).toEqual([
-      { targetId: 'c-event', linkType: 'caused_by', direction: 'outgoing' },
+      { targetId: 'c-event', linkType: 'worsens', direction: 'incoming' },
     ]);
     expect(row('Entretien annuel').querySelector<HTMLInputElement>('input')!.checked).toBe(true);
   });
 
   it('valeur écrite par le formulaire (brouillon) : case cochée, type rendu', () => {
     const { fixture, host, row } = setup();
-    host.control.setValue([{ targetId: 'c-event', linkType: 'follows', direction: 'incoming' }]);
+    host.control.setValue([{ targetId: 'c-event', linkType: 'relieves', direction: 'incoming' }]);
     fixture.detectChanges();
     const event = row('Entretien annuel');
     expect(event.querySelector<HTMLInputElement>('input')!.checked).toBe(true);
     expect(text(event.querySelector<HTMLSelectElement>('select')!.selectedOptions[0])).toBe(
-      'suivi de',
+      'soulagé par',
     );
   });
 

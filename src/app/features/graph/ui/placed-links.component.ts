@@ -66,6 +66,17 @@ import { LinkTypeChipsComponent } from './link-type-chips.component';
                     [disabled]="busyId() !== null"
                     (chosen)="choose(link.id, link.linkType, $event)"
                   />
+                  @if (noneAllowed()) {
+                    <!-- Lien ancien d'un type retiré (G Q85) entre deux entrées qu'aucun type proposé ne relie. -->
+                    <p
+                      class="hint"
+                      role="status"
+                      i18n="Aucun type proposé n'est permis pour ce lien@@links.placed.noType"
+                    >
+                      Aucun type proposé ne convient à ces deux entrées : ce lien peut seulement
+                      être retiré.
+                    </p>
+                  }
                 } @else if (editError()) {
                   <p class="error" role="alert">
                     <span i18n="Types possibles illisibles@@links.placed.typesError"
@@ -200,6 +211,12 @@ export class PlacedLinksComponent {
   protected readonly items = computed(() =>
     this.links().map((link) => ({ ...link, sentenceId: `${this.prefix}-${link.id}` })),
   );
+
+  /** Les types possibles sont lus et la matrice n'en permet aucun pour ce couple. */
+  protected readonly noneAllowed = computed(() => {
+    const availability = this.editAvailability();
+    return !!availability && availability.length > 0 && !availability.some((item) => item.allowed);
+  });
 
   protected readonly problemText = computed(() => {
     const problem = this.problem();

@@ -291,7 +291,7 @@
           } @error {
             <pm-state kind="error" [title]="canvasFailedTitle" [message]="canvasFailedMessage" />
           }
-          <pm-graph-legend class="legend" />
+          <pm-graph-legend class="legend" [linkTypes]="store.shownLinkTypes()" />
         }
       }
     </div>

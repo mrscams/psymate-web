@@ -96,7 +96,10 @@ export const VERSIONS: EntryVersion[] = [
   },
 ];
 
-/** E5.3 (G Q12) : huit types, matrice source / cible, libellés français, dans l'ordre du catalogue. */
+/**
+ * E5.3 (G Q85) : les cinq types proposés, matrice source / cible, libellés français, dans l'ordre
+ * du catalogue (le lien neutre « lié à » en dernier).
+ */
 export const LINK_TYPES: LinkTypeOption[] = [
   {
     code: 'triggers',
@@ -108,13 +111,13 @@ export const LINK_TYPES: LinkTypeOption[] = [
     lineStyle: 'solid',
   },
   {
-    code: 'caused_by',
+    code: 'treats',
     directed: true,
-    label: 'est causé par',
-    inverseLabel: 'cause',
-    sources: ['feeling', 'situation', 'event'],
-    targets: ['event', 'situation'],
-    lineStyle: 'solid',
+    label: 'traite',
+    inverseLabel: 'traité par',
+    sources: ['medication'],
+    targets: ['situation', 'feeling'],
+    lineStyle: 'double',
   },
   {
     code: 'worsens',
@@ -137,38 +140,11 @@ export const LINK_TYPES: LinkTypeOption[] = [
   {
     code: 'co_occurs',
     directed: false,
-    label: 'survient avec',
+    label: 'lié à',
     inverseLabel: null,
     sources: ['note', 'event', 'situation', 'feeling', 'medication'],
     targets: ['note', 'event', 'situation', 'feeling', 'medication'],
     lineStyle: 'dotted',
-  },
-  {
-    code: 'follows',
-    directed: true,
-    label: 'fait suite à',
-    inverseLabel: 'suivi de',
-    sources: ['note', 'event', 'situation', 'feeling'],
-    targets: ['note', 'event', 'situation', 'feeling'],
-    lineStyle: 'thin',
-  },
-  {
-    code: 'part_of',
-    directed: true,
-    label: 'fait partie de',
-    inverseLabel: 'comprend',
-    sources: ['event', 'feeling', 'note'],
-    targets: ['situation', 'session'],
-    lineStyle: 'thin',
-  },
-  {
-    code: 'treats',
-    directed: true,
-    label: 'traite',
-    inverseLabel: 'traité par',
-    sources: ['medication'],
-    targets: ['situation', 'feeling'],
-    lineStyle: 'double',
   },
 ];
 

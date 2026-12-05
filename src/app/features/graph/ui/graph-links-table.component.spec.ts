@@ -53,6 +53,35 @@ describe('GraphLinksTableComponent', () => {
     expect(selected).toEqual(['e-situation', 'e-situation']);
   });
 
+  it('G Q85, liens anciens : le libellé d’origine d’un type retiré, « lié à » pour le lien neutre', () => {
+    const view = graphView({
+      edges: [
+        edge({ id: 'l-a', source: 'e-feeling', target: 'e-event', linkType: 'caused_by' }),
+        edge({ id: 'l-b', source: 'e-feeling', target: 'e-event', linkType: 'follows' }),
+        edge({ id: 'l-c', source: 'e-event', target: 'e-situation', linkType: 'part_of' }),
+        edge({
+          id: 'l-d',
+          source: 'e-feeling',
+          target: 'e-med',
+          linkType: 'co_occurs',
+          directed: false,
+        }),
+      ],
+    });
+    const { el, fixture } = render(view);
+    fixture.componentRef.setInput('linkLabels', {
+      caused_by: 'est causé par',
+      follows: 'fait suite à',
+      part_of: 'fait partie de',
+      co_occurs: 'lié à',
+    });
+    fixture.detectChanges();
+    const labels = [...el.querySelectorAll('tbody tr')].map((row) =>
+      text(row.querySelectorAll('td')[1]),
+    );
+    expect(labels).toEqual(['est causé par', 'fait suite à', 'fait partie de', 'lié à']);
+  });
+
   it('super-nœuds : tableau « Groupes », sélection du groupe et du voisin, Déplier', () => {
     const { el, selected, expanded, fixture } = render(graphView({ superNodes: [superNode()] }));
     const groups = el.querySelector('table.groups')!;

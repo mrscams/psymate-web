@@ -53,6 +53,7 @@ export const EMOTIONS: CaptureEmotion[] = CASE_EMOTIONS.map((emotion) => ({
   custom: emotion.code.startsWith('c_'),
 }));
 
+/** Les cinq types proposés (G Q85), dans l'ordre du catalogue. */
 export const LINK_TYPES: LinkTypeOption[] = [
   {
     code: 'triggers',
@@ -64,24 +65,6 @@ export const LINK_TYPES: LinkTypeOption[] = [
     lineStyle: 'solid',
   },
   {
-    code: 'caused_by',
-    directed: true,
-    label: 'est causé par',
-    inverseLabel: 'cause',
-    sources: ['feeling', 'situation', 'event'],
-    targets: ['event', 'situation'],
-    lineStyle: 'solid',
-  },
-  {
-    code: 'co_occurs',
-    directed: false,
-    label: 'survient avec',
-    inverseLabel: null,
-    sources: ['note', 'event', 'situation', 'feeling', 'medication'],
-    targets: ['note', 'event', 'situation', 'feeling', 'medication'],
-    lineStyle: 'dotted',
-  },
-  {
     code: 'treats',
     directed: true,
     label: 'traite',
@@ -89,6 +72,33 @@ export const LINK_TYPES: LinkTypeOption[] = [
     sources: ['medication'],
     targets: ['situation', 'feeling'],
     lineStyle: 'double',
+  },
+  {
+    code: 'worsens',
+    directed: true,
+    label: 'aggrave',
+    inverseLabel: 'aggravé par',
+    sources: ['situation', 'event', 'medication'],
+    targets: ['feeling', 'situation'],
+    lineStyle: 'long_dash',
+  },
+  {
+    code: 'relieves',
+    directed: true,
+    label: 'soulage',
+    inverseLabel: 'soulagé par',
+    sources: ['event', 'situation', 'medication', 'session'],
+    targets: ['feeling', 'situation'],
+    lineStyle: 'short_dash',
+  },
+  {
+    code: 'co_occurs',
+    directed: false,
+    label: 'lié à',
+    inverseLabel: null,
+    sources: ['note', 'event', 'situation', 'feeling', 'medication'],
+    targets: ['note', 'event', 'situation', 'feeling', 'medication'],
+    lineStyle: 'dotted',
   },
 ];
 

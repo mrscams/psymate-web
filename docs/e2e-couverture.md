@@ -201,7 +201,7 @@ Un e2e par flux, sans aucun geste de pointeur (`keyboardOnly`) et avec axe-core 
 1. **Connexion** (flux 1, sans l'inscription ni la démo) : `/ar/connexion` par les ids du formulaire, liste des patients en `/ar/`.
 2. **Créer un patient** (flux 2) : N, nom arabe, Ctrl+Entrée, dossier ouvert (`POST /api/patients` puis `GET`).
 3. **Capture en séance** (flux 3) : « Démarrer la séance », un événement, puis un ressenti (émotion, intensité 6 au clavier) lié à l'événement dans le rail ; liens relus (`GET /api/entries/{id}/links`). Ni brouillon (Ctrl+S) ni clôture.
-4. **Lier deux entrées** (flux 4) : une note, l'éditeur de lien ouvert par `?link=`, cible et type `follows`, enregistré et relu. Ni inversion ni variante graphe.
+4. **Lier deux entrées** (flux 4) : une note, l'éditeur de lien ouvert par `?link=`, cible et type `co_occurs` (« lié à », seul type admis pour une note depuis G Q85), enregistré et relu. Ni inversion ni variante graphe.
 5. **Retrouver** (flux 5) : la timeline (les trois entrées), puis / et un mot latin du titre arabe ; extrait surligné. Ni facettes, ni aperçu, ni Échap.
 6. **Vue d'ensemble** (flux 6) : projection attendue (`expect.poll`), lien « Vue d'ensemble » de la séance, courbe dessinée. Ni séance dépliée ni graphe centré.
 7. **Profil 360** (fiche 30) : état vide, une information ajoutée par le panneau, relue.

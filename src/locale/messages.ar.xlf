@@ -20439,15 +20439,6 @@
         </context-group>
         <note priority="1" from="description">Nom d&apos;un trait de lien de la légende</note>
       </trans-unit>
-      <trans-unit id="graph.legend.solidTypes" datatype="html">
-        <source>déclenche, est causé par</source>
-        <target state="translated">يُثير، ناتج عن</target>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/features/graph/ui/graph-legend.component.ts</context>
-          <context context-type="linenumber">202</context>
-        </context-group>
-        <note priority="1" from="description">Types de lien d&apos;un trait de la légende</note>
-      </trans-unit>
       <trans-unit id="graph.legend.longDashName" datatype="html">
         <source>tirets longs</source>
         <target state="translated">شرطات طويلة</target>
@@ -20456,15 +20447,6 @@
           <context context-type="linenumber">208</context>
         </context-group>
         <note priority="1" from="description">Nom d&apos;un trait de lien de la légende</note>
-      </trans-unit>
-      <trans-unit id="graph.legend.longDashTypes" datatype="html">
-        <source>aggrave</source>
-        <target state="translated">يُفاقِم</target>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/features/graph/ui/graph-legend.component.ts</context>
-          <context context-type="linenumber">209</context>
-        </context-group>
-        <note priority="1" from="description">Types de lien d&apos;un trait de la légende</note>
       </trans-unit>
       <trans-unit id="graph.legend.shortDashName" datatype="html">
         <source>tirets courts</source>
@@ -20475,15 +20457,6 @@
         </context-group>
         <note priority="1" from="description">Nom d&apos;un trait de lien de la légende</note>
       </trans-unit>
-      <trans-unit id="graph.legend.shortDashTypes" datatype="html">
-        <source>soulage</source>
-        <target state="translated">يُخفِّف</target>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/features/graph/ui/graph-legend.component.ts</context>
-          <context context-type="linenumber">216</context>
-        </context-group>
-        <note priority="1" from="description">Types de lien d&apos;un trait de la légende</note>
-      </trans-unit>
       <trans-unit id="graph.legend.dottedName" datatype="html">
         <source>pointillé sans flèche</source>
         <target state="translated">خط منقّط دون سهم</target>
@@ -20492,15 +20465,6 @@
           <context context-type="linenumber">222</context>
         </context-group>
         <note priority="1" from="description">Nom d&apos;un trait de lien de la légende</note>
-      </trans-unit>
-      <trans-unit id="graph.legend.dottedTypes" datatype="html">
-        <source>co-occurrence</source>
-        <target state="translated">يتزامن مع</target>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/features/graph/ui/graph-legend.component.ts</context>
-          <context context-type="linenumber">223</context>
-        </context-group>
-        <note priority="1" from="description">Types de lien d&apos;un trait de la légende</note>
       </trans-unit>
       <trans-unit id="graph.legend.thinName" datatype="html">
         <source>trait fin</source>
@@ -20511,15 +20475,6 @@
         </context-group>
         <note priority="1" from="description">Nom d&apos;un trait de lien de la légende</note>
       </trans-unit>
-      <trans-unit id="graph.legend.thinTypes" datatype="html">
-        <source>suit, fait partie de</source>
-        <target state="translated">يلي، جزء من</target>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/features/graph/ui/graph-legend.component.ts</context>
-          <context context-type="linenumber">230</context>
-        </context-group>
-        <note priority="1" from="description">Types de lien d&apos;un trait de la légende</note>
-      </trans-unit>
       <trans-unit id="graph.legend.doubleName" datatype="html">
         <source>trait double</source>
         <target state="translated">خط مزدوج</target>
@@ -20528,15 +20483,6 @@
           <context context-type="linenumber">236</context>
         </context-group>
         <note priority="1" from="description">Nom d&apos;un trait de lien de la légende</note>
-      </trans-unit>
-      <trans-unit id="graph.legend.doubleTypes" datatype="html">
-        <source>traite</source>
-        <target state="translated">يُعالِج</target>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/features/graph/ui/graph-legend.component.ts</context>
-          <context context-type="linenumber">237</context>
-        </context-group>
-        <note priority="1" from="description">Types de lien d&apos;un trait de la légende</note>
       </trans-unit>
       <trans-unit id="graph.table.source" datatype="html">
         <source> Source </source>
@@ -20910,6 +20856,15 @@
           <context context-type="linenumber">55,58</context>
         </context-group>
         <note priority="1" from="description">Bouton de retrait d&apos;un lien</note>
+      </trans-unit>
+      <trans-unit id="links.placed.noType" datatype="html">
+        <source> Aucun type proposé ne convient à ces deux entrées : ce lien peut seulement être retiré. </source>
+        <target state="translated"> لا يوجد نوع مقترح مناسب لهذين المُدخَلين: لا يمكن سوى إزالة هذا الرابط. </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/graph/ui/placed-links.component.ts</context>
+          <context context-type="linenumber">76,79</context>
+        </context-group>
+        <note priority="1" from="description">Aucun type proposé n&apos;est permis pour ce lien</note>
       </trans-unit>
       <trans-unit id="links.placed.typesError" datatype="html">
         <source>Impossible de lire les types possibles.</source>

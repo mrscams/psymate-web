@@ -317,7 +317,7 @@ test.describe('parcours B3 en /ar/ : dossier patient', () => {
     await settled(dialog);
     await dialog.locator(`input[type="radio"][value="${eventId}"]`).check();
     // Note → événement : le lien neutre « lié à » (co_occurs), seul type que la matrice admet pour
-    // une note depuis G Q112 (« fait suite à » n'est plus proposé).
+    // une note depuis G Q85 (« fait suite à » n'est plus proposé).
     const related = dialog.locator('.editor pm-link-type-chips [data-code="co_occurs"]');
     await expect(related).not.toHaveAttribute('aria-disabled', 'true');
     await related.click();

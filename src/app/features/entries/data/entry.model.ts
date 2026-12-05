@@ -692,7 +692,7 @@ export interface LinkCandidate {
 export interface LinkChoice {
   linkType: LinkTypeCode;
   direction: LinkDirection;
-  /** « déclenché par » (incoming d'un type orienté), « déclenche » (outgoing), « survient avec ». */
+  /** « déclenché par » (incoming d'un type orienté), « déclenche » (outgoing), « lié à ». */
   label: string;
 }
 
@@ -727,12 +727,13 @@ export function railCandidates(
 }
 
 /**
- * Types proposés par la matrice E5.3 (G Q12, fiche 05 « Écarts ») pour lier la nouvelle entrée de
- * type `entryType` à une cible de type `targetType`, dans l'ordre du catalogue : d'abord ceux où la
+ * Types proposés par la matrice E5.3 (G Q85, fiche 05 « Écarts ») pour lier la nouvelle entrée de
+ * type `entryType` à une cible de type `targetType`, dans l'ordre du catalogue (le lien neutre
+ * « lié à » y est le dernier, il reste donc le dernier proposé). Pour chaque type : le sens où la
  * cible est la source (couple (type cible, type de l'entrée), sens incoming : « Entretien annuel
- * déclenche » le ressenti), puis ceux où la nouvelle entrée est la source (outgoing). Un type
- * symétrique n'apparaît qu'une fois. Le premier est proposé ; liste vide : cible incompatible, jamais
- * proposée. Le serveur reste juge (422 LINK_TYPE_NOT_ALLOWED).
+ * déclenche » le ressenti, lu « déclenché par »), puis celui où la nouvelle entrée est la source
+ * (outgoing). Un type symétrique n'apparaît qu'une fois. Le premier est proposé ; liste vide : cible
+ * incompatible, jamais proposée. Le serveur reste juge (422 LINK_TYPE_NOT_ALLOWED).
  */
 export function linkChoices(
   types: readonly LinkTypeOption[],
@@ -741,17 +742,22 @@ export function linkChoices(
 ): LinkChoice[] {
   const choices: LinkChoice[] = [];
   for (const type of types) {
-    if (!isAllowed(type, targetType, entryType)) continue;
-    choices.push(
-      type.directed
-        ? { linkType: type.code, direction: 'incoming', label: type.inverseLabel ?? type.label }
-        : { linkType: type.code, direction: 'outgoing', label: type.label },
-    );
-  }
-  for (const type of types) {
-    if (!isAllowed(type, entryType, targetType)) continue;
-    if (!type.directed && choices.some((choice) => choice.linkType === type.code)) continue;
-    choices.push({ linkType: type.code, direction: 'outgoing', label: type.label });
+    const incoming = isAllowed(type, targetType, entryType);
+    const outgoing = isAllowed(type, entryType, targetType);
+    if (!type.directed) {
+      if (incoming || outgoing) {
+        choices.push({ linkType: type.code, direction: 'outgoing', label: type.label });
+      }
+      continue;
+    }
+    if (incoming) {
+      choices.push({
+        linkType: type.code,
+        direction: 'incoming',
+        label: type.inverseLabel ?? type.label,
+      });
+    }
+    if (outgoing) choices.push({ linkType: type.code, direction: 'outgoing', label: type.label });
   }
   return choices;
 }

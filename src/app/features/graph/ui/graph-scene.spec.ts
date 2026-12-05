@@ -61,6 +61,32 @@ describe('buildScene', () => {
     expect(byId['l-3'].path).not.toBe(byId['l-3'].arrowPath);
   });
 
+  // G Q85 : un lien ancien d'un type retiré de la saisie se dessine comme avant.
+  it.each([
+    ['caused_by', 'solid', 'start'],
+    ['follows', 'thin', 'start'],
+    ['part_of', 'thin', 'end'],
+  ] as const)(
+    'lien ancien %s : trait %s par défaut, flèche gardée, nom du lien',
+    async (code, line, arrow) => {
+      const view = graphView({
+        edges: [
+          ...graphView().edges,
+          edge({ id: 'l-old', source: 'e-feeling', target: 'e-event', linkType: code }),
+        ],
+      });
+      // Catalogue des types retirés pas encore lu : le style par défaut (étude couleurs §4).
+      const byDefault = (await scene(view)).links.find((link) => link.id === 'l-old')!;
+      expect(byDefault).toMatchObject({ line, arrow, proposed: false });
+      expect(byDefault.name?.text).toBe(`lien:${code}`);
+      // Catalogue lu (link-types?retired=true) : son trait.
+      const read = (await scene(view, { lineStyles: { [code]: 'long_dash' } })).links.find(
+        (link) => link.id === 'l-old',
+      )!;
+      expect(read.line).toBe('long_dash');
+    },
+  );
+
   it('co-occurrence : une courbe sans flèche ; lien proposé : « suggéré »', async () => {
     const view = graphView({
       edges: [

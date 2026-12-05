@@ -531,7 +531,7 @@ describe('EntryEditorPanel', () => {
       const { api } = setup();
       await feeling();
       const select = railRow('Entretien annuel').querySelector<HTMLSelectElement>('select')!;
-      const index = Array.from(select.options).findIndex((o) => text(o) === 'est causé par');
+      const index = Array.from(select.options).findIndex((o) => text(o) === 'soulagé par');
       select.value = String(index);
       select.dispatchEvent(new Event('change'));
       await settle();
@@ -545,12 +545,12 @@ describe('EntryEditorPanel', () => {
       const row = railRow('Entretien annuel');
       expect(row.querySelector<HTMLInputElement>('input')!.checked).toBe(true);
       expect(text(row.querySelector<HTMLSelectElement>('select')!.selectedOptions[0])).toBe(
-        'est causé par',
+        'soulagé par',
       );
       panel().querySelector<HTMLButtonElement>('.footer .primary')!.click();
       await settle();
       expect(api.create!.mock.calls[0][1]).toMatchObject({
-        links: [{ targetId: 'c-event', linkType: 'caused_by', direction: 'outgoing' }],
+        links: [{ targetId: 'c-event', linkType: 'relieves', direction: 'incoming' }],
       });
     });
 

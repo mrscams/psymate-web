@@ -285,6 +285,58 @@ test.describe('vue graphe', () => {
     await expectNoAxeViolations(page);
   });
 
+  test('types de lien (G Q85) : légende et filtre des cinq types proposés, « lié à » en dernier', async ({
+    page,
+    request,
+  }) => {
+    const account = await createAccount(request, 'q112.graphe', 'psychologist');
+    const folder = await smallFolder(request);
+    await enableProbe(page);
+    await signIn(page, account);
+    await page.goto(`/fr/patients/${folder.patientId}/graph?root=${folder.situation}`);
+    await graphReady(page, { count: 4 });
+
+    // Légende : un trait par type proposé, dans l'ordre du catalogue ; aucun type retiré (ce
+    // dossier n'a aucun lien ancien, et l'API n'en crée plus).
+    const lines = page
+      .locator('pm-graph-legend')
+      .getByRole('list', { name: 'Traits des liens' })
+      .getByRole('listitem');
+    await expect(lines).toHaveText([
+      'trait plein : déclenche',
+      'trait double : traite',
+      'tirets longs : aggrave',
+      'tirets courts : soulage',
+      'pointillé sans flèche : lié à',
+    ]);
+
+    // Filtre « Liens » : « Tous les liens », puis les mêmes cinq types.
+    await page.getByRole('button', { name: 'Liens : tous' }).click();
+    const items = page.getByRole('menuitemcheckbox');
+    await expect(items).toHaveText([
+      /Tous les liens/,
+      /déclenche/,
+      /traite/,
+      /aggrave/,
+      /soulage/,
+      /lié à/,
+    ]);
+    await expectNoAxeViolations(page);
+
+    // « aggrave » seul : le graphe est relu avec ce filtre, gardé dans l'URL ; de la situation, il
+    // ne reste que le ressenti qu'elle aggrave.
+    for (const name of [/déclenche/, /traite/, /soulage/, /lié à/]) {
+      await items.filter({ hasText: name }).click();
+    }
+    await expect(page).toHaveURL(/linkTypes=worsens(&|$)/);
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('button', { name: 'Liens : 1' })).toBeVisible();
+    await expect(page.locator('.count')).toHaveText('2 nœuds · 1 liens');
+    // La légende ne change pas : elle décrit les types du catalogue, pas le filtre.
+    await expect(lines).toHaveCount(5);
+    await expectNoAxeViolations(page);
+  });
+
   test('lecture, sens et nom des liens : colonnes par type, de haut en bas, chronologie ; choix gardés dans l’URL', async ({
     page,
     request,

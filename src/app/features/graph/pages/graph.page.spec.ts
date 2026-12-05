@@ -13,7 +13,7 @@ import { edge, expansion, graphView, node, superNode } from '../data/graph.fixtu
 import { GraphView } from '../data/graph.model';
 import { GraphSnapshot } from '../data/graph.store';
 import { LinkApi } from '../data/link.api';
-import { CATALOG, link, source } from '../data/link.fixtures';
+import { CATALOG, link, RETIRED_CATALOG, source } from '../data/link.fixtures';
 import { provideTestLayout } from '../ui/graph-layout.fixtures';
 import { GraphPage } from './graph.page';
 
@@ -53,6 +53,7 @@ async function render(setup: Setup = {}) {
   };
   const linkApi = {
     linkTypes: vi.fn(setup.linkTypes ?? (() => Promise.resolve(CATALOG))),
+    retiredLinkTypes: vi.fn().mockResolvedValue(RETIRED_CATALOG),
     entry: vi.fn((id: string) => Promise.resolve(source({ id }))),
     linksOf: vi.fn().mockResolvedValue([link()]),
     targets: vi.fn().mockResolvedValue([]),
@@ -460,6 +461,95 @@ describe('GraphPage', () => {
     await settle(harness);
     expect(el.querySelector('.tool.link')?.getAttribute('aria-disabled')).toBe('true');
   });
+
+  /** Les lignes « Traits des liens » de la légende : « nom du trait : types ». */
+  const legendLines = (el: HTMLElement) =>
+    [...el.querySelectorAll('pm-graph-legend ul[aria-label="Traits des liens"] li')].map(text);
+
+  /** Ouvre le menu « Liens : … » et rend ses choix (mat-menu, dans l'overlay). */
+  async function openLinksMenu(el: HTMLElement, harness: RouterTestingHarness) {
+    [...el.querySelectorAll<HTMLButtonElement>('.toolbar .filter')]
+      .find((b) => text(b).startsWith('Liens'))!
+      .click();
+    await settle(harness);
+    return [...document.querySelectorAll<HTMLButtonElement>('[role="menuitemcheckbox"]')];
+  }
+
+  it('G Q85, sans lien ancien : légende et filtre des cinq types proposés, « lié à » en dernier', async () => {
+    const { el, harness } = await render();
+    expect(legendLines(el)).toEqual([
+      'trait plein : déclenche',
+      'trait double : traite',
+      'tirets longs : aggrave',
+      'tirets courts : soulage',
+      'pointillé sans flèche : lié à',
+    ]);
+    const items = await openLinksMenu(el, harness);
+    expect(items.map((item) => text(item).replace('✓', '').trim())).toEqual([
+      'Tous les liens',
+      'déclenche',
+      'traite',
+      'aggrave',
+      'soulage',
+      'lié à',
+    ]);
+    // Décocher « lié à » : les quatre autres types proposés partent dans l'URL, aucun type retiré.
+    items[5].click();
+    await settle(harness);
+    expect(url()).toBe(
+      '/patients/p-1/graph?root=e-situation&linkTypes=triggers,treats,worsens,relieves',
+    );
+  });
+
+  it.each([
+    ['caused_by', 'est causé par', 'solid', 'trait plein : déclenche, est causé par'],
+    ['follows', 'fait suite à', 'thin', 'trait fin : fait suite à'],
+    ['part_of', 'fait partie de', 'thin', 'trait fin : fait partie de'],
+  ] as const)(
+    'G Q85, lien ancien %s : dessiné avec son libellé et son trait, légende, filtre et liste',
+    async (code, label, line, legendLine) => {
+      const old = edge({ id: 'l-old', source: 'e-feeling', target: 'e-event', linkType: code });
+      const { el, harness, button, graphApi } = await render({
+        neighbourhood: () => Promise.resolve(graphView({ edges: [...graphView().edges, old] })),
+      });
+      // Canevas : le nom du lien et son trait d'origine.
+      expect([...el.querySelectorAll('pm-graph-canvas .link-name')].map(text)).toContain(label);
+      expect(el.querySelector(`pm-graph-canvas g.link.line-${line}`)).not.toBeNull();
+      // Légende : le type retiré rejoint son trait, après les types proposés.
+      expect(legendLines(el)).toContain(legendLine);
+      expect(legendLines(el)).toContain('pointillé sans flèche : lié à');
+      // Liste équivalente : le libellé d'origine.
+      button('Liste des liens').click();
+      await settle(harness);
+      const row = [...el.querySelectorAll('pm-graph-links-table tbody tr')].at(-1)!;
+      expect([...row.querySelectorAll('td')].map(text).slice(1, 3)).toEqual([
+        label,
+        "Entretien d'évaluation",
+      ]);
+      // Filtre : le type retiré est proposé en dernier, et se filtre comme les autres.
+      const items = await openLinksMenu(el, harness);
+      expect(items.map((item) => text(item).replace('✓', '').trim())).toEqual([
+        'Tous les liens',
+        'déclenche',
+        'traite',
+        'aggrave',
+        'soulage',
+        'lié à',
+        label,
+      ]);
+      items[1].click();
+      await settle(harness);
+      expect(url()).toBe(
+        `/patients/p-1/graph?root=e-situation&linkTypes=treats,worsens,relieves,co_occurs,${code}`,
+      );
+      expect(graphApi.neighbourhood).toHaveBeenLastCalledWith(
+        'p-1',
+        expect.objectContaining({
+          linkTypes: ['treats', 'worsens', 'relieves', 'co_occurs', code],
+        }),
+      );
+    },
+  );
 
   it('légende dépliée à l’arrivée (écran large), repliable', async () => {
     const { el, harness } = await render();

@@ -206,7 +206,7 @@ describe('CaptureStore (bloc de saisie, UX-S1)', () => {
   const coOccurs: LinkChoice = {
     linkType: 'co_occurs',
     direction: 'outgoing',
-    label: 'survient avec',
+    label: 'lié à',
   };
 
   it('type choisi : la puce ; la même que la grammaire revient à suivre la grammaire ; une grammaire nouvelle efface', () => {
