@@ -10,8 +10,9 @@ Poser, en moins de dix secondes, un lien typé et orienté entre deux entrées d
 ## Route & module
 - Ouverture : depuis le graphe (clic droit / bouton « Lier » sur un nœud), la timeline (menu d'une entrée) ou la barre de commande (`/lier`). Route enfant `/patients/{id}/graphe?lier={entryId}` pour rendre l'état partageable.
 - API : `POST /api/patients/{id}/links` `{ sourceId, targetId, type, rationale? }` → `201` avec le lien ; `PATCH` pour changer le type ou le sens ; `DELETE` → soft delete (visible dans l'historique des versions).
-- Types V1 (`link_type` enum) : `triggers`, `triggered_by`, `worsens`, `worsened_by`, `relieves`, `co_occurs`, `follows`, `part_of`, `treated_by`. `triggered_by` / `worsened_by` sont des **vues inversées** de `triggers` / `worsens` : le serveur stocke toujours la forme active et le sens source→cible.
-- Règles de compatibilité (validées côté serveur, grisées côté client) : `treated_by` uniquement depuis une entrée de type `medication` ; `part_of` cible une `situation` ou une `session` ; `co_occurs` est symétrique (pas de flèche).
+- Types V1 (G Q85, cinq types ; source de vérité : `GET /api/vocabulary/link-types`, dans cet ordre) : `triggers` (déclenche), `treats` (traite), `worsens` (aggrave), `relieves` (soulage), `co_occurs` (« lié à », le lien neutre, en dernier). « déclenché par », « aggravé par », « soulagé par » et « traité par » sont des **vues inversées** : le serveur stocke toujours la forme active et le sens source→cible. `caused_by`, `follows` et `part_of` ne sont plus proposés ni acceptés (`422 UNKNOWN_LINK_TYPE`).
+- Règles de compatibilité (validées côté serveur, grisées côté client) : `treats` uniquement depuis une entrée de type `medication` ; `co_occurs` est symétrique (pas de flèche).
+- **Liens anciens** (G Q85) : un lien `caused_by`, `follows` ou `part_of` déjà en base reste dans « Liens déjà posés », avec la phrase du serveur. « Modifier le type » ne montre que les cinq types proposés, aucun n'est enfoncé ; le changement garde le sens du lien (un `caused_by` ressenti → événement ne peut devenir que « lié à »). Si aucun type proposé ne convient au couple (une note rattachée à une séance par `part_of`), les cinq puces sont grisées et une ligne le dit : « Aucun type proposé ne convient à ces deux entrées : ce lien peut seulement être retiré. » « Retirer » reste possible.
 
 ## Structure
 1. **Fond** : le graphe du patient assombri (overlay `rgba(30,38,51,.45)`), nœud source mis en évidence.
@@ -20,7 +21,7 @@ Poser, en moins de dix secondes, un lien typé et orienté entre deux entrées d
    - **Depuis** : carte de l'entrée source (forme + couleur du type, texte, date, séance) + « Changer ».
    - **Relation** : bouton « Inverser le sens » puis chips des types ; types incompatibles affichés désactivés avec une aide (« “est traité par” n'est possible que depuis un médicament »).
    - **Vers** : champ de recherche (même moteur que l'écran 7, limité au dossier), puis liste radio « Récentes et situations en cours » ; chaque option = texte (titre de repli de la fiche 00 si l'entrée n'a pas de titre), type, date, mention « déjà lié (aggrave) » si un lien existe déjà avec la source.
-   - **Le lien se lira** : phrase recomposée `<source> <verbe> <cible>` + description de la forme dans le graphe (trait plein + flèche, pointillé pour `co_occurs`).
+   - **Le lien se lira** : phrase recomposée `<source> <verbe> <cible>` + description de la forme dans le graphe (trait plein + flèche, pointillé sans flèche pour `co_occurs`, « lié à »).
    - **Pourquoi** (textarea facultatif, `rationale`, 500 caractères) — champ pensé pour l'IA V2.
    - **Liens déjà posés sur cette entrée · n** : liste compacte avec « Modifier ».
    - Pied : « Enregistrer le lien ⏎ », « Enregistrer et lier une autre », « Annuler Échap ».
@@ -46,7 +47,9 @@ Poser, en moins de dix secondes, un lien typé et orienté entre deux entrées d
 ## Critères d'acceptation
 - [ ] Source = ressenti, type « déclenche », cible = événement → phrase « <ressenti> déclenche <événement> » ; après « Inverser le sens » → « <événement> déclenche <ressenti> » et le lien enregistré a `source = événement`, `type = triggers`.
 - [ ] Choisir « est déclenché par » sans inverser → le serveur reçoit `type = triggers` avec source et cible échangées (jamais un type passif stocké).
-- [ ] `treated_by` grisé si la source n'est pas un médicament ; `POST` forcé → `422`.
+- [ ] `treats` grisé si la source n'est pas un médicament ; `POST` forcé → `422`.
+- [ ] Cinq puces, dans l'ordre du catalogue, « lié à » en dernier ; aucun type retiré n'est proposé, ni à la création ni au changement de type (G Q85).
+- [ ] Un lien ancien d'un type retiré se lit, se retire et change vers un type proposé permis ; sans type permis, le panneau le dit et rien ne plante.
 - [ ] Doublon exact → `409`, panneau propose « Modifier le lien existant ».
 - [ ] Échap avec aucun choix → fermeture immédiate ; avec un type choisi → confirmation.
 - [ ] Le lien apparaît dans le graphe et la timeline sans rechargement (store `LinksStore` mis à jour depuis la réponse `201`).

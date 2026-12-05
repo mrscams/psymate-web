@@ -49,9 +49,21 @@ export class LinkApi {
   private readonly entries = inject(EntreesService);
   private readonly locale = toAppLocale(inject(LOCALE_ID));
 
-  /** GET /api/vocabulary/link-types : les huit types et leur matrice (E5.3), dans l'ordre du catalogue. */
+  /**
+   * GET /api/vocabulary/link-types : les types proposés à la saisie (cinq depuis G Q85) et leur
+   * matrice (E5.3), dans l'ordre du catalogue, le lien neutre « lié à » en dernier.
+   */
   async linkTypes(): Promise<LinkTypeOption[]> {
     const list = await firstValueFrom(this.vocabulary.linkTypes());
+    return list.map((view) => toLinkType(view, this.locale));
+  }
+
+  /**
+   * GET /api/vocabulary/link-types?retired=true : les types retirés de la saisie (G Q85), pour lire
+   * le libellé et le trait d'un lien ancien (arête du graphe, légende, filtre). Jamais proposés.
+   */
+  async retiredLinkTypes(): Promise<LinkTypeOption[]> {
+    const list = await firstValueFrom(this.vocabulary.linkTypes(true));
     return list.map((view) => toLinkType(view, this.locale));
   }
 

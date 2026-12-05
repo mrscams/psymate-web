@@ -16,10 +16,12 @@ import {
   mergeExpansion,
   periodFrom,
   sameServerQuery,
+  shownLinkTypes,
   visibleView,
+  withSeenLinkTypes,
 } from './graph.model';
 import { LinkApi } from './link.api';
-import { EntryLink, LinkEntry, LinkTypeOption, SourceEntry } from './link.model';
+import { EntryLink, LinkEntry, LinkTypeCode, LinkTypeOption, SourceEntry } from './link.model';
 
 /** Le détail d'un nœud sélectionné : l'entrée (GET /api/entries/{id}) et ses liens acceptés. */
 export interface NodeDetail {
@@ -52,8 +54,18 @@ interface GraphState {
   graphKey: string | null;
   /** Super-nœuds dépliés (POST …/graph/expand), redépliés après une relecture. */
   expanded: string[];
-  /** Types de liens (libellés, style de trait), lus une fois. */
+  /** Types de liens proposés (libellés, style de trait), lus une fois. */
   catalog: Loadable<LinkTypeOption[]>;
+  /**
+   * Types retirés de la saisie (G Q85, GET …/link-types?retired=true), lus avec le catalogue :
+   * libellé et trait des liens anciens. Jamais proposés à la création.
+   */
+  retiredTypes: LinkTypeOption[];
+  /**
+   * Types de lien vus dans les graphes reçus de ce dossier : un type retiré déjà vu reste dans la
+   * légende et dans le filtre, même quand le filtre courant l'écarte du graphe affiché.
+   */
+  seenLinkTypes: LinkTypeCode[];
   emotionLabels: Record<string, string>;
   /** Nœud sélectionné : une entrée (uuid) ou un super-nœud (sn:…). */
   selectedId: string | null;
@@ -77,6 +89,8 @@ const initialState: GraphState = {
   graphKey: null,
   expanded: [],
   catalog: idle(),
+  retiredTypes: [],
+  seenLinkTypes: [],
   emotionLabels: {},
   selectedId: null,
   detail: idle(),
@@ -131,23 +145,52 @@ export const GraphStore = signalStore(
       return root ? (store.nodeIndex().get(root) ?? null) : null;
     }),
     currentViewport: computed(() => store.viewports()[store.key()] ?? null),
+    /** Trait de chaque type, types retirés compris (un lien ancien garde son trait). */
     lineStyles: computed(() => {
       const styles: Partial<Record<string, LinkTypeOption['lineStyle']>> = {};
-      for (const type of store.catalog().data ?? []) styles[type.code] = type.lineStyle;
+      for (const type of [...(store.catalog().data ?? []), ...store.retiredTypes()]) {
+        styles[type.code] = type.lineStyle;
+      }
       return styles;
     }),
+    /** Libellé de chaque type, types retirés compris (un lien ancien garde son libellé). */
+    linkLabels: computed(() => {
+      const labels: Record<string, string> = {};
+      for (const type of [...(store.catalog().data ?? []), ...store.retiredTypes()]) {
+        labels[type.code] = type.label;
+      }
+      return labels;
+    }),
+    /**
+     * Types de la légende et du filtre : les types proposés, puis les types retirés que le graphe
+     * de ce dossier contient (ou que le filtre de l'URL retient).
+     */
+    shownLinkTypes: computed(() =>
+      shownLinkTypes(
+        store.catalog().data ?? [],
+        store.retiredTypes(),
+        store.seenLinkTypes(),
+        store.query().linkTypes,
+      ),
+    ),
   })),
   withMethods((store, api = inject(GraphApi), links = inject(LinkApi)) => {
     let graphSeq = 0;
     let detailSeq = 0;
     let rootSearchSeq = 0;
 
+    /** Le catalogue ne dépend pas du dossier : il est gardé quand le dossier change. */
+    function keptCatalog(): Pick<GraphState, 'catalog' | 'retiredTypes'> {
+      return { catalog: store.catalog(), retiredTypes: store.retiredTypes() };
+    }
+
     async function loadCatalog(force = false): Promise<void> {
       if (!force && (store.catalog().status === 'loaded' || store.catalog().status === 'loading'))
         return;
       patchState(store, { catalog: loading(store.catalog()) });
       try {
-        patchState(store, { catalog: loaded(await links.linkTypes()) });
+        const [active, retired] = await Promise.all([links.linkTypes(), links.retiredLinkTypes()]);
+        patchState(store, { catalog: loaded(active), retiredTypes: retired });
       } catch (error) {
         patchState(store, { catalog: failed(asProblem(error), store.catalog()) });
       }
@@ -188,7 +231,12 @@ export const GraphStore = signalStore(
           }
         }
         if (seq !== graphSeq) return;
-        patchState(store, { graph: loaded(view), graphKey: layoutKey(query), expanded });
+        patchState(store, {
+          graph: loaded(view),
+          graphKey: layoutKey(query),
+          expanded,
+          seenLinkTypes: withSeenLinkTypes(store.seenLinkTypes(), view.edges),
+        });
         const selected = store.selectedId();
         if (selected && !stillThere(view, selected)) {
           patchState(store, { selectedId: null, detail: idle() });
@@ -227,7 +275,7 @@ export const GraphStore = signalStore(
        */
       async resolveDefaultRoot(patientId: string): Promise<string | null> {
         if (store.patientId() !== patientId) {
-          patchState(store, { ...initialState, catalog: store.catalog(), patientId });
+          patchState(store, { ...initialState, ...keptCatalog(), patientId });
         }
         try {
           return await api.defaultRoot(patientId);
@@ -266,7 +314,7 @@ export const GraphStore = signalStore(
        */
       async load(patientId: string, query: GraphQuery): Promise<void> {
         if (store.patientId() !== patientId) {
-          patchState(store, { ...initialState, catalog: store.catalog(), patientId, query });
+          patchState(store, { ...initialState, ...keptCatalog(), patientId, query });
         } else if (store.graph().status !== 'idle' && sameServerQuery(store.query(), query)) {
           patchState(store, { query });
           return;
@@ -285,7 +333,8 @@ export const GraphStore = signalStore(
       async restore(snapshot: GraphSnapshot): Promise<void> {
         patchState(store, {
           ...initialState,
-          catalog: store.catalog(),
+          ...keptCatalog(),
+          seenLinkTypes: withSeenLinkTypes([], snapshot.graph?.edges ?? []),
           patientId: snapshot.patientId,
           query: snapshot.query,
           graph: snapshot.graph ? loaded(snapshot.graph) : idle(),
@@ -347,9 +396,11 @@ export const GraphStore = signalStore(
         try {
           const expansion = await api.expand(patientId, superNodeId);
           const current = store.graph().data ?? view;
+          const merged = mergeExpansion(current, superNodeId, expansion);
           patchState(store, {
             expandingId: null,
-            graph: loaded(mergeExpansion(current, superNodeId, expansion)),
+            graph: loaded(merged),
+            seenLinkTypes: withSeenLinkTypes(store.seenLinkTypes(), merged.edges),
             expanded: [...store.expanded(), superNodeId],
             selectedId: store.selectedId() === superNodeId ? null : store.selectedId(),
           });

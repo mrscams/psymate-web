@@ -127,7 +127,7 @@ test.describe('relier depuis le bloc de saisie', () => {
     await b.chip(/Réorganisation du service de nuit/).click();
     await expect(b.placed).toContainText('Réorganisation du service de nuit');
     await expect(b.verb.locator('option:checked')).toHaveText('déclenché par');
-    // Depuis un ressenti : quatre choix, le lien neutre « lié à » en dernier (G Q112).
+    // Depuis un ressenti : quatre choix, le lien neutre « lié à » en dernier (G Q85).
     await expect(b.verb.locator('option')).toHaveText([
       'déclenché par',
       'aggravé par',

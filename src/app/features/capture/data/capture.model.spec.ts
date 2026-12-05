@@ -74,7 +74,7 @@ describe('capture.model', () => {
   });
 
   it('cible incompatible avec la matrice : bloquant, aucun lien proposé', () => {
-    // Catalogue sans « survient avec » : un médicament n'a alors aucun type vers une note.
+    // Catalogue sans le lien neutre « lié à » : un médicament n'a alors aucun type vers une note.
     const linkTypes = LINK_TYPES.filter((type) => type.code !== 'co_occurs');
     const p = buildPreview(parse('/med sertraline > dort', CASE_OPTIONS), {
       ...context,
@@ -239,8 +239,9 @@ describe('capture.model (bloc de saisie)', () => {
     });
     expect(c.link?.choices.map((choice) => choice.label)).toEqual([
       'déclenché par',
-      'survient avec',
-      'est causé par',
+      'aggravé par',
+      'soulagé par',
+      'lié à',
     ]);
     expect(c.prefill).toEqual({
       type: 'feeling',
@@ -342,7 +343,7 @@ describe('capture.model (bloc de saisie)', () => {
       pickedLink: picked('e-note', 'co_occurs'),
     });
     expect(replaced.link?.candidate.id).toBe('e-note');
-    expect(replaced.link?.choice.label).toBe('survient avec');
+    expect(replaced.link?.choice.label).toBe('lié à');
     // Second clic sur la cible du `>` : retiré, et aucun problème de cible n'en subsiste.
     const dismissed = compose('anx 8 > entretien', { ...EMPTY_DRAFT, dismissedTarget: 'e-event' });
     expect(dismissed.link).toBeNull();
@@ -353,14 +354,14 @@ describe('capture.model (bloc de saisie)', () => {
       ...EMPTY_DRAFT,
       pickedLink: picked('e-event', 'co_occurs'),
     });
-    expect(verb.link?.choice.label).toBe('survient avec');
+    expect(verb.link?.choice.label).toBe('lié à');
     // Type changé à la main : un verbe devenu inadmissible retombe sur le premier admis.
     const retyped = compose('anx 8 > entretien', {
       ...EMPTY_DRAFT,
       type: 'medication',
       pickedLink: picked('e-event'),
     });
-    expect(retyped.link?.choice.label).toBe('survient avec');
+    expect(retyped.link?.choice.label).toBe('lié à');
     // Cible venue de « Autre entrée… », hors des cinq du rail.
     const old = candidate({ id: 'e-old', type: 'event', title: "Entretien d'évaluation" });
     const other = compose('anx 8 dort mal', {

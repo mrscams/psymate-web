@@ -165,7 +165,12 @@ describe('LinkEditorPanel', () => {
     const enabled = [...el.querySelectorAll<HTMLButtonElement>('.editor pm-link-type-chips .chip')]
       .filter((button) => button.getAttribute('aria-disabled') !== 'true')
       .map((button) => button.dataset['code']);
-    expect(enabled).toEqual(['caused_by', 'co_occurs', 'follows']);
+    // Ressenti → événement : seul le lien neutre « lié à » reste permis (G Q85).
+    expect(enabled).toEqual(['co_occurs']);
+    // Cinq puces, dans l'ordre du catalogue ; aucun type retiré n'est proposé.
+    expect(
+      [...el.querySelectorAll<HTMLButtonElement>('.editor pm-link-type-chips .chip')].map(text),
+    ).toEqual(['déclenche', 'traite', 'aggrave', 'soulage', 'lié à']);
     const triggers = chip(el, 'triggers');
     const help = el.querySelector(`#${triggers.getAttribute('aria-describedby')}`);
     expect(text(help)).toBe(
@@ -179,12 +184,12 @@ describe('LinkEditorPanel', () => {
   it('sens de lecture (M16-18) : textes saisis et verbes isolés, flèche d’inversion retournée en arabe', async () => {
     const { el } = await render();
     await chooseTarget(el, 'e-situation');
-    await click(chip(el, 'follows'));
+    await click(chip(el, 'co_occurs'));
     expect(el.querySelector('.card-name')!.getAttribute('dir')).toBe('auto');
     expect(el.querySelector('label.target .row-name')!.getAttribute('dir')).toBe('auto');
     expect(el.querySelector('textarea')!.getAttribute('dir')).toBe('auto');
     expect(el.querySelector('#pm-link-search')!.getAttribute('dir')).toBe('auto');
-    expect(chip(el, 'follows').getAttribute('dir')).toBe('auto');
+    expect(chip(el, 'co_occurs').getAttribute('dir')).toBe('auto');
     // La phrase « source, verbe, cible » : chaque morceau garde son propre sens.
     const parts = [...el.querySelectorAll('.reading .sentence > *')];
     expect(parts.map((part) => part.getAttribute('dir'))).toEqual(['auto', 'auto', 'auto']);
@@ -204,9 +209,9 @@ describe('LinkEditorPanel', () => {
   it('inverser le sens recompose la phrase et rouvre les types de l’autre sens', async () => {
     const { el } = await render();
     await chooseTarget(el, 'e-situation');
-    await click(chip(el, 'follows'));
+    await click(chip(el, 'co_occurs'));
     expect(sentence(el)).toBe(
-      'Anxiété 8/10 fait suite à Recherche d’emploi depuis septembre, avec beaucoup de refus.',
+      'Anxiété 8/10 lié à Recherche d’emploi depuis septembre, avec beaucoup de refus.',
     );
     expect(
       el.querySelector('.reading .sentence')?.closest('[aria-live]')?.getAttribute('aria-live'),
@@ -215,9 +220,9 @@ describe('LinkEditorPanel', () => {
     await click(invert);
     expect(invert.getAttribute('aria-pressed')).toBe('true');
     expect(sentence(el)).toBe(
-      'Recherche d’emploi depuis septembre, avec beaucoup de refus. fait suite à Anxiété 8/10',
+      'Recherche d’emploi depuis septembre, avec beaucoup de refus. lié à Anxiété 8/10',
     );
-    expect(chip(el, 'follows').getAttribute('aria-pressed')).toBe('true');
+    expect(chip(el, 'co_occurs').getAttribute('aria-pressed')).toBe('true');
     // Situation → ressenti : « aggrave » devient possible.
     expect(chip(el, 'worsens').getAttribute('aria-disabled')).toBeNull();
   });
@@ -295,6 +300,95 @@ describe('LinkEditorPanel', () => {
     expect(text(el.querySelector('[data-link-id="l-2"] .sentence'))).toBe('nouvelle phrase');
   });
 
+  // Liens anciens (G Q85) : un lien d'un type retiré de la saisie se lit, se retire et change de type.
+  it.each([
+    ['caused_by', 'Anxiété 8/10 est causé par Entretien d’évaluation'],
+    ['follows', 'Anxiété 8/10 fait suite à Entretien d’évaluation'],
+  ] as const)(
+    'lien ancien %s : phrase du serveur lue, aucun type retiré proposé, changement vers un type permis',
+    async (code, sentenceText) => {
+      const old = link({
+        id: 'l-old',
+        linkType: code,
+        sourceId: 'e-feeling',
+        targetId: 'e-event',
+        label: sentenceText.split(' ')[2],
+        sentence: sentenceText,
+      });
+      const linksOf = vi
+        .fn()
+        .mockResolvedValueOnce([old])
+        .mockResolvedValue([link({ id: 'l-new', linkType: 'co_occurs', sentence: 'lié' })]);
+      const changeType = vi.fn().mockResolvedValue(link({ id: 'l-new', linkType: 'co_occurs' }));
+      const { el } = await render({ linksOf, changeType });
+      const item = el.querySelector<HTMLElement>('[data-link-id="l-old"]')!;
+      expect(text(item.querySelector('.sentence'))).toBe(sentenceText);
+      await click(item.querySelector<HTMLButtonElement>('.actions button'));
+      await settle();
+      const chips = [...item.querySelectorAll<HTMLButtonElement>('pm-link-type-chips .chip')];
+      expect(chips.map((button) => button.dataset['code'])).toEqual([
+        'triggers',
+        'treats',
+        'worsens',
+        'relieves',
+        'co_occurs',
+      ]);
+      // Le type du lien n'est plus proposé : aucune puce n'est enfoncée.
+      expect(item.querySelector('pm-link-type-chips [aria-pressed="true"]')).toBeNull();
+      // Ressenti → événement : seul « lié à » est permis.
+      expect(
+        chips
+          .filter((button) => button.getAttribute('aria-disabled') !== 'true')
+          .map((button) => button.dataset['code']),
+      ).toEqual(['co_occurs']);
+      expect(item.querySelector('.edit .hint[role="status"]')).toBeNull();
+      await click(
+        item.querySelector<HTMLButtonElement>('pm-link-type-chips [data-code="co_occurs"]'),
+      );
+      expect(changeType).toHaveBeenCalledWith('l-old', 'co_occurs');
+      expect(text(el.querySelector('[data-link-id="l-new"] .sentence'))).toBe('lié');
+    },
+  );
+
+  it('lien ancien part_of (note → séance) : aucun type proposé ne convient, le lien se retire', async () => {
+    const entry = vi.fn((id: string) =>
+      Promise.resolve(
+        id === 'e-session'
+          ? source({ id: 'e-session', type: 'session', title: 'Séance du 18 oct.' })
+          : source({ type: 'note', title: 'Note de suivi' }),
+      ),
+    );
+    const old = link({
+      id: 'l-old',
+      linkType: 'part_of',
+      sourceId: 'e-feeling',
+      targetId: 'e-session',
+      label: 'fait partie de',
+      sentence: 'Note de suivi fait partie de Séance du 18 oct.',
+    });
+    const { el, api } = await render({ entry, linksOf: vi.fn().mockResolvedValue([old]) });
+    const item = el.querySelector<HTMLElement>('[data-link-id="l-old"]')!;
+    expect(text(item.querySelector('.sentence'))).toBe(
+      'Note de suivi fait partie de Séance du 18 oct.',
+    );
+    await click(item.querySelector<HTMLButtonElement>('.actions button'));
+    await settle();
+    const chips = [...item.querySelectorAll<HTMLButtonElement>('pm-link-type-chips .chip')];
+    expect(chips).toHaveLength(5);
+    expect(chips.every((button) => button.getAttribute('aria-disabled') === 'true')).toBe(true);
+    expect(text(item.querySelector('.edit .hint[role="status"]'))).toBe(
+      'Aucun type proposé ne convient à ces deux entrées : ce lien peut seulement être retiré.',
+    );
+    // Une puce refusée ne change rien.
+    await click(chips[4]);
+    expect(api.changeType).not.toHaveBeenCalled();
+    await click(item.querySelector<HTMLButtonElement>('.actions .danger'));
+    expect(api.remove).toHaveBeenCalledWith('l-old');
+    expect(
+      el.querySelector<HTMLElement>('[data-link-id="l-old"]')!.classList.contains('removed'),
+    ).toBe(true);
+  });
+
   it('retirer un lien : il reste dans la liste, barré et marqué « retiré »', async () => {
     const { el, api } = await render();
     const item = el.querySelector<HTMLElement>('[data-link-id="l-1"]')!;
@@ -344,7 +438,7 @@ describe('LinkEditorPanel', () => {
     };
     const { el } = await render({ create: vi.fn().mockRejectedValue(problem) });
     await chooseTarget(el, 'e-event');
-    await click(chip(el, 'follows'));
+    await click(chip(el, 'co_occurs'));
     await click(el.querySelector<HTMLButtonElement>('.footer .primary'));
     expect(text(el.querySelector('#field-linkType-error'))).toBe('Type interdit pour ce couple.');
     expect(
@@ -367,7 +461,7 @@ describe('LinkEditorPanel', () => {
     };
     const { el } = await render({ create: vi.fn().mockRejectedValue(problem) });
     await chooseTarget(el, 'e-event');
-    await click(chip(el, 'follows'));
+    await click(chip(el, 'co_occurs'));
     await click(el.querySelector<HTMLButtonElement>('.footer .primary'));
     expect(text(el.querySelector('.alert p'))).toBe('Sens inconnu.');
     expect(text(el.querySelector('#field-targetId-error'))).toBe(
@@ -379,7 +473,7 @@ describe('LinkEditorPanel', () => {
     const confirm = vi.fn().mockResolvedValue(true);
     const { el, ref } = await render({}, confirm);
     const closed = ref.closed;
-    await click(chip(el, 'follows'));
+    await click(chip(el, 'co_occurs'));
     el.dispatchEvent(
       new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
     );

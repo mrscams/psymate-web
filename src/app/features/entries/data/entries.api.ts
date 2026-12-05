@@ -136,7 +136,7 @@ export class EntriesApi {
     return toEmotion(dto, this.locale);
   }
 
-  /** GET /api/vocabulary/link-types : les huit types et leur matrice (E5.3), dans l'ordre du catalogue. */
+  /** GET /api/vocabulary/link-types : les types proposés (cinq, G Q85) et leur matrice (E5.3), dans l'ordre du catalogue. */
   async linkTypes(): Promise<LinkTypeOption[]> {
     const list = await firstValueFrom(this.vocabulary.linkTypes());
     return list.map((view) => toLinkType(view, this.locale));

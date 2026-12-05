@@ -1,8 +1,12 @@
-// Données de test de l'éditeur de lien (Vitest seulement) : le catalogue E5.3 tel que le seed V02
-// le pose (G Q12), des entrées d'un même dossier et leurs liens.
+// Données de test de l'éditeur de lien (Vitest seulement) : le catalogue E5.3 tel que l'API le rend
+// depuis V19 (G Q85 : cinq types proposés, trois retirés), des entrées d'un même dossier et leurs
+// liens.
 import { EntryLink, LinkEntry, LinkTypeOption, SourceEntry } from './link.model';
 
-/** E5.3 : huit types, matrice source / cible, libellés français, dans l'ordre du catalogue. */
+/**
+ * E5.3, GET /api/vocabulary/link-types : les cinq types proposés (G Q85), matrice source / cible,
+ * libellés français, dans l'ordre du catalogue (le lien neutre « lié à » en dernier).
+ */
 export const CATALOG: LinkTypeOption[] = [
   {
     code: 'triggers',
@@ -14,13 +18,13 @@ export const CATALOG: LinkTypeOption[] = [
     lineStyle: 'solid',
   },
   {
-    code: 'caused_by',
+    code: 'treats',
     directed: true,
-    label: 'est causé par',
-    inverseLabel: 'cause',
-    sources: ['feeling', 'situation', 'event'],
-    targets: ['event', 'situation'],
-    lineStyle: 'solid',
+    label: 'traite',
+    inverseLabel: 'traité par',
+    sources: ['medication'],
+    targets: ['situation', 'feeling'],
+    lineStyle: 'double',
   },
   {
     code: 'worsens',
@@ -43,11 +47,27 @@ export const CATALOG: LinkTypeOption[] = [
   {
     code: 'co_occurs',
     directed: false,
-    label: 'survient avec',
+    label: 'lié à',
     inverseLabel: null,
     sources: ['note', 'event', 'situation', 'feeling', 'medication'],
     targets: ['note', 'event', 'situation', 'feeling', 'medication'],
     lineStyle: 'dotted',
+  },
+];
+
+/**
+ * GET /api/vocabulary/link-types?retired=true : les trois types retirés de la saisie (G Q85), que
+ * des liens anciens portent encore. Lus pour leur libellé et leur trait, jamais proposés.
+ */
+export const RETIRED_CATALOG: LinkTypeOption[] = [
+  {
+    code: 'caused_by',
+    directed: true,
+    label: 'est causé par',
+    inverseLabel: 'cause',
+    sources: ['feeling', 'situation', 'event'],
+    targets: ['event', 'situation'],
+    lineStyle: 'solid',
   },
   {
     code: 'follows',
@@ -66,15 +86,6 @@ export const CATALOG: LinkTypeOption[] = [
     sources: ['event', 'feeling', 'note'],
     targets: ['situation', 'session'],
     lineStyle: 'thin',
-  },
-  {
-    code: 'treats',
-    directed: true,
-    label: 'traite',
-    inverseLabel: 'traité par',
-    sources: ['medication'],
-    targets: ['situation', 'feeling'],
-    lineStyle: 'double',
   },
 ];
 

@@ -166,7 +166,7 @@ test('éditeur de lien : phrase source, verbe, cible de droite à gauche, flèch
   );
 
   // Ressenti → événement : le lien neutre « lié à » (co_occurs), seul type proposé dans ce sens
-  // depuis G Q112 (son libellé arabe reste « يتزامن مع » tant que le glossaire n'en donne pas un).
+  // depuis G Q85 (son libellé arabe reste « يتزامن مع » tant que le glossaire n'en donne pas un).
   await dialog.locator(`input[type="radio"][value="${folder.event}"]`).check();
   // Cinq types proposés, dans l'ordre du catalogue ; aucun type retiré.
   await expect(dialog.locator('.editor pm-link-type-chips [data-code]')).toHaveCount(5);

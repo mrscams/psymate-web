@@ -1,20 +1,43 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  LOCALE_ID,
+  signal,
+} from '@angular/core';
 
 import { ENTRY_TYPES, EntryIconComponent, entryTypeLabel } from '../../../shared/ui';
-import { LinkLineStyle } from '../data/link.model';
+import { LinkLineStyle, LinkTypeOption } from '../data/link.model';
+import { listText } from './link-labels';
 
 interface LineSample {
   style: LinkLineStyle;
   /** Nom du trait, pour les lecteurs d'écran (l'échantillon dessiné est décoratif). */
   name: string;
+  /** Les types de lien dessinés avec ce trait : « déclenche », « fait suite à, fait partie de ». */
   label: string;
   dash: string | null;
   width: number;
 }
 
+/** Dessin de chaque trait (étude couleurs §4), le même que sur le canevas. */
+const LINE_DRAWING: Record<LinkLineStyle, { dash: string | null; width: number }> = {
+  solid: { dash: null, width: 1.5 },
+  long_dash: { dash: '9 5', width: 1.5 },
+  short_dash: { dash: '4 4', width: 1.5 },
+  dotted: { dash: '1.5 3', width: 1.5 },
+  thin: { dash: null, width: 1 },
+  double: { dash: null, width: 1 },
+};
+
 /**
  * Légende du graphe (fiche 04 §3, repliable) : la forme de chaque type d'entrée (icônes partagées)
- * et le trait de chaque style de lien (étude couleurs §4). Couleurs en tokens seulement.
+ * et le trait de chaque type de lien (étude couleurs §4). Les types de lien et leurs libellés
+ * viennent du catalogue (`linkTypes`) : les types proposés à la saisie (cinq, G Q85) et, seulement
+ * si le graphe du dossier en contient, les types retirés des liens anciens. Un trait partagé par
+ * plusieurs types n'a qu'une ligne. Couleurs en tokens seulement.
  */
 @Component({
   selector: 'pm-graph-legend',
@@ -63,7 +86,7 @@ interface LineSample {
           </li>
         </ul>
         <ul class="list" [attr.aria-label]="linesLabel">
-          @for (line of lines; track line.style) {
+          @for (line of lines(); track line.style) {
             <li>
               <svg width="28" height="8" viewBox="0 0 28 8" aria-hidden="true" focusable="false">
                 @if (line.style === 'double') {
@@ -192,49 +215,35 @@ export class GraphLegendComponent {
 
   protected readonly feelingLabel = $localize`:Légende des ressentis du graphe@@graph.legend.feelingSize:Ressenti · taille et chiffre = intensité`;
 
-  /** Le trait (nom lu par les lecteurs d'écran, échantillon dessiné) puis ses types de lien. */
-  protected readonly lines: LineSample[] = [
-    {
-      style: 'solid',
-      dash: null,
-      width: 1.5,
-      name: $localize`:Nom d'un trait de lien de la légende@@graph.legend.solidName:trait plein`,
-      label: $localize`:Types de lien d'un trait de la légende@@graph.legend.solidTypes:déclenche, est causé par`,
-    },
-    {
-      style: 'long_dash',
-      dash: '9 5',
-      width: 1.5,
-      name: $localize`:Nom d'un trait de lien de la légende@@graph.legend.longDashName:tirets longs`,
-      label: $localize`:Types de lien d'un trait de la légende@@graph.legend.longDashTypes:aggrave`,
-    },
-    {
-      style: 'short_dash',
-      dash: '4 4',
-      width: 1.5,
-      name: $localize`:Nom d'un trait de lien de la légende@@graph.legend.shortDashName:tirets courts`,
-      label: $localize`:Types de lien d'un trait de la légende@@graph.legend.shortDashTypes:soulage`,
-    },
-    {
-      style: 'dotted',
-      dash: '1.5 3',
-      width: 1.5,
-      name: $localize`:Nom d'un trait de lien de la légende@@graph.legend.dottedName:pointillé sans flèche`,
-      label: $localize`:Types de lien d'un trait de la légende@@graph.legend.dottedTypes:co-occurrence`,
-    },
-    {
-      style: 'thin',
-      dash: null,
-      width: 1,
-      name: $localize`:Nom d'un trait de lien de la légende@@graph.legend.thinName:trait fin`,
-      label: $localize`:Types de lien d'un trait de la légende@@graph.legend.thinTypes:suit, fait partie de`,
-    },
-    {
-      style: 'double',
-      dash: null,
-      width: 1,
-      name: $localize`:Nom d'un trait de lien de la légende@@graph.legend.doubleName:trait double`,
-      label: $localize`:Types de lien d'un trait de la légende@@graph.legend.doubleTypes:traite`,
-    },
-  ];
+  /** Types de lien à expliquer, dans l'ordre du catalogue (types retirés présents en dernier). */
+  readonly linkTypes = input<readonly LinkTypeOption[]>([]);
+
+  private readonly locale = inject(LOCALE_ID);
+
+  /** Nom de chaque trait, pour les lecteurs d'écran. */
+  private readonly lineNames: Record<LinkLineStyle, string> = {
+    solid: $localize`:Nom d'un trait de lien de la légende@@graph.legend.solidName:trait plein`,
+    long_dash: $localize`:Nom d'un trait de lien de la légende@@graph.legend.longDashName:tirets longs`,
+    short_dash: $localize`:Nom d'un trait de lien de la légende@@graph.legend.shortDashName:tirets courts`,
+    dotted: $localize`:Nom d'un trait de lien de la légende@@graph.legend.dottedName:pointillé sans flèche`,
+    thin: $localize`:Nom d'un trait de lien de la légende@@graph.legend.thinName:trait fin`,
+    double: $localize`:Nom d'un trait de lien de la légende@@graph.legend.doubleName:trait double`,
+  };
+
+  /**
+   * Une ligne par trait, dans l'ordre où le catalogue le rencontre : le trait (nom lu par les
+   * lecteurs d'écran, échantillon dessiné) puis les libellés de ses types de lien.
+   */
+  protected readonly lines = computed<LineSample[]>(() => {
+    const byStyle = new Map<LinkLineStyle, string[]>();
+    for (const type of this.linkTypes()) {
+      byStyle.set(type.lineStyle, [...(byStyle.get(type.lineStyle) ?? []), type.label]);
+    }
+    return [...byStyle].map(([style, labels]) => ({
+      style,
+      name: this.lineNames[style],
+      label: listText(labels, this.locale),
+      ...(LINE_DRAWING[style] ?? LINE_DRAWING.solid),
+    }));
+  });
 }

@@ -1,5 +1,5 @@
-import { EntryType } from '../../../shared/ui';
-import { CATALOG } from './link.fixtures';
+import { ENTRY_TYPES, EntryType } from '../../../shared/ui';
+import { CATALOG, RETIRED_CATALOG } from './link.fixtures';
 import {
   LinkEntry,
   linkEntryName,
@@ -18,44 +18,55 @@ const allowedCodes = (from: EntryType | null, to: EntryType | null): LinkTypeCod
 
 describe('typeAvailability : filtrage des types par la matrice E5.3', () => {
   // Table de cas écrite à la main depuis E5.3 (docs/E-modele-donnees.md), pas recalculée.
+  // Cinq types proposés (G Q85), dans l'ordre du catalogue : « traite » d'abord depuis un médicament,
+  // le lien neutre « lié à » (co_occurs) toujours en dernier.
   it.each<[EntryType, EntryType, LinkTypeCode[]]>([
-    ['event', 'feeling', ['triggers', 'worsens', 'relieves', 'co_occurs', 'follows']],
-    ['feeling', 'event', ['caused_by', 'co_occurs', 'follows']],
-    ['medication', 'feeling', ['worsens', 'relieves', 'co_occurs', 'treats']],
+    ['event', 'feeling', ['triggers', 'worsens', 'relieves', 'co_occurs']],
+    ['feeling', 'event', ['co_occurs']],
+    ['medication', 'feeling', ['treats', 'worsens', 'relieves', 'co_occurs']],
     ['feeling', 'medication', ['co_occurs']],
-    ['medication', 'situation', ['worsens', 'relieves', 'co_occurs', 'treats']],
-    ['note', 'situation', ['co_occurs', 'follows', 'part_of']],
-    ['note', 'event', ['co_occurs', 'follows']],
-    ['note', 'note', ['co_occurs', 'follows']],
-    ['event', 'session', ['part_of']],
+    ['medication', 'situation', ['treats', 'worsens', 'relieves', 'co_occurs']],
+    ['note', 'situation', ['co_occurs']],
+    ['note', 'event', ['co_occurs']],
+    ['note', 'note', ['co_occurs']],
+    // Couples que seuls des types retirés reliaient (part_of) : plus aucun type proposé.
+    ['event', 'session', []],
+    ['note', 'session', []],
     ['session', 'feeling', ['triggers', 'relieves']],
     ['session', 'session', []],
-    [
-      'event',
-      'situation',
-      ['triggers', 'caused_by', 'worsens', 'relieves', 'co_occurs', 'follows', 'part_of'],
-    ],
+    ['event', 'situation', ['triggers', 'worsens', 'relieves', 'co_occurs']],
   ])('%s → %s : %j', (from, to, expected) => {
     expect(allowedCodes(from, to)).toEqual(expected);
   });
 
   it('cible inconnue : seule la source filtre', () => {
-    expect(allowedCodes('feeling', null)).toEqual(['caused_by', 'co_occurs', 'follows', 'part_of']);
+    expect(allowedCodes('feeling', null)).toEqual(['co_occurs']);
     expect(allowedCodes('medication', null)).toEqual([
+      'treats',
       'worsens',
       'relieves',
       'co_occurs',
-      'treats',
     ]);
   });
 
   it('sens inconnu des deux côtés : tout est permis', () => {
-    expect(allowedCodes(null, null)).toHaveLength(8);
+    expect(allowedCodes(null, null)).toHaveLength(5);
   });
 
-  it('les huit types restent présents, dans l’ordre du catalogue (désactivés, pas masqués)', () => {
+  it('les cinq types restent présents, dans l’ordre du catalogue (désactivés, pas masqués)', () => {
     const codes = typeAvailability(CATALOG, 'feeling', 'medication').map((item) => item.type.code);
-    expect(codes).toEqual(CATALOG.map((type) => type.code));
+    expect(codes).toEqual(['triggers', 'treats', 'worsens', 'relieves', 'co_occurs']);
+  });
+
+  it('aucun type retiré (caused_by, follows, part_of) n’est proposé, quel que soit le couple', () => {
+    const retired = RETIRED_CATALOG.map((type) => type.code);
+    expect(retired).toEqual(['caused_by', 'follows', 'part_of']);
+    for (const from of ENTRY_TYPES) {
+      for (const to of ENTRY_TYPES) {
+        const codes = typeAvailability(CATALOG, from, to).map((item) => item.type.code);
+        expect(codes.filter((code) => retired.includes(code))).toEqual([]);
+      }
+    }
   });
 
   it('raison du refus : source, cible, ou les deux ; « réversible » si l’autre sens est permis', () => {
@@ -69,10 +80,10 @@ describe('typeAvailability : filtrage des types par la matrice E5.3', () => {
     );
     expect(triggers?.reason).toEqual({ source: true, target: false, reversible: true });
 
-    const partOf = typeAvailability(CATALOG, 'situation', 'event').find(
-      (item) => item.type.code === 'part_of',
+    const relieves = typeAvailability(CATALOG, 'feeling', 'event').find(
+      (item) => item.type.code === 'relieves',
     );
-    expect(partOf?.reason).toEqual({ source: true, target: true, reversible: true });
+    expect(relieves?.reason).toEqual({ source: true, target: true, reversible: true });
 
     const coOccurs = typeAvailability(CATALOG, 'session', 'feeling').find(
       (item) => item.type.code === 'co_occurs',

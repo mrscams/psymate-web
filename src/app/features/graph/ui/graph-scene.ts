@@ -35,16 +35,20 @@ export interface GraphCanvasLabels {
   proposed: string;
 }
 
-/** Style de trait par défaut (étude couleurs §4), quand le catalogue n'est pas encore lu. */
+/**
+ * Style de trait par défaut (étude couleurs §4), quand le catalogue n'est pas encore lu. Les trois
+ * derniers types sont retirés de la saisie (G Q85) : ils restent ici pour les liens anciens, que
+ * le graphe dessine toujours.
+ */
 export const DEFAULT_LINE_STYLES: Record<LinkTypeCode, LinkLineStyle> = {
   triggers: 'solid',
-  caused_by: 'solid',
+  treats: 'double',
   worsens: 'long_dash',
   relieves: 'short_dash',
   co_occurs: 'dotted',
+  caused_by: 'solid',
   follows: 'thin',
   part_of: 'thin',
-  treats: 'double',
 };
 
 /** Les noms des liens se lisent-ils encore (moins de LABELS_MAX_NODES nœuds) ? */

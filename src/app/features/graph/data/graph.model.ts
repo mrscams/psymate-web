@@ -4,7 +4,7 @@
 // super-nœud déplié.
 
 import { ENTRY_TYPES, EntryType } from '../../../shared/ui';
-import { LinkTypeCode } from './link.model';
+import { LinkTypeCode, LinkTypeOption } from './link.model';
 
 /** Profondeur du voisinage autour de la racine (1 à 3, défaut 2 ; 422 OUT_OF_RANGE sinon). */
 export type GraphDepth = 1 | 2 | 3;
@@ -32,15 +32,20 @@ export const DEFAULT_DIRECTION: GraphDirection = 'right';
 /** Valeur de `?names=` quand le nom des liens est masqué ; sans paramètre, il est affiché. */
 export const LINK_NAMES_OFF = 'off';
 
+/**
+ * Les codes que `?linkTypes=` peut porter : ceux du contrat, types retirés compris (le filtre du
+ * serveur les accepte, pour les liens anciens). Ce n'est pas la liste des types proposés : celle-là
+ * vient du catalogue (`shownLinkTypes`).
+ */
 export const LINK_TYPE_CODES: readonly LinkTypeCode[] = [
   'triggers',
-  'caused_by',
+  'treats',
   'worsens',
   'relieves',
   'co_occurs',
+  'caused_by',
   'follows',
   'part_of',
-  'treats',
 ];
 
 /** Paramètres d'URL du graphe (fiche 04 : /patients/:id/graph?root=<entryId>&depth=2). */
@@ -231,6 +236,33 @@ export function toQueryParams(query: GraphQuery): Record<string, string | null> 
     [GRAPH_PARAMS.direction]: query.direction !== DEFAULT_DIRECTION ? query.direction : null,
     [GRAPH_PARAMS.linkNames]: query.linkNames ? null : LINK_NAMES_OFF,
   };
+}
+
+/**
+ * Les types de lien de la légende et du filtre (fiche 04, G Q85) : les types proposés, dans l'ordre
+ * du catalogue, puis les types retirés de la saisie que le graphe du dossier a montrés (`seen`) ou
+ * que le filtre retient (`selected`, depuis l'URL). Un type retiré absent du dossier n'apparaît pas.
+ */
+export function shownLinkTypes(
+  active: readonly LinkTypeOption[],
+  retired: readonly LinkTypeOption[],
+  seen: readonly LinkTypeCode[],
+  selected: readonly LinkTypeCode[],
+): LinkTypeOption[] {
+  return [
+    ...active,
+    ...retired.filter((type) => seen.includes(type.code) || selected.includes(type.code)),
+  ];
+}
+
+/** Les types de lien déjà vus, plus ceux des arêtes d'un graphe reçu (sans doublon, ordre gardé). */
+export function withSeenLinkTypes(
+  seen: readonly LinkTypeCode[],
+  edges: readonly Pick<GraphEdge, 'linkType'>[],
+): LinkTypeCode[] {
+  const next = [...seen];
+  for (const edge of edges) if (!next.includes(edge.linkType)) next.push(edge.linkType);
+  return next.length === seen.length ? (seen as LinkTypeCode[]) : next;
 }
 
 /** L'URL ne dit pas sur quoi centrer le graphe : la racine par défaut est à choisir (UX-B3). */

@@ -38,17 +38,19 @@ export const GRAPH_LAYOUT_ENGINE = new InjectionToken<() => Promise<LayoutEngine
  * Sens de lecture d'un type de lien. 1 : la source se lit avant la cible (déclenche, aggrave, fait
  * partie de). -1 : la cible se lit avant la source (causé par, suit : la cause, l'antécédent
  * d'abord ; traite, soulage : ce qui répond vient après ce à quoi il répond). 0 : sans sens
- * (co-occurrence), le lien ne pèse pas sur la disposition. La flèche, elle, garde le sens du lien.
+ * (« lié à », le lien neutre), le lien ne pèse pas sur la disposition. La flèche, elle, garde le
+ * sens du lien. `part_of`, `caused_by` et `follows` sont retirés de la saisie (G Q85) : leur poids
+ * reste, il place les liens anciens comme avant.
  */
 export const LINK_FLOW: Record<LinkTypeCode, 1 | -1 | 0> = {
   triggers: 1,
   worsens: 1,
-  part_of: 1,
-  caused_by: -1,
-  follows: -1,
   treats: -1,
   relieves: -1,
   co_occurs: 0,
+  part_of: 1,
+  caused_by: -1,
+  follows: -1,
 };
 
 export interface Box {

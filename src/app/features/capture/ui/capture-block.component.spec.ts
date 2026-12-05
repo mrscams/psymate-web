@@ -276,13 +276,14 @@ describe('CaptureBlockComponent', () => {
     const verb = el.querySelector<HTMLSelectElement>('pm-capture-links select.verb')!;
     expect([...verb.options].map((option) => option.text.trim())).toEqual([
       'déclenché par',
-      'survient avec',
-      'est causé par',
+      'aggravé par',
+      'soulagé par',
+      'lié à',
     ]);
-    verb.value = '1';
+    verb.value = '3';
     verb.dispatchEvent(new Event('change'));
     await settle(fixture);
-    expect(placedLink(el)?.verb).toBe('survient avec');
+    expect(placedLink(el)?.verb).toBe('lié à');
 
     // Une autre puce remplace (un seul lien) ; un second clic retire.
     await click(fixture, linkChip(el, /Entretien annuel/));

@@ -47,7 +47,7 @@ describe('LinkEditorStore', () => {
     expect(api.linksOf).toHaveBeenCalledWith('e-feeling');
     expect(api.targets).toHaveBeenCalledWith('p-marie', { q: '', type: null });
     expect(store.source().data?.type).toBe('feeling');
-    expect(store.catalog().data).toHaveLength(8);
+    expect(store.catalog().data).toHaveLength(5);
     expect(store.targets().data?.map((entry) => entry.id)).toEqual(['e-event', 'e-situation']);
     expect(store.isOpenOn('e-feeling')).toBe(true);
     expect(store.entryTypes()['e-situation']).toBe('situation');

@@ -45,7 +45,6 @@ import {
   hasGraphParams,
   isEmptyGraph,
   isSuperNodeId,
-  LINK_TYPE_CODES,
   LinkDrop,
   needsDefaultRoot,
   parseQuery,
@@ -142,15 +141,23 @@ export class GraphPage {
   protected readonly allWarning = $localize`:Avertissement de l'option Tout le dossier@@graph.root.allWarning:jusqu'à 150 nœuds, étiquettes masquées`;
   protected readonly linkDisabledHint = $localize`:Pourquoi Lier est inactif dans la barre du graphe@@graph.toolbar.linkDisabled:Choisissez d'abord une entrée dans le graphe.`;
 
-  protected readonly linkTypeLabels = computed(() => {
-    const labels: Record<string, string> = {};
-    for (const type of this.store.catalog().data ?? []) labels[type.code] = type.label;
-    return labels;
-  });
+  /** Libellé de chaque type de lien, types retirés compris (liens anciens, G Q85). */
+  protected readonly linkTypeLabels = this.store.linkLabels;
 
-  protected readonly linkTypeOptions = computed(() =>
-    LINK_TYPE_CODES.map((code) => ({ code, label: this.linkTypeLabels()[code] ?? code })),
-  );
+  /**
+   * Choix du filtre « Liens » : les types proposés, dans l'ordre du catalogue, puis les types
+   * retirés que le graphe du dossier contient. Un code de l'URL que le catalogue ne nomme pas
+   * (catalogue illisible) reste listé sous son code, pour pouvoir être décoché.
+   */
+  protected readonly linkTypeOptions = computed(() => {
+    const options = this.store
+      .shownLinkTypes()
+      .map((type) => ({ code: type.code, label: type.label }));
+    for (const code of this.store.query().linkTypes) {
+      if (!options.some((option) => option.code === code)) options.push({ code, label: code });
+    }
+    return options;
+  });
 
   /** Nom de chaque entrée du graphe (liste équivalente, « Centré sur », annonce). */
   protected readonly names = computed(() => {
@@ -601,7 +608,8 @@ export class GraphPage {
   }
 
   protected toggleLinkType(code: LinkTypeCode): void {
-    this.update({ linkTypes: toggle(this.store.query().linkTypes, code, LINK_TYPE_CODES) });
+    const all = this.linkTypeOptions().map((option) => option.code);
+    this.update({ linkTypes: toggle(this.store.query().linkTypes, code, all) });
   }
 
   protected setLinkTypes(linkTypes: LinkTypeCode[]): void {

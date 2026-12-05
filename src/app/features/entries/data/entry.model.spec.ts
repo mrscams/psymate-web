@@ -287,18 +287,20 @@ describe('entry.model', () => {
       // Fiche 05 : cocher « Entretien annuel » depuis un ressenti pose triggers en incoming.
       ['feeling', 'event', 'triggers:incoming'],
       ['feeling', 'situation', 'triggers:incoming'],
-      ['feeling', 'medication', 'worsens:incoming'],
+      // G Q85 : « traite » passe avant « aggrave » dans le catalogue, donc « traité par » d'abord.
+      ['feeling', 'medication', 'treats:incoming'],
       ['feeling', 'feeling', 'co_occurs:outgoing'],
       ['feeling', 'note', 'co_occurs:outgoing'],
       ['event', 'event', 'triggers:incoming'],
-      ['event', 'feeling', 'caused_by:incoming'],
-      ['situation', 'medication', 'worsens:incoming'],
-      ['medication', 'feeling', 'co_occurs:outgoing'],
+      ['event', 'feeling', 'triggers:outgoing'],
+      ['situation', 'medication', 'treats:incoming'],
+      ['medication', 'feeling', 'treats:outgoing'],
       ['note', 'situation', 'co_occurs:outgoing'],
       ['note', 'medication', 'co_occurs:outgoing'],
-      // Une séance n'est source que de triggers / relieves et cible de part_of.
+      // Une séance n'est source que de triggers / relieves ; plus aucun type ne la prend pour cible
+      // (part_of est retiré de la saisie, G Q85).
       ['feeling', 'session', 'triggers:incoming'],
-      ['note', 'session', 'part_of:outgoing'],
+      ['note', 'session', null],
       ['medication', 'session', null],
     ])('%s → cible %s : %s', (entryType, targetType, expected) => {
       expect(first(entryType, targetType)).toBe(expected);
@@ -325,12 +327,55 @@ describe('entry.model', () => {
         'déclenché par',
         'aggravé par',
         'soulagé par',
-        'survient avec',
-        'suivi de',
-        'est causé par',
-        'fait suite à',
+        'lié à',
       ]);
       expect(choices.filter((choice) => choice.linkType === 'co_occurs')).toHaveLength(1);
+    });
+
+    // G Q85, résultat validé à l'écran : quatre choix selon l'entrée d'où l'on part, « lié à » en
+    // dernier, « traite » en premier depuis un médicament.
+    it.each<[EntryType, EntryType, string[]]>([
+      ['feeling', 'event', ['déclenché par', 'aggravé par', 'soulagé par', 'lié à']],
+      ['event', 'feeling', ['déclenche', 'aggrave', 'soulage', 'lié à']],
+      ['medication', 'feeling', ['traite', 'aggrave', 'soulage', 'lié à']],
+      ['medication', 'situation', ['traite', 'aggrave', 'soulage', 'lié à']],
+      ['feeling', 'medication', ['traité par', 'aggravé par', 'soulagé par', 'lié à']],
+      ['note', 'feeling', ['lié à']],
+    ])('choix depuis %s vers %s : %j', (entryType, targetType, expected) => {
+      expect(linkChoices(LINK_TYPES, entryType, targetType).map((choice) => choice.label)).toEqual(
+        expected,
+      );
+    });
+
+    it('deux sens permis (situation ↔ situation) : chaque type dans l’ordre du catalogue, « lié à » en dernier', () => {
+      expect(
+        linkChoices(LINK_TYPES, 'situation', 'situation').map(
+          (choice) => `${choice.linkType}:${choice.direction}`,
+        ),
+      ).toEqual([
+        'triggers:incoming',
+        'triggers:outgoing',
+        'worsens:incoming',
+        'worsens:outgoing',
+        'relieves:incoming',
+        'relieves:outgoing',
+        'co_occurs:outgoing',
+      ]);
+    });
+
+    it('aucun type retiré (caused_by, follows, part_of) n’est jamais proposé', () => {
+      const types: EntryType[] = ['note', 'event', 'situation', 'feeling', 'session', 'medication'];
+      const proposed = new Set<string>();
+      for (const entryType of types) {
+        for (const targetType of types) {
+          for (const choice of linkChoices(LINK_TYPES, entryType, targetType)) {
+            proposed.add(choice.linkType);
+          }
+        }
+      }
+      expect([...proposed].sort()).toEqual(
+        ['co_occurs', 'relieves', 'treats', 'triggers', 'worsens'].sort(),
+      );
     });
 
     it('railCandidates : situations en cours, puis récentes, sans doublon, cinq au plus', () => {

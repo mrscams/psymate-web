@@ -131,7 +131,7 @@ test.describe('lier deux entrées', () => {
     await e.target("Entretien d'évaluation").check();
     // Ressenti → événement : « déclenche » est refusé par la matrice, possible dans l'autre sens.
     await expect(e.chip('déclenche')).toHaveAttribute('aria-disabled', 'true');
-    // Cinq types proposés (G Q112), dans l'ordre du catalogue, le lien neutre en dernier ; dans ce
+    // Cinq types proposés (G Q85), dans l'ordre du catalogue, le lien neutre en dernier ; dans ce
     // sens, lui seul est permis.
     await expect(e.chips).toHaveText(['déclenche', 'traite', 'aggrave', 'soulage', 'lié à']);
     await expect(e.chip('lié à')).not.toHaveAttribute('aria-disabled', 'true');

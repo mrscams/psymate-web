@@ -1,11 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 
 import { GraphApi } from './graph.api';
-import { expansion, graphView, superNode } from './graph.fixtures';
+import { edge, expansion, graphView, superNode } from './graph.fixtures';
 import { DEFAULT_QUERY, GraphQuery } from './graph.model';
 import { GraphStore } from './graph.store';
 import { LinkApi } from './link.api';
-import { CATALOG, link, source } from './link.fixtures';
+import { CATALOG, link, RETIRED_CATALOG, source } from './link.fixtures';
 
 const serverError = { status: 500, code: 'INTERNAL_ERROR' };
 
@@ -22,6 +22,7 @@ function setup(graph: Partial<Record<keyof GraphApi, unknown>> = {}, links: obje
   };
   const linkApi = {
     linkTypes: vi.fn().mockResolvedValue(CATALOG),
+    retiredLinkTypes: vi.fn().mockResolvedValue(RETIRED_CATALOG),
     entry: vi.fn().mockResolvedValue(source({ id: 'e-feeling' })),
     linksOf: vi.fn().mockResolvedValue([link()]),
     ...links,
@@ -52,10 +53,113 @@ describe('GraphStore', () => {
     expect(store.graph().status).toBe('loaded');
     expect(store.counts()).toEqual({ nodes: 4, edges: 3 });
     expect(store.rootNode()?.title).toBe('Surcharge au travail');
-    expect(store.catalog().data).toHaveLength(8);
+    // Cinq types proposés (G Q85), dans l'ordre du catalogue ; les trois retirés sont lus à part.
+    expect(store.catalog().data?.map((type) => type.code)).toEqual([
+      'triggers',
+      'treats',
+      'worsens',
+      'relieves',
+      'co_occurs',
+    ]);
+    expect(store.retiredTypes().map((type) => type.code)).toEqual([
+      'caused_by',
+      'follows',
+      'part_of',
+    ]);
     expect(store.lineStyles()['treats']).toBe('double');
+    expect(store.linkLabels()['co_occurs']).toBe('lié à');
     expect(store.emotionLabels()).toEqual({ anxiety: 'Anxiété' });
     expect(store.key()).toBe('e-situation');
+  });
+
+  it('sans lien ancien : la légende et le filtre ne montrent que les cinq types proposés', async () => {
+    const { store } = setup();
+    await store.load('p-1', rooted);
+    await flush();
+    expect(store.shownLinkTypes().map((type) => type.code)).toEqual([
+      'triggers',
+      'treats',
+      'worsens',
+      'relieves',
+      'co_occurs',
+    ]);
+  });
+
+  it.each([
+    ['caused_by', 'est causé par', 'solid'],
+    ['follows', 'fait suite à', 'thin'],
+    ['part_of', 'fait partie de', 'thin'],
+  ] as const)(
+    'lien ancien %s : libellé et trait d’origine, type montré après les cinq proposés',
+    async (code, label, line) => {
+      const old = edge({ id: 'l-old', source: 'e-feeling', target: 'e-event', linkType: code });
+      const { store } = setup({
+        neighbourhood: vi.fn().mockResolvedValue(graphView({ edges: [...graphView().edges, old] })),
+      });
+      await store.load('p-1', rooted);
+      await flush();
+      expect(store.linkLabels()[code]).toBe(label);
+      expect(store.lineStyles()[code]).toBe(line);
+      expect(store.shownLinkTypes().map((type) => type.code)).toEqual([
+        'triggers',
+        'treats',
+        'worsens',
+        'relieves',
+        'co_occurs',
+        code,
+      ]);
+      // Jamais dans le catalogue des types proposés.
+      expect(store.catalog().data?.some((type) => type.code === code)).toBe(false);
+    },
+  );
+
+  it('un type retiré vu reste au filtre quand le filtre l’écarte ; un autre dossier l’oublie', async () => {
+    const old = edge({ id: 'l-old', source: 'e-feeling', target: 'e-event', linkType: 'follows' });
+    const neighbourhood = vi
+      .fn()
+      .mockResolvedValueOnce(graphView({ edges: [...graphView().edges, old] }))
+      .mockResolvedValue(graphView());
+    const { store } = setup({ neighbourhood });
+    await store.load('p-1', rooted);
+    await flush();
+    // Filtre sur « aggrave » : le graphe relu n'a plus le lien ancien, le choix reste proposé.
+    await store.load('p-1', { ...rooted, linkTypes: ['worsens'] });
+    expect(store.graph().data?.edges.some((item) => item.linkType === 'follows')).toBe(false);
+    expect(store.shownLinkTypes().map((type) => type.code)).toContain('follows');
+
+    await store.load('p-2', DEFAULT_QUERY);
+    expect(store.shownLinkTypes().map((type) => type.code)).not.toContain('follows');
+    // Le catalogue, lui, est gardé d'un dossier à l'autre.
+    expect(store.retiredTypes()).toHaveLength(3);
+  });
+
+  it('un type retiré filtré par l’URL est montré, même sans lien de ce type', async () => {
+    const { store } = setup();
+    await store.load('p-1', { ...rooted, linkTypes: ['part_of'] });
+    await flush();
+    expect(store.shownLinkTypes().map((type) => type.code)).toEqual([
+      'triggers',
+      'treats',
+      'worsens',
+      'relieves',
+      'co_occurs',
+      'part_of',
+    ]);
+  });
+
+  it('types retirés illisibles : le catalogue passe en erreur, Réessayer relit les deux', async () => {
+    const retiredLinkTypes = vi
+      .fn()
+      .mockRejectedValueOnce(serverError)
+      .mockResolvedValue(RETIRED_CATALOG);
+    const { store, linkApi } = setup({}, { retiredLinkTypes });
+    await store.load('p-1', rooted);
+    await flush();
+    expect(store.catalog().status).toBe('error');
+    await store.retryCatalog();
+    expect(store.catalog().status).toBe('loaded');
+    expect(linkApi.linkTypes).toHaveBeenCalledTimes(2);
+    expect(store.retiredTypes()).toHaveLength(3);
   });
 
   it('filtre des types d’entrées : local, sans nouvelle requête', async () => {
@@ -197,6 +301,7 @@ describe('GraphStore', () => {
     expect(again.store.currentViewport()?.zoom).toBe(1.5);
     expect(again.store.selectedId()).toBe('e-feeling');
     expect(again.store.graph().data?.nodes).toHaveLength(4);
+    expect(again.store.seenLinkTypes()).toEqual(['worsens', 'triggers', 'treats']);
     // Relu en arrière-plan sans vider.
     expect(again.graphApi.neighbourhood).toHaveBeenCalledTimes(1);
     expect(graphApi.neighbourhood).toHaveBeenCalledTimes(1);
