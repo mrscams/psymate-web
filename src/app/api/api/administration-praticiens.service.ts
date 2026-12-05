@@ -108,22 +108,23 @@ export class AdministrationPraticiensService extends BaseService implements Admi
 
     /**
      * Liste les comptes avec recherche, filtres et compteurs par statut
-     * Administrateur avec 2FA. Liste les comptes (praticiens et administrateurs) du plus récemment créé au plus ancien. Filtres cumulables : q (recherche dans le nom d\&#39;affichage et l\&#39;e-mail), status, role, profession. counts donne le nombre de comptes par statut (approved, under_review, needs_more, suspended, rejected) pour q, role et profession, sans le filtre status ni la pagination : il sert aux onglets. Pagination par curseur opaque : limit 50 par défaut, bornée à 1..200 sans erreur ; nextCursor est null sur la dernière page.
+     * Administrateur avec 2FA. Liste les comptes (praticiens et administrateurs) du plus récemment créé au plus ancien. Filtres cumulables : q (recherche dans le nom d\&#39;affichage et l\&#39;e-mail), status, role, profession. counts donne le nombre de comptes par statut (approved, under_review, needs_more, suspended, rejected) pour q, role et profession, sans le filtre status ni la pagination : il sert aux onglets. Deux paginations au choix : par curseur opaque (cursor ; nextCursor null sur la dernière page) ou par numéro de page (page, à partir de 1) ; limit 50 par défaut, bornée à 1..200 sans erreur. total donne le nombre de comptes pour tous les filtres, status compris, toutes pages confondues.
      * @endpoint get /api/admin/practitioners
      * @param q Texte recherché, sans casse, dans le nom d\&#39;affichage ou l\&#39;e-mail (correspondance sur une partie du texte) ; 100 caractères au plus après suppression des blancs de bord (422 TOO_LONG). Vide ou absent : pas de filtre.
      * @param status Statut de vérification : email_pending, docs_pending, under_review, approved, needs_more, rejected, suspended ou closed. Absent : tous les statuts. Autre valeur : 422 INVALID_STATUS.
      * @param role Rôle du compte : practitioner ou admin. Absent : tous les rôles. Autre valeur : 422 INVALID_ROLE.
      * @param profession Profession : psychologist, psychiatrist ou coach. Absent : toutes. Autre valeur : 422 INVALID_PROFESSION.
      * @param cursor Curseur opaque (nextCursor de la page précédente, à renvoyer tel quel) ; absent pour la première page. Illisible : 422 INVALID_CURSOR.
+     * @param page Numéro de la page à lire, 1 pour la première (pagination par numéro, avec total) ; ne se combine pas avec cursor (422 PAGE_WITH_CURSOR). Inférieur à 1 : 422 INVALID_PAGE. Au-delà de la dernière page : items vide.
      * @param limit Nombre maximal de comptes par page : 50 par défaut, ramené dans l\&#39;intervalle 1 à 200 sans erreur.
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public listAdminPractitioners(q?: string, status?: 'email_pending' | 'docs_pending' | 'under_review' | 'approved' | 'needs_more' | 'rejected' | 'suspended' | 'closed', role?: 'practitioner' | 'admin', profession?: 'psychologist' | 'psychiatrist' | 'coach', cursor?: string, limit?: number, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: '*/*' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<AccountListDto>;
-    public listAdminPractitioners(q?: string, status?: 'email_pending' | 'docs_pending' | 'under_review' | 'approved' | 'needs_more' | 'rejected' | 'suspended' | 'closed', role?: 'practitioner' | 'admin', profession?: 'psychologist' | 'psychiatrist' | 'coach', cursor?: string, limit?: number, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: '*/*' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<AccountListDto>>;
-    public listAdminPractitioners(q?: string, status?: 'email_pending' | 'docs_pending' | 'under_review' | 'approved' | 'needs_more' | 'rejected' | 'suspended' | 'closed', role?: 'practitioner' | 'admin', profession?: 'psychologist' | 'psychiatrist' | 'coach', cursor?: string, limit?: number, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: '*/*' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<AccountListDto>>;
-    public listAdminPractitioners(q?: string, status?: 'email_pending' | 'docs_pending' | 'under_review' | 'approved' | 'needs_more' | 'rejected' | 'suspended' | 'closed', role?: 'practitioner' | 'admin', profession?: 'psychologist' | 'psychiatrist' | 'coach', cursor?: string, limit?: number, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: '*/*' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public listAdminPractitioners(q?: string, status?: 'email_pending' | 'docs_pending' | 'under_review' | 'approved' | 'needs_more' | 'rejected' | 'suspended' | 'closed', role?: 'practitioner' | 'admin', profession?: 'psychologist' | 'psychiatrist' | 'coach', cursor?: string, page?: number, limit?: number, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: '*/*' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<AccountListDto>;
+    public listAdminPractitioners(q?: string, status?: 'email_pending' | 'docs_pending' | 'under_review' | 'approved' | 'needs_more' | 'rejected' | 'suspended' | 'closed', role?: 'practitioner' | 'admin', profession?: 'psychologist' | 'psychiatrist' | 'coach', cursor?: string, page?: number, limit?: number, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: '*/*' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<AccountListDto>>;
+    public listAdminPractitioners(q?: string, status?: 'email_pending' | 'docs_pending' | 'under_review' | 'approved' | 'needs_more' | 'rejected' | 'suspended' | 'closed', role?: 'practitioner' | 'admin', profession?: 'psychologist' | 'psychiatrist' | 'coach', cursor?: string, page?: number, limit?: number, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: '*/*' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<AccountListDto>>;
+    public listAdminPractitioners(q?: string, status?: 'email_pending' | 'docs_pending' | 'under_review' | 'approved' | 'needs_more' | 'rejected' | 'suspended' | 'closed', role?: 'practitioner' | 'admin', profession?: 'psychologist' | 'psychiatrist' | 'coach', cursor?: string, page?: number, limit?: number, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: '*/*' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
 
         let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
 
@@ -167,6 +168,15 @@ export class AdministrationPraticiensService extends BaseService implements Admi
             localVarQueryParameters,
             'cursor',
             <any>cursor,
+            QueryParamStyle.Form,
+            true,
+        );
+
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'page',
+            <any>page,
             QueryParamStyle.Form,
             true,
         );

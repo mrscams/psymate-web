@@ -26,5 +26,9 @@ export interface AccountListDto {
      * Curseur opaque à renvoyer dans le paramètre cursor pour la page suivante ; null sur la dernière page.
      */
     nextCursor?: string;
+    /**
+     * Nombre de comptes qui respectent les filtres, toutes pages confondues : avec limit, il donne le nombre de pages.
+     */
+    total?: number;
 }
 

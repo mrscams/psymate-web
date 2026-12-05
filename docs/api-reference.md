@@ -1,6 +1,6 @@
 # Référence de l'API PsyMate
 
-Généré depuis le contrat OpenAPI (`PsyMate API`, info.version 0.17.3). 133 chemins, 245 schémas.
+Généré depuis le contrat OpenAPI (`PsyMate API`, info.version 0.18.0). 133 chemins, 245 schémas.
 
 Toutes les routes `/api/**` exigent une session (cookie posé par `POST /api/auth/login`), sauf celles marquées publiques dans leur description (`/api/auth/*`, `/api/public/**`, `/api/me/appeal`, `/api/me/export`). Erreurs : `application/problem+json` avec `code` et `errors[]`.
 
@@ -51,7 +51,7 @@ Toutes les routes `/api/**` exigent une session (cookie posé par `POST /api/aut
 
 **Liste le journal d'administration, du plus récent au plus ancien**
 
-Administrateur avec 2FA. Lecture seule : décisions d'administration (kind admin.<kind>) et événements de sécurité, du plus récent au plus ancien, avec filtres cumulables kind, practitionerId, actorId, from, to. Jamais d'adresse IP, et les lignes d'audit patient (kind patient.*) sont écartées. Pagination par curseur opaque : limit 50 par défaut, bornée à 1..200 sans erreur ; nextCursor est null sur la dernière page. Aucune route d'écriture sur le journal (405).
+Administrateur avec 2FA. Lecture seule : décisions d'administration (kind admin.<kind>) et événements de sécurité, du plus récent au plus ancien, avec filtres cumulables kind, practitionerId, actorId, from, to. Jamais d'adresse IP, et les lignes d'audit patient (kind patient.*) sont écartées. Deux paginations au choix : par curseur opaque (cursor ; nextCursor null sur la dernière page) ou par numéro de page (page, à partir de 1) ; limit 50 par défaut, bornée à 1..200 sans erreur. total donne le nombre de lignes pour les filtres, toutes pages confondues. Aucune route d'écriture sur le journal (405).
 
 operationId : `listAdminJournal`
 
@@ -63,6 +63,7 @@ operationId : `listAdminJournal`
 | `from` | query | string | non | Début de période, inclus : date-heure ISO 8601 avec fuseau, ou jour AAAA-MM-JJ (début de journée UTC). Sinon 422 INVALID_DATE. |
 | `to` | query | string | non | Fin de période, incluse : date-heure ISO 8601 avec fuseau, ou jour AAAA-MM-JJ (fin de journée UTC incluse). Sinon 422 INVALID_DATE. |
 | `cursor` | query | string | non | Curseur opaque (nextCursor de la page précédente, à renvoyer tel quel) ; absent pour la première page. Illisible : 422 INVALID_CURSOR. |
+| `page` | query | integer (int32) | non | Numéro de la page à lire, 1 pour la première (pagination par numéro, avec total) ; ne se combine pas avec cursor (422 PAGE_WITH_CURSOR). Inférieur à 1 : 422 INVALID_PAGE. Au-delà de la dernière page : items vide. |
 | `limit` | query | integer (int32) | non | Nombre maximal de lignes par page : 50 par défaut, ramené dans l'intervalle 1 à 200 sans erreur. |
 
 | Réponse | Contenu | Description |
@@ -70,7 +71,7 @@ operationId : `listAdminJournal`
 | 200 | [JournalDto](#schema-journaldto) (*/*) | Page du journal. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
 | 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. ADMIN_ROLE_REQUIRED : compte sans rôle admin ; TWO_FACTOR_REQUIRED : double authentification non activée sur le compte admin. |
-| 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VALIDATION_FAILED avec errors[] {field, code, message} ; codes de champ : INVALID_KIND (kind), INVALID_ID (practitionerId ou actorId, UUID illisible), INVALID_DATE (from ou to), INVALID_CURSOR (cursor illisible). |
+| 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VALIDATION_FAILED avec errors[] {field, code, message} ; codes de champ : INVALID_KIND (kind), INVALID_ID (practitionerId ou actorId, UUID illisible), INVALID_DATE (from ou to), INVALID_CURSOR (cursor illisible), INVALID_PAGE (page inférieur à 1), PAGE_WITH_CURSOR (page et cursor ensemble). |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
 
 ## <a id="tag-administration-praticiens"></a>Administration : praticiens
@@ -79,7 +80,7 @@ operationId : `listAdminJournal`
 
 **Liste les comptes avec recherche, filtres et compteurs par statut**
 
-Administrateur avec 2FA. Liste les comptes (praticiens et administrateurs) du plus récemment créé au plus ancien. Filtres cumulables : q (recherche dans le nom d'affichage et l'e-mail), status, role, profession. counts donne le nombre de comptes par statut (approved, under_review, needs_more, suspended, rejected) pour q, role et profession, sans le filtre status ni la pagination : il sert aux onglets. Pagination par curseur opaque : limit 50 par défaut, bornée à 1..200 sans erreur ; nextCursor est null sur la dernière page.
+Administrateur avec 2FA. Liste les comptes (praticiens et administrateurs) du plus récemment créé au plus ancien. Filtres cumulables : q (recherche dans le nom d'affichage et l'e-mail), status, role, profession. counts donne le nombre de comptes par statut (approved, under_review, needs_more, suspended, rejected) pour q, role et profession, sans le filtre status ni la pagination : il sert aux onglets. Deux paginations au choix : par curseur opaque (cursor ; nextCursor null sur la dernière page) ou par numéro de page (page, à partir de 1) ; limit 50 par défaut, bornée à 1..200 sans erreur. total donne le nombre de comptes pour tous les filtres, status compris, toutes pages confondues.
 
 operationId : `listAdminPractitioners`
 
@@ -90,6 +91,7 @@ operationId : `listAdminPractitioners`
 | `role` | query | `practitioner` \| `admin` | non | Rôle du compte : practitioner ou admin. Absent : tous les rôles. Autre valeur : 422 INVALID_ROLE. |
 | `profession` | query | `psychologist` \| `psychiatrist` \| `coach` | non | Profession : psychologist, psychiatrist ou coach. Absent : toutes. Autre valeur : 422 INVALID_PROFESSION. |
 | `cursor` | query | string | non | Curseur opaque (nextCursor de la page précédente, à renvoyer tel quel) ; absent pour la première page. Illisible : 422 INVALID_CURSOR. |
+| `page` | query | integer (int32) | non | Numéro de la page à lire, 1 pour la première (pagination par numéro, avec total) ; ne se combine pas avec cursor (422 PAGE_WITH_CURSOR). Inférieur à 1 : 422 INVALID_PAGE. Au-delà de la dernière page : items vide. |
 | `limit` | query | integer (int32) | non | Nombre maximal de comptes par page : 50 par défaut, ramené dans l'intervalle 1 à 200 sans erreur. |
 
 | Réponse | Contenu | Description |
@@ -97,7 +99,7 @@ operationId : `listAdminPractitioners`
 | 200 | [AccountListDto](#schema-accountlistdto) (*/*) | Page de comptes et compteurs par statut. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
 | 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. ADMIN_ROLE_REQUIRED : compte sans rôle admin ; TWO_FACTOR_REQUIRED : double authentification non activée sur le compte admin. |
-| 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VALIDATION_FAILED avec errors[] {field, code, message} ; codes de champ : TOO_LONG (q, plus de 100 caractères), INVALID_STATUS (status), INVALID_ROLE (role), INVALID_PROFESSION (profession), INVALID_CURSOR (cursor illisible). |
+| 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VALIDATION_FAILED avec errors[] {field, code, message} ; codes de champ : TOO_LONG (q, plus de 100 caractères), INVALID_STATUS (status), INVALID_ROLE (role), INVALID_PROFESSION (profession), INVALID_CURSOR (cursor illisible), INVALID_PAGE (page inférieur à 1), PAGE_WITH_CURSOR (page et cursor ensemble). |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
 
 ### `GET /api/admin/practitioners/{id}`
@@ -244,7 +246,7 @@ Corps (`application/json`) : [PatchRequest](#schema-patchrequest)
 
 **Liste la file des dossiers de vérification à traiter**
 
-Administrateur avec 2FA. Renvoie les dossiers de praticiens (jamais les administrateurs) dans l'état demandé : under_review (soumis, en attente de décision, par défaut) ou needs_more (complément demandé). Triés par date de soumission, à défaut par dernière mise à jour du compte : du plus ancien (oldest, par défaut) au plus récent (newest). overdue signale un dossier under_review en attente depuis plus de 2 jours ouvrés. Pagination par curseur opaque : limit 50 par défaut, bornée à 1..200 sans erreur ; nextCursor est null sur la dernière page.
+Administrateur avec 2FA. Renvoie les dossiers de praticiens (jamais les administrateurs) dans l'état demandé : under_review (soumis, en attente de décision, par défaut) ou needs_more (complément demandé). Triés par date de soumission, à défaut par dernière mise à jour du compte : du plus ancien (oldest, par défaut) au plus récent (newest). overdue signale un dossier under_review en attente depuis plus de 2 jours ouvrés. Deux paginations au choix : par curseur opaque (cursor ; nextCursor null sur la dernière page) ou par numéro de page (page, à partir de 1) ; limit 50 par défaut, bornée à 1..200 sans erreur. total donne le nombre de dossiers du statut demandé.
 
 operationId : `listAdminVerifications`
 
@@ -253,6 +255,7 @@ operationId : `listAdminVerifications`
 | `status` | query | `under_review` \| `needs_more` | non | Statut des dossiers à lister : under_review (défaut) ou needs_more. Autre valeur : 422 INVALID_STATUS. |
 | `sort` | query | `oldest` \| `newest` | non | Ordre de tri par date de soumission : oldest (défaut, du plus ancien au plus récent) ou newest. Autre valeur : 422 INVALID_SORT. |
 | `cursor` | query | string | non | Curseur opaque (nextCursor de la page précédente, à renvoyer tel quel) ; absent pour la première page. Illisible : 422 INVALID_CURSOR. |
+| `page` | query | integer (int32) | non | Numéro de la page à lire, 1 pour la première (pagination par numéro, avec total) ; ne se combine pas avec cursor (422 PAGE_WITH_CURSOR). Inférieur à 1 : 422 INVALID_PAGE. Au-delà de la dernière page : items vide. |
 | `limit` | query | integer (int32) | non | Nombre maximal de dossiers par page : 50 par défaut, ramené dans l'intervalle 1 à 200 sans erreur. |
 
 | Réponse | Contenu | Description |
@@ -260,7 +263,7 @@ operationId : `listAdminVerifications`
 | 200 | [QueueDto](#schema-queuedto) (*/*) | Page de la file. |
 | 401 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | UNAUTHENTICATED : aucune session valide (cookie absent, expiré ou révoqué). |
 | 403 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | EMAIL_NOT_CONFIRMED : adresse e-mail du compte non confirmée. ADMIN_ROLE_REQUIRED : compte sans rôle admin ; TWO_FACTOR_REQUIRED : double authentification non activée sur le compte admin. |
-| 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VALIDATION_FAILED avec errors[] {field, code, message} ; codes de champ : INVALID_STATUS (status, autre que under_review ou needs_more), INVALID_SORT (sort, autre que oldest ou newest), INVALID_CURSOR (cursor illisible). |
+| 422 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | VALIDATION_FAILED avec errors[] {field, code, message} ; codes de champ : INVALID_STATUS (status, autre que under_review ou needs_more), INVALID_SORT (sort, autre que oldest ou newest), INVALID_CURSOR (cursor illisible), INVALID_PAGE (page inférieur à 1), PAGE_WITH_CURSOR (page et cursor ensemble). |
 | 429 | [ProblemDetail](#schema-problemdetail) (application/problem+json) | RATE_LIMITED : limite de débit atteinte (en-tête Retry-After et champ retryAfterSeconds, en secondes). |
 
 ### `GET /api/admin/verifications/{practitionerId}`
@@ -3493,6 +3496,7 @@ Page de comptes, triés du plus récemment créé au plus ancien, avec le nombre
 | `counts` | object | non | Nombre de comptes par statut, avec les clés approved, under_review, needs_more, suspended et rejected (0 si aucun). Calculé sur tous les comptes qui respectent q, role et profession, sans tenir compte du filtre status ni de la pagination, pour que les onglets restent justes. |
 | `items` | [AccountItemDto](#schema-accountitemdto)[] | non | Comptes de la page. |
 | `nextCursor` | string | non | Curseur opaque à renvoyer dans le paramètre cursor pour la page suivante ; null sur la dernière page. |
+| `total` | integer (int64) | non | Nombre de comptes qui respectent les filtres, toutes pages confondues : avec limit, il donne le nombre de pages. |
 
 ### <a id="schema-accountverificationdto"></a>AccountVerificationDto
 
@@ -5243,6 +5247,7 @@ Page du journal d'administration, des plus récents aux plus anciens.
 | --- | --- | --- | --- |
 | `items` | [JournalItemDto](#schema-journalitemdto)[] | non | Lignes du journal de la page. |
 | `nextCursor` | string | non | Curseur opaque à renvoyer dans le paramètre cursor pour la page suivante ; null sur la dernière page. |
+| `total` | integer (int64) | non | Nombre de lignes du journal qui respectent les filtres, toutes pages confondues : avec limit, il donne le nombre de pages. |
 
 ### <a id="schema-journalitemdto"></a>JournalItemDto
 
@@ -5856,6 +5861,7 @@ Page de la file de vérification. Tri par date de soumission (à défaut derniè
 | --- | --- | --- | --- |
 | `items` | [QueueItemDto](#schema-queueitemdto)[] | non | Dossiers de la page, dans l'ordre du tri demandé. |
 | `nextCursor` | string | non | Curseur opaque à renvoyer dans le paramètre cursor pour la page suivante ; null sur la dernière page. |
+| `total` | integer (int64) | non | Nombre de dossiers de la file qui respectent les filtres, toutes pages confondues : avec limit, il donne le nombre de pages. |
 
 ### <a id="schema-queueitemdto"></a>QueueItemDto
 

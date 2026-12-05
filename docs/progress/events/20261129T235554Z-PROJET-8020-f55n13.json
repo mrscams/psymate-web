@@ -1,0 +1,11 @@
+{
+  "at": "2026-11-29T23:55:54.516Z",
+  "task": "PROJET",
+  "agent": "claude",
+  "status": "merged",
+  "summary": "PR 163 fusionnée : CONTRACT_TAG à contract-v0.17.3",
+  "notes": "CI verte (checks, e2e)",
+  "pr": "https://github.com/mrscams/psymate-web/pull/163",
+  "branch": "main",
+  "checkout": "psymate-web"
+}
