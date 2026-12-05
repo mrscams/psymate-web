@@ -42,7 +42,7 @@ export class AdministrationJournalService extends BaseService implements Adminis
 
     /**
      * Liste le journal d\&#39;administration, du plus récent au plus ancien
-     * Administrateur avec 2FA. Lecture seule : décisions d\&#39;administration (kind admin.&lt;kind&gt;) et événements de sécurité, du plus récent au plus ancien, avec filtres cumulables kind, practitionerId, actorId, from, to. Jamais d\&#39;adresse IP, et les lignes d\&#39;audit patient (kind patient.*) sont écartées. Pagination par curseur opaque : limit 50 par défaut, bornée à 1..200 sans erreur ; nextCursor est null sur la dernière page. Aucune route d\&#39;écriture sur le journal (405).
+     * Administrateur avec 2FA. Lecture seule : décisions d\&#39;administration (kind admin.&lt;kind&gt;) et événements de sécurité, du plus récent au plus ancien, avec filtres cumulables kind, practitionerId, actorId, from, to. Jamais d\&#39;adresse IP, et les lignes d\&#39;audit patient (kind patient.*) sont écartées. Deux paginations au choix : par curseur opaque (cursor ; nextCursor null sur la dernière page) ou par numéro de page (page, à partir de 1) ; limit 50 par défaut, bornée à 1..200 sans erreur. total donne le nombre de lignes pour les filtres, toutes pages confondues. Aucune route d\&#39;écriture sur le journal (405).
      * @endpoint get /api/admin/journal
      * @param kind Type d\&#39;événement : égalité exacte ou préfixe (kind&#x3D;admin retient admin et tous les admin.*). Minuscules, chiffres, points et soulignés, 64 caractères au plus, commençant par une lettre ; sinon 422 INVALID_KIND. Absent : tous les types.
      * @param practitionerId Identifiant du compte concerné (UUID) ; sinon 422 INVALID_ID. Absent : tous.
@@ -50,15 +50,16 @@ export class AdministrationJournalService extends BaseService implements Adminis
      * @param from Début de période, inclus : date-heure ISO 8601 avec fuseau, ou jour AAAA-MM-JJ (début de journée UTC). Sinon 422 INVALID_DATE.
      * @param to Fin de période, incluse : date-heure ISO 8601 avec fuseau, ou jour AAAA-MM-JJ (fin de journée UTC incluse). Sinon 422 INVALID_DATE.
      * @param cursor Curseur opaque (nextCursor de la page précédente, à renvoyer tel quel) ; absent pour la première page. Illisible : 422 INVALID_CURSOR.
+     * @param page Numéro de la page à lire, 1 pour la première (pagination par numéro, avec total) ; ne se combine pas avec cursor (422 PAGE_WITH_CURSOR). Inférieur à 1 : 422 INVALID_PAGE. Au-delà de la dernière page : items vide.
      * @param limit Nombre maximal de lignes par page : 50 par défaut, ramené dans l\&#39;intervalle 1 à 200 sans erreur.
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public listAdminJournal(kind?: string, practitionerId?: string, actorId?: string, from?: string, to?: string, cursor?: string, limit?: number, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: '*/*' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<JournalDto>;
-    public listAdminJournal(kind?: string, practitionerId?: string, actorId?: string, from?: string, to?: string, cursor?: string, limit?: number, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: '*/*' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<JournalDto>>;
-    public listAdminJournal(kind?: string, practitionerId?: string, actorId?: string, from?: string, to?: string, cursor?: string, limit?: number, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: '*/*' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<JournalDto>>;
-    public listAdminJournal(kind?: string, practitionerId?: string, actorId?: string, from?: string, to?: string, cursor?: string, limit?: number, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: '*/*' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public listAdminJournal(kind?: string, practitionerId?: string, actorId?: string, from?: string, to?: string, cursor?: string, page?: number, limit?: number, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: '*/*' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<JournalDto>;
+    public listAdminJournal(kind?: string, practitionerId?: string, actorId?: string, from?: string, to?: string, cursor?: string, page?: number, limit?: number, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: '*/*' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<JournalDto>>;
+    public listAdminJournal(kind?: string, practitionerId?: string, actorId?: string, from?: string, to?: string, cursor?: string, page?: number, limit?: number, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: '*/*' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<JournalDto>>;
+    public listAdminJournal(kind?: string, practitionerId?: string, actorId?: string, from?: string, to?: string, cursor?: string, page?: number, limit?: number, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: '*/*' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
 
         let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
 
@@ -111,6 +112,15 @@ export class AdministrationJournalService extends BaseService implements Adminis
             localVarQueryParameters,
             'cursor',
             <any>cursor,
+            QueryParamStyle.Form,
+            true,
+        );
+
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'page',
+            <any>page,
             QueryParamStyle.Form,
             true,
         );

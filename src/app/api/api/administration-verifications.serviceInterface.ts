@@ -68,14 +68,15 @@ export interface AdministrationVerificationsServiceInterface {
 
     /**
      * Liste la file des dossiers de vérification à traiter
-     * Administrateur avec 2FA. Renvoie les dossiers de praticiens (jamais les administrateurs) dans l\&#39;état demandé : under_review (soumis, en attente de décision, par défaut) ou needs_more (complément demandé). Triés par date de soumission, à défaut par dernière mise à jour du compte : du plus ancien (oldest, par défaut) au plus récent (newest). overdue signale un dossier under_review en attente depuis plus de 2 jours ouvrés. Pagination par curseur opaque : limit 50 par défaut, bornée à 1..200 sans erreur ; nextCursor est null sur la dernière page.
+     * Administrateur avec 2FA. Renvoie les dossiers de praticiens (jamais les administrateurs) dans l\&#39;état demandé : under_review (soumis, en attente de décision, par défaut) ou needs_more (complément demandé). Triés par date de soumission, à défaut par dernière mise à jour du compte : du plus ancien (oldest, par défaut) au plus récent (newest). overdue signale un dossier under_review en attente depuis plus de 2 jours ouvrés. Deux paginations au choix : par curseur opaque (cursor ; nextCursor null sur la dernière page) ou par numéro de page (page, à partir de 1) ; limit 50 par défaut, bornée à 1..200 sans erreur. total donne le nombre de dossiers du statut demandé.
      * @endpoint get /api/admin/verifications
      * @param status Statut des dossiers à lister : under_review (défaut) ou needs_more. Autre valeur : 422 INVALID_STATUS.
      * @param sort Ordre de tri par date de soumission : oldest (défaut, du plus ancien au plus récent) ou newest. Autre valeur : 422 INVALID_SORT.
      * @param cursor Curseur opaque (nextCursor de la page précédente, à renvoyer tel quel) ; absent pour la première page. Illisible : 422 INVALID_CURSOR.
+     * @param page Numéro de la page à lire, 1 pour la première (pagination par numéro, avec total) ; ne se combine pas avec cursor (422 PAGE_WITH_CURSOR). Inférieur à 1 : 422 INVALID_PAGE. Au-delà de la dernière page : items vide.
      * @param limit Nombre maximal de dossiers par page : 50 par défaut, ramené dans l\&#39;intervalle 1 à 200 sans erreur.
      */
-    listAdminVerifications(status?: 'under_review' | 'needs_more', sort?: 'oldest' | 'newest', cursor?: string, limit?: number, extraHttpRequestParams?: any): Observable<QueueDto>;
+    listAdminVerifications(status?: 'under_review' | 'needs_more', sort?: 'oldest' | 'newest', cursor?: string, page?: number, limit?: number, extraHttpRequestParams?: any): Observable<QueueDto>;
 
     /**
      * Qualifie un justificatif du dossier

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-05T13:12:05.329Z",
+  "task": "PROJET",
+  "agent": "frontend-feature-dev",
+  "status": "review",
+  "summary": "Contrat 0.18.0 (CONTRACT_TAG) : page et total sur les listes d administration (API G Q111), PR ouverte",
+  "notes": "Client régénéré ; admin.api.ts passe undefined au nouveau paramètre page, comportement inchangé",
+  "next": "Pagination 1 2 3 … N à 10 lignes (feature admin)",
+  "branch": "contrat-0.18.0",
+  "checkout": "psymate-web"
+}
